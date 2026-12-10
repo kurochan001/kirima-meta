@@ -2,6 +2,12 @@
 
 kirima シリーズ（kirimasim、kirimaspice、kirimasim-ams ほか）のリビジョン、ビルド、横断レビューを管理するメタリポジトリです。現在はローカルで基準構成の再現と読み取り専用レビューができます。結合検証と Known Good の確定は今後の導入項目です。 [ロードマップ](SPEC.md#12-段階的導入ロードマップ)
 
+## 全体構成
+
+![kirima-meta が管理する10リポジトリと、上流 slang、テスト、VPI、C API、計画中の FMI 連携の関係](docs/diagrams/related-repositories.svg)
+
+kirimasim の README の構成図をもとに、青緑の枠で `kirima-meta` の管理範囲を示しています。 [元の構成図](https://github.com/kurochan001/kirimasim/blob/2fc029a533d976659e21723bc151cedffeb0163f/docs/diagrams/related-repositories.svg) · [管理対象一覧](SPEC.md#21-管理対象一覧)
+
 ## 公開範囲と安全上の注意
 
 本リポジトリは kirima シリーズの統合管理用です。各子リポジトリのライセンスはそれぞれのリポジトリで確認してください。本リポジトリは、kirimasim と同じ Apache License 2.0 with LLVM Exceptions（`Apache-2.0 WITH LLVM-exception`）を採用します。
