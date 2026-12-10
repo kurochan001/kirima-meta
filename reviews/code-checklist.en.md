@@ -1,0 +1,45 @@
+# Code review checklist
+
+[日本語](code-checklist.md)
+
+Use this checklist for read-only code reviews with `mode = "review"`. Cite the relevant file and line for each finding. [Review specification](../SPEC.en.md#43-periodic-code-and-documentation-reviews)
+
+## 1. Memory safety and undefined behavior (C / C++)
+
+- Use-after-free, double frees, and unclear ownership of raw pointers.
+- Uninitialized variables, array bounds violations, and integer overflow.
+- Strict aliasing violations, undefined shifts, and signed overflow.
+
+## 2. Backward compatibility at C API and VPI interfaces
+
+- Signature changes in public headers and additions or changes in enum order.
+- Struct layout changes that affect ABI compatibility.
+- Changes to VPI callback registration and removal.
+- Agreement with the kirimaspice C API version in `provides` and `requires`.
+
+## 3. Error handling conventions
+
+- Use of exit codes, exceptions, and error returns in line with repository policy.
+- Leaked resources on error, including files, memory, and handles.
+- Partially initialized state left behind on failure.
+
+## 4. New compiler warnings
+
+- Compare warning counts with any build logs available as evidence.
+- Check for new warning suppressions such as `-Wno-*`.
+
+## 5. Outstanding TODOs and FIXMEs
+
+- Check new TODOs and FIXMEs for due dates or issue numbers.
+- Identify temporary workarounds left in place, such as `#if 0` and commented-out code.
+
+## 6. Dependency growth
+
+- Check additions to external dependencies for licensing and maintainability.
+- Check that documentation reflects changes in required tools, including CMake and Python versions.
+
+## Finding severity
+
+- **High** for runtime errors, data corruption, security problems, or breaking interface changes.
+- **Medium** for possible backward incompatibility, resource leaks, convention violations, or missing tests.
+- **Low** for readability, naming, comments, or minor duplication.

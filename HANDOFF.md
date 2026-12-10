@@ -1,5 +1,7 @@
 # 開発エージェントへの引き継ぎ
 
+[English](HANDOFF.en.md)
+
 正本のルールは [AGENTS.md](AGENTS.md)、仕様は [SPEC.md](SPEC.md) です。このファイルは公開可能な、環境に依存しない引き継ぎ資料です。個人環境の設定や実行状況は Git 管理外の `nodes.local.toml` / `HANDOFF.local.md` に置きます。
 
 ## 現在地
@@ -8,7 +10,7 @@
 |---|---|---|
 | 基準構成 | スイート `2026.12.0` の未検証 baseline。`sync --locked` で再現できる | [manifest.lock.json](manifest.lock.json) |
 | Phase 1 の運用 | `doctor`、`sync`、`status`、`build`、根拠データ採取、ローカルの読み取り専用レビューを実装済み。完了条件は、全対象のレビューを 1 回通し、公開可の記録を `reviews/logs/` に載せること | [Phase 1](SPEC.md#phase-1台帳診断ローカルでの読み取り専用レビュー) |
-| Phase 2 の先行実装 | Codex CLI の `review` / `docs-check` を local Transport で実行できる。ChatGPT ログインと実行ルールを起動前に点検し、テスト用 CLI で通し動作を確認済み | [利用手順](README.md#codex-cli-を選ぶ) |
+| Phase 2 の先行実装 | Codex CLI の `review` / `docs-check` を local Transport で実行できる。ChatGPT ログインと実行ルールを起動前に点検し、テスト用 CLI で通し動作を確認済み | [利用手順](README.ja.md#codex-cli-を選ぶ) |
 | Phase 2 以降の開発 | `implement`、SSH 経由のタスク実行、結合スモーク、`verify` と検証済み lock、`cleanup`、週次 CI などが導入項目 | [ロードマップ](SPEC.md#12-段階的導入ロードマップ) |
 
 ## 次の作業
@@ -27,4 +29,4 @@
 - `runs/` は summary を含め全体を Git 管理外にする。個人情報や認証情報、非公開のログを公開しない。
 - Python 3.11 以上、標準ライブラリのみ。変更したら単体テストを追加・更新し、仕様変更時は SPEC.md の改訂履歴も更新する。
 
-詳細な手順は [README.md](README.md)、セキュリティ上の注意は [SECURITY.md](SECURITY.md) を参照する。環境固有の状態は Git の履歴ではなく、実機上の設定と実行結果から確認する。
+詳細な手順は [日本語 README](README.ja.md)、セキュリティ上の注意は [SECURITY.md](SECURITY.md) を参照する。環境固有の状態は Git の履歴ではなく、実機上の設定と実行結果から確認する。

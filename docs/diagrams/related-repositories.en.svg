@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="780" viewBox="0 0 1040 780" role="img" aria-labelledby="title description" xml:lang="en">
+  <!-- Copyright (c) 2026 The kirimasim Authors -->
+  <!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+  <!-- Adapted from kirimasim/docs/diagrams/related-repositories.svg at 2fc029a5. Added kirima-meta and its managed scope. -->
+  <title id="title">kirima tool suite overview</title>
+  <desc id="description">kirima-meta manages revisions, base clones, builds, and cross-repository reviews for the ten repositories inside the teal outline. kirimasim uses a fork of upstream slang and runs conformance tests and RTL examples. kirimasim-regress and kirimasim-bench run kirimasim. kirimasim-ams links through VPI and calls the kirimaspice C API. kirimasim-fmi is planned to run FMUs from kirimasim-ams. Upstream slang sits outside the managed scope.</desc>
+  <style>
+    text { font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans CJK JP", "Yu Gothic", sans-serif; fill: #152a37; }
+    .heading { font-size: 26px; font-weight: 700; }
+    .note, .edge { font-size: 14px; fill: #3d5361; }
+    .label { font-size: 19px; font-weight: 650; text-anchor: middle; }
+    .main-label { font-size: 24px; font-weight: 700; text-anchor: middle; }
+    .detail { font-size: 14px; fill: #3d5361; text-anchor: middle; }
+    .link { fill: none; stroke: #476274; stroke-width: 2.5; }
+    .fork { stroke-dasharray: 6 5; }
+    .planned { stroke-dasharray: 2 5; }
+    .front, .main, .tests, .tool, .sister { stroke-width: 1.5; }
+    .front { fill: #f4f7f8; stroke: #b2c2ca; }
+    .main { fill: #e3eefb; stroke: #3f7cc4; stroke-width: 2.5; }
+    .tests { fill: #edf6ef; stroke: #5b9a6b; }
+    .tool { fill: #fdf3e6; stroke: #c58a2e; }
+    .sister { fill: #f6edf7; stroke: #9a5ba5; }
+    .management { fill: #19564e; }
+    .scope-label { font-size: 15px; font-weight: 650; }
+  </style>
+
+  <rect x="1" y="1" width="1038" height="778" rx="18" fill="#fff" stroke="#e0e8ec"/>
+  <text x="35" y="43" class="heading">kirima tool suite overview</text>
+  <text x="35" y="70" class="note">Gray arrows show usage and execution relationships. The teal outline shows the scope of kirima-meta.</text>
+
+  <rect x="385" y="92" width="625" height="74" rx="12" fill="#e1f2ee" stroke="#388475" stroke-width="1.8"/>
+  <text x="405" y="122" class="heading management">kirima-meta</text>
+  <text x="405" y="147" class="note management">Manage revisions, sync and build base clones, and coordinate reviews</text>
+  <path d="M520 166 V191" fill="none" stroke="#388475" stroke-width="2.5"/>
+  <path d="M515 190 H525 L520 199 Z" fill="#388475"/>
+
+  <g transform="translate(0 117)">
+    <path d="M329 84 H1008 Q1024 84 1024 100 V626 Q1024 642 1008 642 H32 Q16 642 16 626 V234 Q16 218 32 218 H301 Q313 218 313 206 V100 Q313 84 329 84 Z" fill="#f6fbfa" stroke="#6aa398" stroke-width="1.5"/>
+    <text x="1004" y="108" class="scope-label management" text-anchor="end">10 managed repositories</text>
+
+    <path class="link fork" d="M385 155 H314"/>
+    <path class="link" d="M520 250 V207 M305 300 H376 M655 300 H728 M655 300 H703 V212 H728 M655 300 H703 V388 H728 M520 536 V359 M655 579 H728 M737 476 H625 V360"/>
+    <path class="link planned" d="M305 579 H376"/>
+    <path fill="#476274" d="M315 150 V160 L306 155 Z M515 208 H525 L520 199 Z M375 295 V305 L384 300 Z M727 295 V305 L736 300 Z M727 207 V217 L736 212 Z M727 383 V393 L736 388 Z M515 360 H525 L520 351 Z M727 574 V584 L736 579 Z M620 361 H630 L625 352 Z M375 574 V584 L384 579 Z"/>
+    <text x="349" y="144" class="edge" text-anchor="middle">fork of</text>
+    <text x="530" y="229" class="edge">front end</text>
+    <text x="345" y="290" class="edge" text-anchor="middle">runs</text>
+    <text x="679" y="290" class="edge" text-anchor="middle">runs</text>
+    <text x="510" y="448" class="edge" text-anchor="end">loaded with --vpi</text>
+    <text x="696" y="569" class="edge" text-anchor="middle">C API</text>
+    <text x="345" y="568" class="edge" text-anchor="middle">FMU</text>
+    <text x="345" y="599" class="edge" text-anchor="middle">(planned)</text>
+    <text x="681" y="466" class="edge" text-anchor="middle">runs</text>
+
+    <rect x="35" y="112" width="270" height="86" rx="12" class="front"/>
+    <text x="170" y="148" class="label">slang</text>
+    <text x="170" y="174" class="detail">upstream: MikePopoloski/slang</text>
+    <rect x="385" y="112" width="270" height="86" rx="12" class="front"/>
+    <text x="520" y="140" class="label">kurochan001/slang</text>
+    <text x="520" y="164" class="detail">fork pinned by tag</text>
+    <text x="520" y="184" class="detail">with fixes pending upstream</text>
+
+    <rect x="385" y="250" width="270" height="100" rx="12" class="main"/>
+    <text x="520" y="294" class="main-label">kirimasim</text>
+    <text x="520" y="320" class="detail">SystemVerilog simulator</text>
+
+    <rect x="35" y="257" width="270" height="86" rx="12" class="tool"/>
+    <text x="170" y="287" class="label">kirimasim-regress</text>
+    <text x="170" y="311" class="detail">runs verification plans</text>
+    <text x="170" y="331" class="detail">and writes Excel reports</text>
+
+    <rect x="737" y="176" width="273" height="72" rx="12" class="tests"/>
+    <text x="873.5" y="205" class="label">kirimasim-tests</text>
+    <text x="873.5" y="229" class="detail">IEEE 1800-2023 conformance tests</text>
+    <rect x="737" y="264" width="273" height="72" rx="12" class="tests"/>
+    <text x="873.5" y="293" class="label">kirimasim-uvm-tests</text>
+    <text x="873.5" y="317" class="detail">IEEE 1800.2 UVM conformance tests</text>
+    <rect x="737" y="352" width="273" height="72" rx="12" class="tests"/>
+    <text x="873.5" y="381" class="label">lsi-verification-handbook</text>
+    <text x="873.5" y="405" class="detail">runnable RTL examples</text>
+    <rect x="737" y="440" width="273" height="72" rx="12" class="tests"/>
+    <text x="873.5" y="469" class="label">kirimasim-bench</text>
+    <text x="873.5" y="493" class="detail">compares with other simulators</text>
+
+    <rect x="35" y="536" width="270" height="86" rx="12" class="tool"/>
+    <text x="170" y="566" class="label">kirimasim-fmi</text>
+    <text x="170" y="590" class="detail">FMI 3 co-simulation master</text>
+    <text x="170" y="610" class="detail">written in Python</text>
+    <rect x="385" y="536" width="270" height="86" rx="12" class="tool"/>
+    <text x="520" y="566" class="label">kirimasim-ams</text>
+    <text x="520" y="590" class="detail">mixed-signal VPI bridge</text>
+    <text x="520" y="610" class="detail">also runs in Icarus Verilog</text>
+    <rect x="737" y="543" width="273" height="72" rx="12" class="sister"/>
+    <text x="873.5" y="572" class="label">kirimaspice</text>
+    <text x="873.5" y="596" class="detail">SPICE circuit simulator</text>
+  </g>
+</svg>

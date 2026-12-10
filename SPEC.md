@@ -1,9 +1,11 @@
 # kirima-meta 統合仕様書（SPEC.md）
 
+[English](SPEC.en.md)
+
 | 項目 | 内容 |
 |---|---|
-| 版 | 1.6 |
-| 更新日 | 2026-12-10 |
+| 版 | 1.7 |
+| 更新日 | 2026-12-11 |
 | 状態 | ドラフト |
 | 対象 | kirima-meta リポジトリと、その管理対象リポジトリ群 |
 
@@ -19,6 +21,7 @@
 | 1.4 | 2026-12-10 | 公開準備：個人環境の設定と実行記録を Git 管理外に分離し、公開前レビューを明記（7.2、7.4、8、9.3 章） |
 | 1.5 | 2026-12-10 | kirimasim と同じ Apache-2.0 WITH LLVM-exception を採用（LICENSE、14 章） |
 | 1.6 | 2026-12-10 | ローカルレビューの SVG、Codex CLI の読み取り専用運用、baseline と現行 CLI の仕様、導入状況を反映 |
+| 1.7 | 2026-12-11 | README、仕様書、引き継ぎ、セキュリティ文書、レビュー用チェックリスト、SVG 図を日英対応 |
 
 ### 1.2 での主な変更
 
@@ -134,7 +137,7 @@ kirima-meta の肥大化と循環依存を防ぐため、次の事項は本リ�
 
 ![基準 clone、ドライラン、実行許可、ローカルの worker、Result Report を結ぶレビューの流れ](docs/diagrams/review-flow.svg)
 
-`dispatch.py review --dry-run` で根拠データと Task Packet を生成する。人間の実行許可後に `dispatch.py run <run_id>` で同じ Packet を使える。対応する backend は Claude Code と Codex CLI である。 [定期レビューの手順](README.md#定期レビューの使い方)
+`dispatch.py review --dry-run` で根拠データと Task Packet を生成する。人間の実行許可後に `dispatch.py run <run_id>` で同じ Packet を使える。対応する backend は Claude Code と Codex CLI である。 [定期レビューの手順](README.ja.md#定期レビューの使い方)
 
 #### 分散実行と結合検証の設計
 
@@ -503,8 +506,12 @@ stateDiagram-v2
 ```text
 kirima-meta/
 ├── README.md                       # 全体構成図、スイート概要、クイックスタート
+├── README.ja.md                    # 日本語の README
 ├── SPEC.md                         # 本仕様書
+├── SPEC.en.md                      # 本仕様書の英訳
 ├── HANDOFF.md                      # 環境に依存しない開発・運用の引き継ぎ
+├── HANDOFF.en.md                   # 引き継ぎの英訳
+├── SECURITY.md / SECURITY.en.md    # セキュリティと公開前チェック（日・英）
 ├── AGENTS.md                       # 親エージェント用の正本ルール
 ├── CLAUDE.md                       # @AGENTS.md の取り込みと Claude Code 固有の補足
 ├── manifest.toml                   # 管理対象リポジトリの定義（人が編集）
@@ -547,11 +554,13 @@ kirima-meta/
 │       └── fmi_min/                # kirimasim-fmi の結合確認（M1 以降で有効化）
 ├── reviews/
 │   ├── code-checklist.md
+│   ├── code-checklist.en.md
 │   ├── docs-checklist.md
+│   ├── docs-checklist.en.md
 │   ├── logs/                       # 公開可否を確認した定期レビューの記録（YYYY-MM.md）
 │   └── private/                    # レビュー下書き（Git 管理外）
 ├── docs/
-│   ├── diagrams/                   # README と SPEC で使う SVG 図
+│   ├── diagrams/                   # README と SPEC で使う日英の SVG 図
 │   ├── architecture/               # 構成図の原本と解説
 │   ├── adr/                        # 横断設計決定記録（0001-*.md）
 │   └── roadmap.md
@@ -1023,7 +1032,7 @@ Phase 2 の実装タスクに向けた worker の処理順序を次に示す。
 
 ## 11. 定期運用・自動化サイクル
 
-GitHub Actions を使う項目は導入予定である。手元での定期レビューは [README の手順](README.md#定期レビューの使い方) で実行する。
+GitHub Actions を使う項目は導入予定である。手元での定期レビューは [README の手順](README.ja.md#定期レビューの使い方) で実行する。
 
 | 頻度 | 起動 | 実行場所 | 内容 | 出力・アクション |
 |---|---|---|---|---|
