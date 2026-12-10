@@ -6,7 +6,7 @@
   run <run_id>                Task Packet を DAG 順に実行し、Report を集約する
   review --since <ref>        根拠データを採取し、全リポジトリへ読み取り専用レビューを投入する
 
-Phase 1 は local Transport と claude アダプタのみ（review / docs-check）。
+local Transport で claude / codex の review / docs-check を実行する。
 approve は対話端末での確認が必須で、エージェントからは実行できない。
 """
 from __future__ import annotations
@@ -177,6 +177,7 @@ def execute_tasks(
     node_arg: str | None,
     cfg: dict[str, Any],
     claude_bin: str | None = None,
+    codex_bin: str | None = None,
 ) -> dict[str, TaskOutcome]:
     """Task を DAG 順に実行する。独立タスクは並列、exclusive は単独実行。"""
     nodes = load_nodes(root / "nodes.toml")
@@ -187,6 +188,8 @@ def execute_tasks(
     extra_args = ["--root", str(root)]
     if claude_bin:
         extra_args += ["--claude-bin", claude_bin]
+    if codex_bin:
+        extra_args += ["--codex-bin", codex_bin]
     token_budget = cfg.get("limits", {}).get("run_token_budget", 0)
     used_tokens = 0
     failed_states = {"failed", "rejected", "timed_out", "infra_error", "escalated", "cancelled"}
@@ -368,7 +371,7 @@ def cmd_run(root: Path, args: argparse.Namespace) -> int:
     node = select_local_node(load_nodes(root / "nodes.toml"), args.node)
     jobs = args.jobs if args.jobs is not None else node.max_concurrency
     outcomes = execute_tasks(root, tasks, jobs=jobs, node_arg=args.node, cfg=cfg,
-                             claude_bin=args.claude_bin)
+                             claude_bin=args.claude_bin, codex_bin=args.codex_bin)
     code = ec.worst(*(o.exit_code for o in outcomes.values()))
     summary = write_summary(root, args.run_id, outcomes, "Task Packet の実行結果")
     for o in outcomes.values():
@@ -511,7 +514,7 @@ def cmd_review(root: Path, args: argparse.Namespace) -> int:
     # 3. 実行
     jobs = args.jobs if args.jobs is not None else node.max_concurrency
     outcomes = execute_tasks(root, tasks, jobs=jobs, node_arg=args.node, cfg=cfg,
-                             claude_bin=args.claude_bin)
+                             claude_bin=args.claude_bin, codex_bin=args.codex_bin)
     code = ec.worst(*(o.exit_code for o in outcomes.values()))
     summary = write_summary(root, run_id, outcomes, f"定期レビュー（--since {args.since}、kind={args.kind}）")
     for o in outcomes.values():
@@ -526,7 +529,7 @@ def cmd_review(root: Path, args: argparse.Namespace) -> int:
 # ---------------------------------------------------------------------------
 
 def build_parser() -> Parser:
-    p = Parser(prog="dispatch.py", description="オーケストレータ（Phase 1: local / claude / review のみ）")
+    p = Parser(prog="dispatch.py", description="オーケストレータ（local / claude・codex / 読み取り専用レビュー）")
     p.add_argument("--root", type=Path, default=DEFAULT_ROOT, help="kirima-meta のルート")
     sub = p.add_subparsers(dest="cmd", required=True, metavar="<command>")
 
@@ -538,6 +541,7 @@ def build_parser() -> Parser:
     rn.add_argument("--node", help="ノード名（既定: auto）")
     rn.add_argument("--jobs", type=int, help="並列数（既定: ノードの max_concurrency）")
     rn.add_argument("--claude-bin", help="claude CLI のパス（既定: PATH から探す。テストやバージョン固定用）")
+    rn.add_argument("--codex-bin", help="codex CLI のパス（既定: PATH から探す。テストやバージョン固定用）")
 
     rv = sub.add_parser("review", help="根拠データを採取し、読み取り専用レビューを投入する")
     rv.add_argument("--since", required=True, help="レビューの基準（タグ・ブランチ・SHA・日付）")
@@ -548,6 +552,7 @@ def build_parser() -> Parser:
     rv.add_argument("--jobs", type=int, help="並列数（既定: ノードの max_concurrency）")
     rv.add_argument("--dry-run", action="store_true", help="Task Packet と根拠データだけ作って終了する")
     rv.add_argument("--claude-bin", help="claude CLI のパス（既定: PATH から探す。テストやバージョン固定用）")
+    rv.add_argument("--codex-bin", help="codex CLI のパス（既定: PATH から探す。テストやバージョン固定用）")
     return p
 
 

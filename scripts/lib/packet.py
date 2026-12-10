@@ -26,8 +26,6 @@ VALID_MODES = ("implement", "review", "docs-check", "verify")
 VALID_PERMISSIONS = ("edit-worktree", "read-only")
 VALID_BACKENDS = ("claude", "codex", "opencode", "antigravity", "none")
 VALID_ARTIFACT_SYNC = ("git-branch", "patch-relay")
-# Phase 1 で worker_exec が受け付ける mode（SPEC.md 12 章）
-PHASE1_MODES = ("review", "docs-check")
 READ_ONLY_MODES = ("review", "docs-check")
 
 

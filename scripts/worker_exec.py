@@ -7,10 +7,10 @@ dispatch.py から呼ばれ、次の順に処理する:
   3. Adapter の起動（backend = "none" では省略）
   4. 結果の正規化とガードレールの事後検査（SPEC.md 7.2）
   5. acceptance コマンドの実行
-  6. コミットと同期（Phase 1 は読み取り専用のみ）
+  6. コミットと同期（読み取り専用では省略）
   7. Result Report の出力（SPEC.md 9.8）
 
-Phase 1 で受け付けるのは mode = "review" / "docs-check"（local / claude のみ）。
+現在は local で mode = "review" / "docs-check"（claude / codex）を受け付ける。
 最上位で例外を捕捉し、必ず Result Report を書いてから終了する（SPEC.md 10.3）。
 """
 from __future__ import annotations
@@ -49,7 +49,8 @@ for _p in (str(ROOT), str(SCRIPTS_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from agents.adapters import claude_code  # noqa: E402
+from agents.adapters import claude_code, codex  # noqa: E402
+from agents.adapters.base import Outcome  # noqa: E402
 from lib import exitcodes as ec  # noqa: E402
 from lib import gitutil  # noqa: E402
 from lib.agentcfg import build_agent_env, load_agent_config  # noqa: E402
@@ -57,7 +58,7 @@ from lib.exitcodes import KirimaError  # noqa: E402
 from lib.manifest import load_manifest  # noqa: E402
 from lib.nodes import Node, local_platform, load_nodes, select_local_node  # noqa: E402
 from lib.packet import (  # noqa: E402
-    PHASE1_MODES,
+    READ_ONLY_MODES,
     Task,
     load_packet,
     sha256_file,
@@ -89,7 +90,7 @@ class Parser(argparse.ArgumentParser):
 
 
 def build_parser() -> Parser:
-    p = Parser(prog="worker_exec.py", description="ノード側ランナー（Phase 1: review / docs-check のみ）")
+    p = Parser(prog="worker_exec.py", description="ノード側ランナー（review / docs-check）")
     p.add_argument("--root", type=Path, default=DEFAULT_ROOT, help="kirima-meta のルート")
     p.add_argument("--node", help="実行する local ノード名（dispatch の選択を引き継ぐ）")
     p.add_argument("--packet", type=Path, required=True, help="Task Packet のパス")
@@ -97,6 +98,7 @@ def build_parser() -> Parser:
     p.add_argument("--log", type=Path, help="エージェントの生ログの出力先")
     p.add_argument("--attempt", type=int, default=1, help="試行回数（Result Report に記録する）")
     p.add_argument("--claude-bin", default="claude", help="claude CLI のパス（既定: PATH から探す）")
+    p.add_argument("--codex-bin", default=codex.COMMAND, help="codex CLI のパス（既定: PATH から探す）")
     p.add_argument("--keep-worktree", action="store_true", help="終了後も worktree を残す（調査用）")
     return p
 
@@ -231,27 +233,32 @@ def build_prompt(root: Path, task: Task, node: Node, wt: Path, base_sha: str) ->
 
 def run_agent(
     task: Task,
-    node: Node,
     wt: Path,
     prompt: str,
     cfg: dict[str, Any],
-    claude_bin: str,
+    agent_bin: str,
     log: Path | None,
-) -> tuple[claude_code.Outcome | None, int | None, str, str]:
-    """エージェントを起動する。戻り値は (結果, 終了コード, stdout, stderr)。"""
-    if task.backend != "claude":
-        raise KirimaError(
-            f"Phase 1 は claude アダプタだけ実行できます: {task.backend}", ec.INTERNAL_ERROR
+) -> Outcome:
+    """読み取り専用のエージェントを起動し、結果を正規化する。"""
+    env = build_agent_env(cfg, task.backend, os.environ)
+    if task.backend == "claude":
+        adapter = claude_code
+        budget = cfg.get("limits", {}).get("claude_max_budget_usd")
+        argv = claude_code.build_command(
+            task.mode, prompt, claude_bin=agent_bin, model=task.model,
+            max_budget_usd=float(budget) if budget is not None else None,
         )
-    budget = cfg.get("limits", {}).get("claude_max_budget_usd")
-    argv = claude_code.build_command(
-        task.mode,
-        prompt,
-        claude_bin=claude_bin,
-        model=task.model,
-        max_budget_usd=float(budget) if budget is not None else None,
-    )
-    env = build_agent_env(cfg, "claude", dict(os.environ))
+    elif task.backend == "codex":
+        adapter = codex
+        for key in ("OPENAI_API_KEY", "CODEX_API_KEY", "OPENAI_BASE_URL"):
+            env.pop(key, None)
+        codex.check_startup(agent_bin, wt, env)
+        argv = codex.build_command(task.mode, prompt, codex_bin=agent_bin, model=task.model)
+    else:
+        raise KirimaError(
+            f"読み取り専用レビューで使える backend は claude / codex です: {task.backend}",
+            ec.INTERNAL_ERROR,
+        )
     start = time.monotonic()
     try:
         proc = subprocess.run(
@@ -265,7 +272,7 @@ def run_agent(
             timeout=task.agent_timeout_sec,
         )
     except FileNotFoundError:
-        raise KirimaError(f"{claude_bin} が見つかりません", ec.NODE_ERROR) from None
+        raise KirimaError(f"{agent_bin} が見つかりません", ec.NODE_ERROR) from None
     except subprocess.TimeoutExpired as e:
         stdout = (e.stdout or b"").decode("utf-8", "replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
         stderr = (e.stderr or b"").decode("utf-8", "replace") if isinstance(e.stderr, bytes) else (e.stderr or "")
@@ -275,8 +282,7 @@ def run_agent(
                 f"--- timeout after {task.agent_timeout_sec}s ---\n{stdout}\n--- stderr ---\n{stderr}\n",
                 encoding="utf-8",
             )
-        outcome = claude_code.parse_outcome(124, stdout, stderr, time.monotonic() - start)
-        return outcome, None, stdout, stderr
+        return adapter.parse_outcome(124, stdout, stderr, time.monotonic() - start)
     duration = time.monotonic() - start
     if log is not None:
         log.parent.mkdir(parents=True, exist_ok=True)
@@ -285,8 +291,7 @@ def run_agent(
             f"--- stdout ---\n{proc.stdout}\n--- stderr ---\n{proc.stderr}\n",
             encoding="utf-8",
         )
-    outcome = claude_code.parse_outcome(proc.returncode, proc.stdout, proc.stderr, duration)
-    return outcome, proc.returncode, proc.stdout, proc.stderr
+    return adapter.parse_outcome(proc.returncode, proc.stdout, proc.stderr, duration)
 
 
 # ---------------------------------------------------------------------------
@@ -387,10 +392,10 @@ def execute(
         write_report(report_path, report)
         return status, code
 
-    if task.mode not in PHASE1_MODES:
+    if task.mode not in READ_ONLY_MODES:
         return finish(
             "escalated", ec.INTERNAL_ERROR,
-            f"Phase 1 は mode = {' / '.join(PHASE1_MODES)} だけ実行できます: {task.mode}",
+            f"現在実行できる mode は {' / '.join(READ_ONLY_MODES)} です: {task.mode}",
         )
 
     manifest = load_manifest(root / "manifest.toml")
@@ -426,16 +431,12 @@ def execute(
             )
 
         prompt = build_prompt(root, task, node, wt, base_sha)
-        outcome, exit_code, _stdout, _stderr = run_agent(
-            task, node, wt, prompt, cfg, args.claude_bin, args.log
-        )
-
-        if outcome is None:
-            return finish("timed_out", ec.TIMEOUT, "エージェントがタイムアウトしました")
+        agent_bin = args.codex_bin if task.backend == "codex" else args.claude_bin
+        outcome = run_agent(task, wt, prompt, cfg, agent_bin, args.log)
 
         report["agent"] = {
             "backend": task.backend,
-            "cli_version": _cli_version(args.claude_bin),
+            "cli_version": _cli_version(agent_bin),
             "model": task.model,
             "outcome": outcome.outcome,
             "raw_status": outcome.raw_status,
@@ -509,11 +510,11 @@ def execute(
                     pass
 
 
-def _cli_version(claude_bin: str) -> str | None:
-    """claude CLI のバージョンを記録する（SPEC.md 4.6）。取れなければ None。"""
+def _cli_version(agent_bin: str) -> str | None:
+    """エージェント CLI のバージョンを記録する（SPEC.md 4.6）。取れなければ None。"""
     try:
         proc = subprocess.run(
-            [claude_bin, "--version"],
+            [agent_bin, "--version"],
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
