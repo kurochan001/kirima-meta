@@ -2,10 +2,12 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | 1.5 |
+| 版 | 1.6 |
 | 更新日 | 2026-12-10 |
 | 状態 | ドラフト |
 | 対象 | kirima-meta リポジトリと、その管理対象リポジトリ群 |
+
+[12 章](#12-段階的導入ロードマップ) の表に現行の対応範囲を示す。分散実行、子リポジトリの実装協調、結合検証を含む設計は段階的に導入する。
 
 ## 改訂履歴
 
@@ -16,6 +18,7 @@
 | 1.3 | 2026-12-10 | 未決事項を解消：slang フォークの独自パッチブランチとタグの命名規則を `kirimasim/<上流短 SHA>` / `kirimasim-<上流短 SHA>-<連番>` に決定（4.4、7.3、9.1、9.2、14 章の例も実態に合わせて更新） |
 | 1.4 | 2026-12-10 | 公開準備：個人環境の設定と実行記録を Git 管理外に分離し、公開前レビューを明記（7.2、7.4、8、9.3 章） |
 | 1.5 | 2026-12-10 | kirimasim と同じ Apache-2.0 WITH LLVM-exception を採用（LICENSE、14 章） |
+| 1.6 | 2026-12-10 | ローカルレビューの SVG、Codex CLI の読み取り専用運用、baseline と現行 CLI の仕様、導入状況を反映 |
 
 ### 1.2 での主な変更
 
@@ -127,6 +130,14 @@ kirima-meta の肥大化と循環依存を防ぐため、次の事項は本リ�
 
 ### 3.2 構成図
 
+#### 現行のローカルレビュー
+
+![基準 clone、ドライラン、実行許可、ローカルの worker、Result Report を結ぶレビューの流れ](docs/diagrams/review-flow.svg)
+
+`dispatch.py review --dry-run` で根拠データと Task Packet を生成する。人間の実行許可後に `dispatch.py run <run_id>` で同じ Packet を使える。対応する backend は Claude Code と Codex CLI である。 [定期レビューの手順](README.md#定期レビューの使い方)
+
+#### 分散実行と結合検証の設計
+
 ```mermaid
 flowchart TB
     H["人間<br/>契約承認・PR マージ・lock 承認"]
@@ -230,11 +241,11 @@ stateDiagram-v2
 ### 4.1 バージョン・ビルド整合性管理
 
 - `manifest.toml`（人が編集する）：リポジトリの URL、追従ブランチ、固定方式（`pin`）、依存関係、役割、提供・要求する I/F バージョンを定義する。SHA は書かない。
-- `manifest.lock.json`（プログラムが書く）：Known Good の SHA（タグで固定するリポジトリはタグも）、スイートバージョン、検証に使った Run、検証済みプラットフォームを記録する。書き込むのは `meta.py lock` だけとする。
+- `manifest.lock.json`（プログラムが書く）は固定 SHA、必要なタグ、スイートバージョン、検証情報を記録する。書き込みは `meta.py lock` が行う。現行の `lock --baseline` は未検証の基準を記録する。各フィールドの意味は 9.2 を参照する。
   - JSON にした理由：Python 標準ライブラリの `tomllib` は読み込み専用で TOML を書けないが、`json` なら標準ライブラリだけで読み書きできる。人が書いた `manifest.toml` のコメントも保たれる。
 - ビルド順：`depends_on` からトポロジカルソートで求める。同じ順位はリポジトリ名の順とし、循環があればエラーにする。
-- 一括操作：`scripts/meta.py` で、固定リビジョン（`--locked`）または追従ブランチ最新（`--latest`）での同期、依存順ビルド、未検証差分の表示、結合検証、lock を行う（10.1）。
-- lock の手順：
+- `scripts/meta.py` は、固定リビジョン（`--locked`）または追従ブランチ最新（`--latest`）での同期、依存順ビルド、基準との差の表示を行う。`sync --ref REPO=REF` で個別にタグ・ブランチ・SHA を指定できる。ビルド先は `<workspace_root>/build/<os>-<arch>/<repo>`、依存のインストール先は `<workspace_root>/prefix/base/<os>-<arch>` を既定とする。
+- Phase 2 で検証済み lock を作る手順を次に示す。
   1. 各リポジトリの PR をマージする。
   2. `meta.py verify --latest` で、マージ後の SHA を使い、全必須プラットフォームで結合ビルドと境界スモークを実行する。
   3. 通過した Run を指定して `meta.py lock --verified-run <run_id>` を実行する。
@@ -249,7 +260,7 @@ stateDiagram-v2
   - `regress_min`：kirimasim-regress による最小検証計画の実行と Excel レポート出力
   - `handbook_all`：lsi-verification-handbook 内の実行可能 RTL サンプル全件の回帰実行
   - `fmi_min`：kirimasim-fmi の FMU 結合疎通（M1 以降で有効化）
-- C API バージョン検査（Phase 2）：`manifest.toml` の `provides` / `requires` を `meta.py status` と `ams_*` スモークで照合し、不一致なら失敗にする。
+- `meta.py status` は `manifest.toml` の `provides` / `requires` を静的に照合し、不一致を報告する。C API の実動作は Phase 2 の `ams_*` スモークで検証する。
 - 2 つの検証モード：
   - Locked：`manifest.lock.json` の固定 SHA での再現性検証
   - Bleeding-edge：各リポジトリの追従ブランチ（`manifest.toml` の `branch`）最新での破壊的変更の早期検知。MikePopoloski/slang 上流の追従は 4.4 で別に扱う。
@@ -259,14 +270,17 @@ stateDiagram-v2
 - レビュー観点：
   - `reviews/code-checklist.md`：メモリ安全性と未定義動作、C API / VPI 境界の後方互換性、エラー処理規約の統一、コンパイラ警告の増加、未回収の TODO / FIXME、依存関係の肥大化
   - `reviews/docs-checklist.md`：全体構成図と実態の一致、開発フェーズ表記（kirimasim-fmi の M0 など）の更新漏れ、CLI オプション（`--vpi` など）の記述と実装の差、リンク切れ、手順の再現性
-- 根拠データの採取：読み取り専用のレビューエージェントはビルドやテストを実行しない。必要な事実は worker_exec が決まった手順で採取し、`runs/<run_id>/evidence/<repo>/<platform>/` に置いてエージェントに入力として渡す。
-  - `collect-diff.py` による期間差分（コミット一覧、変更ファイル統計、重要差分）
-  - ビルドログと警告数（前回 Known Good との比較つき）
-  - 単体テスト結果の要約
-  - TODO / FIXME の件数の増減
-  - CLI の `--help` 出力（docs-check でドキュメントの記述と照合するため）
-  - リンクチェックの結果（docs-check）
-- 定期実行：GitHub Actions はレビュー Issue の起票までを行う（隔週：コード、月次：ドキュメント）。レビュー本体は手元から `dispatch.py review --since <date|tag>` で起動する。結果の下書きは `reviews/private/` に置き、人間が公開可否を確認した記録を `reviews/logs/YYYY-MM.md` に載せる。
+
+`dispatch.py review` は基準 clone を読み取り、`runs/<run_id>/evidence/<repo>/<platform>/` と `tasks/` に資料を保存する。`diff.json` には以下の現行データと採取時の HEAD を記録する。Task Packet の `base_ref` にも同じ HEAD を固定する。エージェントの作業は読み取り専用とする。
+
+| 根拠データ | 採取方法 |
+|---|---|
+| 期間内のコミット、変更ファイル、差分統計 | `--since` のタグ、ブランチ、SHA または日付から基準 clone の HEAD までを調べる |
+| TODO / FIXME | タグ・ブランチ・SHA の指定時は基準と HEAD の件数を比較する。日付指定時は HEAD の件数を記録する |
+| Markdown のリンク切れ | 基準 clone 内を参照する相対リンクを確認する |
+| 重要差分、ビルドログと警告数、単体テスト結果の要約、CLI の `--help` | Phase 2 の検証連携で採取手順を追加する。警告数は前回 Known Good と比較する |
+
+レビューは手元から起動する。結果の下書きは `reviews/private/` に置き、人間が公開可否を確認した記録を `reviews/logs/YYYY-MM.md` に載せる。レビューを促す隔週・月次の Issue 起票は 11 章の導入計画に従う。
 
 ### 4.4 上流 slang フォーク負債の監視
 
@@ -321,7 +335,7 @@ stateDiagram-v2
 
 ### 5.3 エージェントアダプタ仕様（`agents/adapters/`）
 
-すべてのアダプタは次の共通インターフェースを実装する。
+設計上、アダプタは起動コマンドの構築と実行結果の正規化を担う。現行の Claude Code と Codex CLI では `build_command` が引数リストを返し、`worker_exec.py` が環境変数を組み立てる。次のインターフェースは予定する backend も含めた責務を示す。
 
 - `build_command(packet, node)`：起動コマンド（引数リスト）と環境変数を返す。
 - `parse_outcome(exit_code, stdout, stderr)`：正規化した結果を返す。
@@ -343,6 +357,8 @@ stateDiagram-v2
 | 費用の上限 | `--max-budget-usd`（推定値ベース） | なし（Run 予算で管理） | なし（Run 予算で管理） | なし（Run 予算で管理） |
 | 自動更新の停止 | `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` | 未確認（バージョン固定で運用） | `OPENCODE_DISABLE_AUTOUPDATE=true` | `AGY_CLI_DISABLE_AUTO_UPDATE=true` |
 | 得意な割り当て例 | 親オーケストレータ、設計、横断コードレビュー | 自律的な実装とテスト修正のループ | ローカル LLM や別プロバイダでのクロスレビュー | 長大コンテキストでの横断ドキュメント点検、仕様整合レビュー |
+
+現行の Codex アダプタは `review` と `docs-check` を受け付ける。起動前に `CODEX_HOME`（既定は `~/.codex`）の `rules/` を検査し、`.rules` ファイルがあれば拒否する。`codex login status` で ChatGPT ログインを確認したうえで、`--sandbox read-only` と `--ask-for-approval never` を指定する。`turn.completed` のトークン使用量と最終メッセージを Result Report に記録し、`turn.failed` / `error` は失敗、`file_change` は読み取り専用違反として扱う。 [Codex の非対話実行](https://learn.chatgpt.com/docs/non-interactive-mode) · [Codex の実行ルール](https://learn.chatgpt.com/docs/agent-configuration/rules)
 
 補足：
 
@@ -395,6 +411,8 @@ stateDiagram-v2
 
 ### 6.1 Transport 層と Capability Routing
 
+現行の Task Packet は local Transport で実行する。SSH ノードの点検には `meta.py doctor` を使う。SSH 経由のタスク実行と、稼働状況に応じたノード割り当ては Phase 2 で導入する。
+
 - 実行場所の制御は `agents/transports/`（`local.py` / `ssh.py`）に隠す。各エージェントの認証情報（API キーや OAuth セッション）は各ノードに置き、ネットワークで転送しない。
 - Task Packet の `[placement]` に `node = "auto"` と `requires = ["linux", "iverilog"]` のように必要な能力を書くと、`nodes.toml` からオンラインで条件を満たすノードを選ぶ。候補が複数あれば、実行中タスク数が少ないノード、同数なら `nodes.toml` の記載順で選ぶ。
 - 同じコミットに対して `requires = ["macos"]` と `requires = ["linux"]` のタスクを並列に投入し、クロス OS のビルドと検証を 1 回の Run で完結させる。
@@ -425,10 +443,10 @@ stateDiagram-v2
 - ランナーの移植性：`meta.py`、`dispatch.py`、`worker_exec.py` は Python 3.11 以上の標準ライブラリ（`tomllib`、`json`、`subprocess`、`pathlib`、`concurrent.futures` など）だけで実装し、GNU / BSD のシェルコマンドの差を避ける。acceptance コマンドもシェルを介さずに実行する（9.6）。
 - ビルドディレクトリ：各ノードのビルド出力先は必ず `build/<os>-<arch>/`（`${BUILD_DIR}`）とし、Mach-O と ELF のバイナリを混在させない。
 - 大文字・小文字の衝突検査：大文字小文字を区別しない APFS で通ったコードが、区別する ext4 で失敗するのを防ぐ。worker_exec の事後検査で、`#include` のパスと実ファイル名の一致、大文字小文字だけが違うファイル名の衝突を調べる。
-- 事前のヘルスチェック：Run の開始前に `meta.py doctor` で全ノードを点検し、結果を `runs/doctor-<timestamp>.json` に保存する。
+- Run の開始前に `meta.py doctor` でノードを点検する。現行の記録先は `runs/doctor/<timestamp>.json` である。SSH ノードには点検用プローブを送る。次の項目には導入予定の検査も含む。
   - SSH 疎通、Python 3.11 以上、Git / CMake のバージョン
-  - 4 つの CLI の存在、バージョン、認証状態
-  - agy の `auto` モードと `--sandbox` が実際に効くか（実際に試す）
+  - `available_backends` に列挙した CLI の存在とバージョン。認証状態の一括点検は Phase 2 の項目である。Codex の ChatGPT ログインは worker が起動直前に点検する
+  - agy の `auto` モードと `--sandbox` の実効性（Phase 3）
   - `workspace_root` の配置（6.2 の条件）
   - エージェント起動環境から `strip_env` の変数が消えていること
   - 空きディスク容量
@@ -480,14 +498,17 @@ stateDiagram-v2
 
 ## 8. ディレクトリ構成
 
+現行のファイルと、今後の導入を予定している配置を示す。提供状況は 12 章を参照する。
+
 ```text
 kirima-meta/
 ├── README.md                       # 全体構成図、スイート概要、クイックスタート
 ├── SPEC.md                         # 本仕様書
+├── HANDOFF.md                      # 環境に依存しない開発・運用の引き継ぎ
 ├── AGENTS.md                       # 親エージェント用の正本ルール
 ├── CLAUDE.md                       # @AGENTS.md の取り込みと Claude Code 固有の補足
 ├── manifest.toml                   # 管理対象リポジトリの定義（人が編集）
-├── manifest.lock.json              # Known Good の SHA（meta.py lock だけが書く）
+├── manifest.lock.json              # 固定 SHA と検証情報（現在は未検証 baseline）
 ├── nodes.toml                      # 公開用ノード定義例
 ├── nodes.local.toml                # 個人環境の定義（任意、Git 管理外）
 ├── tracking/
@@ -530,6 +551,7 @@ kirima-meta/
 │   ├── logs/                       # 公開可否を確認した定期レビューの記録（YYYY-MM.md）
 │   └── private/                    # レビュー下書き（Git 管理外）
 ├── docs/
+│   ├── diagrams/                   # README と SPEC で使う SVG 図
 │   ├── architecture/               # 構成図の原本と解説
 │   ├── adr/                        # 横断設計決定記録（0001-*.md）
 │   └── roadmap.md
@@ -562,6 +584,8 @@ kirima-meta/
 
 ### 9.1 manifest.toml
 
+各リポジトリの `build_commands`（任意）は、`build` の既定手順を上書きするコマンド文字列の配列である。`${SRC}`、`${BUILD_DIR}`、`${PREFIX}`、`${PLATFORM}`、`${JOBS}` を引数に使える。`meta.py` はコマンド文字列を引数に分割してから変数を展開し、シェルを介さずに実行する。
+
 ```toml
 [meta]
 schema_version = 2
@@ -591,7 +615,7 @@ role = "spice"
 branch = "main"
 pin = "commit"
 build = "cmake"
-provides = { capi = "1" }    # C API のメジャーバージョン（Phase 2 から検査）
+provides = { capi = "1" }    # C API のメジャーバージョン（status が要求宣言と照合）
 
 [repos.kirimasim-ams]
 url = "https://github.com/kurochan001/kirimasim-ams.git"
@@ -658,11 +682,22 @@ build = "none"
 
 ### 9.2 manifest.lock.json
 
+| 項目 | 未検証 baseline（現行） | 検証済み Known Good（Phase 2） |
+|---|---|---|
+| 記録コマンド | `lock --baseline --suite-version <ver>` | `lock --verified-run <run_id> --suite-version <ver>` |
+| `baseline` | `true` | `false` |
+| `verified_by_run` | `null` | マージ後検証を通過した Run ID |
+| `verified_platforms` | `[]` | 結合検証を通過したプラットフォーム |
+| `repos` | 基準 clone から記録した SHA と、タグ固定のリポジトリのタグ | 同じ形式で検証済みのリビジョンを記録 |
+
+どちらの構成も `sync --locked` で再現に使う。現行の [manifest.lock.json](manifest.lock.json) はスイート `2026.12.0` の baseline である。次は Phase 2 の検証済み lock の例である。
+
 ```json
 {
   "schema_version": 1,
   "suite_version": "2026.12.0",
   "locked_at": "2026-12-09T12:00:00+09:00",
+  "baseline": false,
   "verified_by_run": "20261209-post-merge",
   "verified_platforms": ["darwin-arm64", "linux-x86_64"],
   "repos": {
@@ -935,29 +970,41 @@ contract.md には次の項目を書く。
 
 ### 10.1 統合管理 CLI（`scripts/meta.py`）
 
-| サブコマンド | 概要 | 主なオプション |
+| サブコマンド | 現行の動作 | 主なオプション |
 |---|---|---|
-| `meta.py doctor` | 全ノードを点検する（6.4 の項目） | `--node <name>` |
-| `meta.py sync` | 基準 clone を一括で clone / fetch / checkout する | `--locked` / `--latest`、`--node <name>` |
-| `meta.py build` | 依存順に一括ビルドする | `--node <name>`、`--smoke` |
-| `meta.py status` | lock 済み SHA と各追従ブランチ最新との差、I/F バージョンの整合を表示する | `--json` |
-| `meta.py verify` | 候補リビジョンで、全必須プラットフォームの結合ビルドと境界スモークを `verify` タスクとして実行する | `--latest` / `--from-run <run_id>` |
-| `meta.py lock` | verify を通過した Run の SHA を manifest.lock.json に書き、`lock/<suite_version>` ブランチと PR を作る。端末での対話確認が必須 | `--verified-run <run_id>`、`--suite-version <ver>`、`--baseline`（初回のみ、未検証として記録） |
+| `meta.py doctor` | ローカルと設定済み SSH ノードを点検する | `--node <name>`、`--json` |
+| `meta.py sync` | ローカルの基準 clone を clone / fetch / checkout する | `--locked` または `--latest`、`--node <name>`、`--repo <name>`、`--ref REPO=REF`、`--fetch-upstream` |
+| `meta.py build` | ローカルで依存順にビルドする。`--repo` で対象を指定した場合は、その対象を依存順に並べて処理する | `--node <name>`、`--repo <name>`、`--jobs <n>`、`--dry-run`、`--keep-going` |
+| `meta.py status` | lock、HEAD、ローカルのリモート追跡 ref の差と、manifest の I/F 宣言の整合を表示する。`--fetch` で表示前に追跡先を更新できる | `--node <name>`、`--fetch`、`--json` |
+| `meta.py lock` | 人間の端末確認後に未検証の基準を記録し、ブランチと PR の作成手順を表示する | `--baseline`、`--suite-version <ver>`、`--node <name>` |
+
+| Phase 2 の予定 | 動作 | 主なオプション |
+|---|---|---|
+| `meta.py verify` | 全必須プラットフォームで候補リビジョンの結合ビルドと境界スモークを実行する | `--latest` / `--from-run <run_id>` |
+| `meta.py build --smoke` | ビルドに境界スモークを組み合わせる | `--smoke` |
+| `meta.py lock --verified-run` | 端末での対話確認を経て、検証済み SHA を記録し、`lock/<suite_version>` ブランチと PR を作る | `--verified-run <run_id>`、`--suite-version <ver>` |
 | `meta.py cleanup <run_id>` | 全ノードから該当 Run の worktree、prefix、`agent/<run_id>/*` ブランチを削除する | `--remote`、`--dry-run` |
 
 ### 10.2 オーケストレーション CLI
 
-- `dispatch.py approve <run_id>`：contract.md のハッシュを表示し、端末で先頭 8 文字を入力させて承認を記録する（9.9）。
-- `dispatch.py run <run_id>`：`runs/<run_id>/tasks/*.toml` を読み込み、承認の確認、DAG 解決、ノード選定、Transport 経由の実行、Report 集約を行う。
-- `dispatch.py review --since <date|tag>`：根拠データを採取したうえで、全対象リポジトリへ `review` / `docs-check` を並列投入し、横断サマリの入力をそろえる。
-- `worker_exec.py --packet <path> --report <path>`：各ノードで dispatch.py から呼ばれる統一ランナー。次の順に処理する。
-  1. worktree の作成
-  2. 依存の準備（`dependency_overrides` を反映）と、エージェント設定ファイルの確認（5.6）
-  3. Adapter の起動（`backend = "none"` では省略）
-  4. 結果の正規化とガードレールの事後検査
-  5. acceptance コマンドの実行
-  6. コミットと同期（git-branch / patch-relay）
-  7. Result Report の出力
+| 現行のコマンド | 動作 |
+|---|---|
+| `dispatch.py approve <run_id>` | contract.md のハッシュを表示し、端末で先頭 8 文字を入力させて承認を記録する（9.9） |
+| `dispatch.py run <run_id>` | `runs/<run_id>/tasks/*.toml` を読み込み、契約付きタスクの承認確認、DAG 解決、ローカル実行、Report の集約を行う |
+| `dispatch.py review --since REF` | 根拠データを採取し、`--kind code` / `docs` / `all` と `--repo` の指定に従って Task Packet を生成する。`--dry-run` 指定時は資料の生成で終了し、本実行ではタスク投入と結果集約を行う |
+| `worker_exec.py --packet <path> --report <path>` | 専用 worktree を作成し、設定ファイルの検査、Claude / Codex の読み取り専用実行、結果の正規化、HEAD と差分の事後検査、Result Report の出力を行う |
+
+`dispatch.py run` / `review` と `worker_exec.py` では `--claude-bin` / `--codex-bin` で CLI のパスを指定できる。`review` / `docs-check` の本実行は、外部サービスに渡す内容を人間が確認してから行う。
+
+Phase 2 の実装タスクに向けた worker の処理順序を次に示す。
+
+1. worktree の作成
+2. 依存の準備（`dependency_overrides` を反映）と、エージェント設定ファイルの確認（5.6）
+3. Adapter の起動（`backend = "none"` では省略）
+4. 結果の正規化とガードレールの事後検査
+5. acceptance コマンドの実行
+6. コミットと同期（git-branch / patch-relay）
+7. Result Report の出力
 
 ### 10.3 終了コード
 
@@ -976,6 +1023,8 @@ contract.md には次の項目を書く。
 
 ## 11. 定期運用・自動化サイクル
 
+GitHub Actions を使う項目は導入予定である。手元での定期レビューは [README の手順](README.md#定期レビューの使い方) で実行する。
+
 | 頻度 | 起動 | 実行場所 | 内容 | 出力・アクション |
 |---|---|---|---|---|
 | PR ごと | manifest.toml / manifest.lock.json の変更 | GitHub Actions（Linux と macOS のホストランナー） | Locked 構成の一括ビルドと境界スモーク | 全通過でマージ可 |
@@ -992,18 +1041,26 @@ contract.md には次の項目を書く。
 
 ## 12. 段階的導入ロードマップ
 
+| 機能 | 実装・導入状況 |
+|---|---|
+| 台帳、ローカル同期・ビルド、baseline | 利用可能。SSH ノードには `doctor` の点検用プローブを送信できる |
+| Claude Code の `review` / `docs-check` | local Transport で利用可能 |
+| Codex CLI の `review` / `docs-check` | Phase 2 の先行実装。local Transport とテスト用 CLI で通し動作を確認 |
+| SSH タスク実行、`implement`、OpenCode、結合スモーク、検証済み lock、週次 CI | Phase 2 の導入項目 |
+| antigravity、patch-relay、品質・性能集計、FMI の結合検証 | Phase 3 の導入項目 |
+
 ### Phase 1：台帳・診断・ローカルでの読み取り専用レビュー
 
 - kirima-meta リポジトリの初期化と、README.md / SPEC.md / AGENTS.md / CLAUDE.md / manifest.toml / nodes.toml / agents/config.toml / tracking/slang-patches.toml の整備
 - `meta.py` の doctor / sync / status / build と、`lock --baseline`（初回の基準記録）
 - `collect-diff.py` と根拠データの採取
-- `dispatch.py` と `worker_exec.py`（local Transport のみ）、claude アダプタのみで `review` / `docs-check` を実行
+- local Transport の `dispatch.py` と `worker_exec.py` で Claude Code の `review` / `docs-check` を実行
 - GitHub の ruleset 設定（7.3）
 - 完了条件：mac-main で全リポジトリの読み取り専用レビューを 1 回通し、`reviews/logs/` に記録できること
 
 ### Phase 2：実装協調・結合スモーク・週次 CI
 
-- ssh Transport、codex アダプタ、opencode アダプタ
+- ssh Transport、codex アダプタの `implement` 対応、opencode アダプタ。codex の読み取り専用対応は先行実装済み
 - 単一リポジトリでの implement を安定させてから、複数リポジトリの DAG 実行、git-branch 同期、自動修復ループを有効化
 - `meta.py verify` / `lock` / `cleanup` と manifest.lock.json の運用
 - `env/Dockerfile` と `tests/smoke/`（ams_kirimasim / ams_iverilog / regress_min / handbook_all）

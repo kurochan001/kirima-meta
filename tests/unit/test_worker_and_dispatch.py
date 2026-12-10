@@ -1,4 +1,4 @@
-"""worker_exec と dispatch の通しテスト（ダミーのリポジトリと偽の claude CLI）。
+"""worker_exec と dispatch の通しテスト（ダミーのリポジトリと偽のエージェント CLI）。
 
 本物のエージェントは起動しない。偽の claude は JSON を出力するだけのスクリプト。
 """
@@ -41,7 +41,7 @@ os = "{os}"
 arch = "{arch}"
 transport = "local"
 workspace_root = "{ws}"
-available_backends = ["claude"]
+available_backends = ["claude", "codex"]
 capabilities = ["macos"]
 max_concurrency = 2
 """
@@ -120,6 +120,28 @@ if [ "$1" = "--version" ]; then
   exit 0
 fi
 sleep 30
+"""
+
+FAKE_CODEX_OK = """#!/bin/sh
+if [ "$1" = "--version" ]; then
+  echo "fake-codex 0.1.0"
+  exit 0
+fi
+if [ "${OPENAI_API_KEY+x}${CODEX_API_KEY+x}" != "" ]; then
+  exit 1
+fi
+if [ "$1" = "login" ] && [ "$2" = "status" ]; then
+  echo "Logged in using ChatGPT" >&2
+  exit 0
+fi
+if [ "$1 $2 $3 $4 $5 $6" != "--ask-for-approval never exec --sandbox read-only --json" ]; then
+  exit 1
+fi
+cat <<'JSONL'
+{"type":"thread.started","thread_id":"demo"}
+{"type":"item.completed","item":{"type":"agent_message","text":"Codex レビュー"}}
+{"type":"turn.completed","usage":{"input_tokens":11,"output_tokens":4}}
+JSONL
 """
 
 
@@ -339,6 +361,46 @@ class DispatchTest(unittest.TestCase):
         summary = self.box.root / "runs" / "run1" / "summary.md"
         self.assertTrue(summary.is_file())
         self.assertIn("T01", summary.read_text(encoding="utf-8"))
+
+    def test_review_runs_codex_and_uses_its_result_report(self):
+        codex = make_script(self.bin_dir / "codex", FAKE_CODEX_OK)
+        cfg_path = self.box.root / "agents" / "config.toml"
+        cfg_path.write_text(AGENT_CONFIG.replace('review_backend = "claude"', 'review_backend = "codex"'))
+        with patch.dict(os.environ, {
+            "CODEX_HOME": str(self.tmp / "codex-home"),
+            "OPENAI_API_KEY": "fake",
+            "CODEX_API_KEY": "fake",
+        }):
+            code = self.dispatch.main([
+                "--root", str(self.box.root), "review", "--since", "main",
+                "--kind", "all", "--codex-bin", str(codex),
+            ])
+        self.assertEqual(code, ec.OK)
+        reports = sorted((self.box.root / "runs").glob("review-*/reports/*.json"))
+        self.assertEqual([path.stem for path in reports], ["demo-code", "demo-docs"])
+        for report in reports:
+            data = json.loads(report.read_text(encoding="utf-8"))
+            self.assertEqual(data["status"], "succeeded")
+            self.assertEqual(data["findings"], "Codex レビュー")
+            self.assertEqual(data["agent"]["backend"], "codex")
+            self.assertEqual(data["agent"]["cli_version"], "fake-codex 0.1.0")
+            self.assertEqual(data["agent"]["usage"]["input_tokens"], 11)
+            self.assertTrue(data["guardrails"]["read_only_ok"])
+
+    def test_codex_api_login_is_an_infrastructure_error(self):
+        codex = make_script(self.bin_dir / "codex", FAKE_CODEX_OK.replace(
+            "Logged in using ChatGPT", "Logged in using an API key",
+        ))
+        task = self.box.packet()
+        task.write_text(task.read_text().replace('backend = "claude"', 'backend = "codex"'))
+        with patch.dict(os.environ, {"CODEX_HOME": str(self.tmp / "codex-home")}):
+            code = self.dispatch.main([
+                "--root", str(self.box.root), "run", "run1", "--codex-bin", str(codex),
+            ])
+        self.assertEqual(code, ec.NODE_ERROR)
+        report = json.loads(self.box.report_path().read_text(encoding="utf-8"))
+        self.assertEqual(report["status"], "infra_error")
+        self.assertFalse((self.box.root / "runs" / "run1" / "logs" / "T01.log").exists())
 
     def test_dependent_task_cancelled_when_dependency_fails(self):
         dirty = make_script(self.bin_dir / "claude-dirty", FAKE_CLAUDE_DIRTY)

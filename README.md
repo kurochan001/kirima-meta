@@ -1,6 +1,6 @@
 # kirima-meta
 
-kirima シリーズ（kirimasim、kirimaspice、kirimasim-ams ほか）を横断して管理するメタリポジトリです。リポジトリ間で動作が確認できた組み合わせ（Known Good）の管理、境界の結合検証、マルチエージェントによる横断開発と定期レビューの司令塔を担います。仕様は [SPEC.md](SPEC.md) にあります。
+kirima シリーズ（kirimasim、kirimaspice、kirimasim-ams ほか）のリビジョン、ビルド、横断レビューを管理するメタリポジトリです。現在はローカルで基準構成の再現と読み取り専用レビューができます。結合検証と Known Good の確定は今後の導入項目です。 [ロードマップ](SPEC.md#12-段階的導入ロードマップ)
 
 ## 公開範囲と安全上の注意
 
@@ -8,59 +8,93 @@ kirima シリーズ（kirimasim、kirimaspice、kirimasim-ams ほか）を横断
 
 個人環境の設定、認証情報、実行ログは公開対象外です。外部のエージェント CLI を実行すると、入力したソースや根拠データがサービスに送信されることがあります。第三者のコードや PR は信頼済みのものとして実行しないでください。詳細は [SECURITY.md](SECURITY.md) を参照してください。
 
-## 現在の段階（Phase 1）
+## 実装状況
 
-| 区分 | 内容 |
+| やりたいこと | 現在使える範囲 | 入口 |
+|---|---|---|
+| 実行環境を点検する | ローカルノードと設定済み SSH ノードのツール、配置、空き容量を確認 | `meta.py doctor` |
+| 基準構成を再現してビルドする | ローカルで同期、SHA と I/F 宣言の照合、依存順ビルド | `meta.py sync` / `status` / `build` |
+| コードと文書を点検する | ローカルで Claude Code または Codex CLI による読み取り専用レビュー | `dispatch.py review` / `run` |
+| 未検証の基準を記録する | 人間が端末で確認し、基準 clone の SHA と必要なタグを記録 | `meta.py lock --baseline` |
+| 結合検証と実装を自動化する | Phase 2 以降で導入する `verify`、`cleanup`、SSH 経由のタスク実行、`implement`、週次 CI | [ロードマップ](SPEC.md#12-段階的導入ロードマップ) |
+
+現在のスイート `2026.12.0` は未検証 baseline（`baseline: true`）です。`sync --locked` はこの組み合わせを再現します。Known Good の確定にはマージ後の結合検証が必要です。 [現在の lock](manifest.lock.json) · [lock の仕様](SPEC.md#92-manifestlockjson)
+
+## 定期レビューの使い方
+
+![基準 clone から資料を作り、実行許可後に読み取り専用レビューを実行して、結果を人間が確認する流れ](docs/diagrams/review-flow.svg)
+
+1. ドライランで根拠データと Task Packet を作成します。`--since` にはタグ、ブランチ、SHA、日付を指定できます。全リポジトリが既定の対象です。`--repo kirimasim` のように絞り込めます。
+
+   ```bash
+   python3 scripts/dispatch.py review --since 2026-11-01 --kind all --dry-run
+   ```
+
+2. `evidence/` と `tasks/` を確認し、対象のソースや根拠データを外部サービスに渡せることを人間が確認します。実行許可を得てから、表示された Run ID を指定して、確認した Task Packet を実行します。
+
+   ```bash
+   python3 scripts/dispatch.py run review-YYYYMMDD-HHMMSS
+   ```
+
+3. `summary.md` で全体を確認し、各 Result Report の `status` と `findings` を読みます。横断サマリの下書きは `reviews/private/` に置き、公開可と確認した記録を `reviews/logs/YYYY-MM.md` に載せます。
+
+| `--kind` | 生成するタスク | `agents/config.toml` の backend 設定 |
+|---|---|---|
+| `code`（既定） | ソースコードレビュー（`review`） | `defaults.review_backend` |
+| `docs` | ドキュメント点検（`docs-check`） | `defaults.docs_review_backend` |
+| `all` | 各リポジトリに両方を生成 | 上記の設定を種類ごとに適用 |
+
+| 保存先（`runs/<run_id>/` 以下） | 確認するもの |
 |---|---|
-| 実装済み | `meta.py` の `doctor` / `sync` / `status` / `build` / `lock --baseline`、`collect-diff.py`、`dispatch.py` の `approve` / `run` / `review`、`worker_exec.py`（local / claude のみ、`review` / `docs-check`） |
-| 未実装 | `meta.py verify` / `cleanup`、ssh ノードと codex / opencode アダプタ、`implement` モード、`check-slang-upstream.py`、`aggregate-metrics.py`（SPEC.md 12 章の Phase 2 以降） |
+| `evidence/<repo>/<platform>/` | 期間内のコミットと変更ファイル、TODO / FIXME、ローカルの Markdown リンク切れ（`diff.json`） |
+| `tasks/<task_id>.toml` | 対象リポジトリ、採取時の HEAD を固定した `base_ref`、backend、読み取り専用権限 |
+| `reports/<task_id>.json` | 実行結果の `status`、所見の `findings`、事後検査、トークン使用量 |
+| `summary.md` と `logs/` | タスク一覧と試行の概要、エージェント CLI の生ログ |
 
-## 定期レビューの使い方（Phase 1）
+`runs/` は summary を含めて Git 管理外です。実行許可を得た対象の資料を採取してその場で実行する場合は、`dispatch.py review` から `--dry-run` を外します。
 
-1. 根拠データと Task Packet を作って確認します（エージェントは起動しません）。
+### Codex CLI を選ぶ
 
-   ```bash
-   python3 scripts/dispatch.py review --since <タグ|SHA|日付> --dry-run
-   ```
+コードレビューとドキュメント点検は、どちらも既定の backend が `claude` です。Codex CLI を使う場合は、対象ノードの `available_backends` に `codex` を含め、定期レビューでは上の backend 設定を `"codex"` にします。個別の Task Packet では `[executor]` の `backend` に `"codex"` を指定します。
 
-2. 本実行すると、全リポジトリに読み取り専用の claude レビューが投入され、`runs/<run_id>/` に summary と Report が残ります。
-
-   ```bash
-   python3 scripts/dispatch.py review --since <タグ|SHA|日付>
-   ```
-
-3. 各 Result Report の `findings` を突き合わせ、横断サマリの下書きを Git 管理外の `reviews/private/` に記録します。人間が公開可能な情報だけに整理したものを `reviews/logs/YYYY-MM.md` に記録します。`runs/` は summary を含めすべて Git 管理外です。
-
-   期間差分だけが必要なら `collect-diff.py` 単体でも実行できます（`--since`、`--repo`、`--out`）。
+Codex CLI は ChatGPT ログインを使います。通常の Codex 環境に `rules/*.rules` がある場合は、それらのファイルがないレビュー専用の `CODEX_HOME` を使い、`codex login` と `dispatch.py` の両方に同じ `CODEX_HOME` を指定します。実行ルールはサンドボックス外の操作を許可できるため、worker がルールを検出すると起動を止めます。 [Codex の実行ルール](https://learn.chatgpt.com/docs/agent-configuration/rules)
 
 ## 必要なもの
 
 - Python 3.11 以上（標準ライブラリだけで動きます）
 - Git
 - CMake（`build = "cmake"` のリポジトリをビルドする場合）
+- Claude Code または Codex CLI（読み取り専用レビューを本実行する場合）
 
 ## はじめかた
 
-1. 公開用の `nodes.toml` を `nodes.local.toml` にコピーし、必要に応じて `workspace_root`、ノード、SSH 設定を変更します。ローカル設定は Git 管理外で、存在すれば公開用設定全体を置き換えます。ローカルノードの `~/` は自分のホームに展開されます。SSH ノードは接続先の絶対パスを指定します。`workspace_root` は kirima-meta の外で、どの Git リポジトリの中でもない場所にします。
+1. 実行環境に合わせて `nodes.toml` を `nodes.local.toml` にコピーし、`workspace_root`、プラットフォーム、インストール済みの `available_backends` を設定します。`nodes.local.toml` は Git 管理外で、公開用設定全体を置き換えます。`workspace_root` はすべての Git リポジトリの外に置きます。SSH ノードを点検する場合は、接続先の絶対パスを使います。
 
    ```bash
    cp -n nodes.toml nodes.local.toml
    ```
 
    既定の mac-main 設定で動かす場合はコピー不要です。
+
 2. ノードを点検します。
 
    ```bash
    python3 scripts/meta.py doctor
    ```
 
-3. 各リポジトリの最新を取得します。slang はタグを付けたコミットに合わせます。
+3. 人間が基準 clone を同期します。記録済みの構成を再現する場合は `--locked` を使います。
+
+   ```bash
+   python3 scripts/meta.py sync --locked
+   ```
+
+   追従先ブランチの最新構成を調べるときは `--latest` を選びます。次の例では slang を指定タグに合わせます。
 
    ```bash
    python3 scripts/meta.py sync --latest --ref slang=kirimasim-8970e0b1-1
    ```
 
-4. 状態を確認します。
+4. 現在の HEAD、lock、ローカルにあるリモート追跡 ref を比較します。I/F の表示では manifest の `provides` / `requires` 宣言を照合します。
 
    ```bash
    python3 scripts/meta.py status
@@ -73,11 +107,7 @@ kirima シリーズ（kirimasim、kirimaspice、kirimasim-ams ほか）を横断
    python3 scripts/meta.py build
    ```
 
-6. 現在の組み合わせを、未検証の基準として記録します（端末での確認入力が必要です）。表示された手順で PR にします。
-
-   ```bash
-   python3 scripts/meta.py lock --baseline --suite-version 2026.12.0
-   ```
+6. 新しい未検証の基準を記録するときは、人間が対話端末で `meta.py lock --baseline --suite-version <新しいバージョン>` を実行し、表示されたブランチと PR の手順に従います。
 
 ## コマンド
 
@@ -85,17 +115,19 @@ kirima シリーズ（kirimasim、kirimaspice、kirimasim-ams ほか）を横断
 |---|---|
 | `doctor [--node N] [--json]` | 全ノードの Python・Git・CMake・各 CLI・workspace_root の配置・空き容量を点検し、`runs/doctor/` に記録します。ssh ノードには点検用プローブを送ります |
 | `sync (--locked \| --latest) [--repo R] [--ref R=REF] [--fetch-upstream]` | 基準 clone（`<workspace_root>/repos/<repo>`）を clone / fetch し、指定の SHA に合わせます。未コミットの変更がある clone は変更しません |
-| `status [--fetch] [--json]` | lock の SHA、HEAD、追従ブランチの先端、未検証コミット数、I/F バージョンの整合を表示します |
+| `status [--fetch] [--json]` | lock と HEAD、ローカルの追従先、I/F 宣言の整合を表示します。`--fetch` を指定すると表示前に `origin` から取得します |
 | `build [--repo R] [--jobs N] [--dry-run] [--keep-going]` | 依存順にビルドします。出力先は `<workspace_root>/build/<os>-<arch>/<repo>` です |
 | `lock --baseline --suite-version V` | 現在の HEAD を未検証の基準として `manifest.lock.json` に書きます。検証済みの lock は上書きしません |
 
-オーケストレーション（Phase 1 は local / claude の `review` / `docs-check` のみ）:
+オーケストレーション（local で claude / codex の `review` / `docs-check` を実行）
+
+`worker_exec.py` と `dispatch.py run` / `review` は、テストやバージョン固定のために `--claude-bin` / `--codex-bin` で CLI のパスを指定できます。
 
 | コマンド | 内容 |
 |---|---|
 | `dispatch.py approve <run_id>` | `runs/<run_id>/contract.md` のハッシュを表示し、端末で先頭 8 文字を入力させて承認を記録します。エージェントからは実行できません |
 | `dispatch.py run <run_id>` | `runs/<run_id>/tasks/*.toml` を DAG 順に実行し、Report と summary を集約します |
-| `dispatch.py review --since REF [--kind code\|docs\|all] [--dry-run]` | 根拠データ（期間差分、TODO / FIXME、リンク切れ）を採取し、全リポジトリへ読み取り専用レビューを投入します |
+| `dispatch.py review --since REF [--kind code\|docs\|all] [--repo R] [--dry-run]` | 対象を選んで根拠データと Task Packet を作成します。本実行では読み取り専用レビューと結果の集約まで行います |
 | `worker_exec.py --packet P --report R` | ノード側のランナー。dispatch.py から呼ばれます（単体では使いません） |
 | `collect-diff.py --since REF [--repo R] [--out DIR]` | 基準 clone に対する期間差分（コミット一覧、変更ファイル、TODO / FIXME の増減、リンク切れ）を集めます。読み取り専用 |
 
@@ -109,13 +141,14 @@ kirima シリーズ（kirimasim、kirimaspice、kirimasim-ams ほか）を横断
 | `AGENTS.md` / `CLAUDE.md` | エージェント向けのルール（`CLAUDE.md` は `AGENTS.md` を取り込む） |
 | `.claude/settings.json` | Claude Code の権限設定（lock・approve・PR マージなどを禁止） |
 | `manifest.toml` | 管理対象リポジトリの定義（人が編集） |
-| `manifest.lock.json` | Known Good の SHA（`meta.py lock` だけが書く。最初は存在しません） |
+| `manifest.lock.json` | 基準構成の SHA と検証情報。現在は未検証 baseline を記録 |
 | `nodes.toml` | 公開用の実行ノード定義例 |
 | `nodes.local.toml` | 個人環境の定義（任意、Git 管理外） |
 | `agents/config.toml` | エージェント実行の既定値とセキュリティ設定 |
-| `agents/adapters/` | backend ごとの起動コマンドと成否判定（claude のみ実装、base は共通インターフェース） |
+| `agents/adapters/` | backend ごとの起動コマンドと成否判定（claude / codex、base は共通インターフェース） |
 | `agents/transports/` | 実行場所の差を吸収する層（local のみ実装） |
 | `agents/prompts/` | 親・子エージェントへの指示テンプレート |
+| `docs/diagrams/` | README と SPEC が参照する SVG 図 |
 | `reviews/code-checklist.md` / `docs-checklist.md` | 定期レビューのチェックリスト |
 | `reviews/logs/` | 人間が公開可否を確認した定期レビューの記録（`YYYY-MM.md`） |
 | `reviews/private/` / `runs/` | レビューの下書き・実行記録（Git 管理外） |
@@ -131,18 +164,6 @@ kirima シリーズ（kirimasim、kirimaspice、kirimasim-ams ほか）を横断
 ```bash
 python3 -m unittest discover -s tests/unit
 ```
-
-## SPEC.md 1.2 との違い（Phase 1 の実装で決めたこと）
-
-次の点は、次の改訂で SPEC.md に反映します。
-
-- `meta.py build` の出力先を基準 clone の外（`<workspace_root>/build/<os>-<arch>/<repo>`）にしました。基準 clone を汚さないためです。依存のインストール先は `<workspace_root>/prefix/base/<os>-<arch>` です。
-- doctor の記録先を `runs/doctor/<時刻>.json` にしました。`.gitignore` の `/runs/` で Git 管理外になります。
-- `manifest.lock.json` に、未検証の基準かどうかを示す `baseline` を追加しました。
-- `sync` に、特定のリポジトリを任意のタグ・ブランチ・SHA に合わせる `--ref REPO=REF` を追加しました。
-- `manifest.toml` に、既定のビルド手順を上書きする `build_commands`（任意）を追加しました。
-- Phase 1 の `dispatch.py review` の根拠データは、読み取り専用で採取できるもの（期間差分、TODO / FIXME の増減、Markdown のリンク切れ）に限ります。ビルドログ・警告数・テスト結果・`--help` 出力の採取は Phase 2 でビルド連携とともに実装します（SPEC.md 4.3）。
-- `worker_exec.py` と `dispatch.py run` / `review` には `--claude-bin` があり、claude CLI のパスを明示できます（テストとバージョン固定のため）。
 
 ## ライセンス
 
