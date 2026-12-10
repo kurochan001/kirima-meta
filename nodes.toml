@@ -1,0 +1,34 @@
+# 公開用のノード定義例（SPEC.md 6 章、9.3）。個人環境は nodes.local.toml にコピーして変更する。
+#
+# workspace_root の条件（meta.py doctor が検査する。SPEC.md 6.2）
+#   - kirima-meta の外であること
+#   - どの Git リポジトリの中でもないこと
+#   - 上位ディレクトリに CLAUDE.md / CLAUDE.local.md / AGENTS.md がないこと
+
+[meta]
+schema_version = 2
+default_git_exchange_remote = "origin"
+
+[nodes.mac-main]
+os = "darwin"
+arch = "arm64"
+transport = "local"
+workspace_root = "~/kirima-workspaces"
+available_backends = ["claude", "codex", "opencode", "antigravity"]
+antigravity_implement_mode = "accept-edits"   # "accept-edits" | "auto"（auto は doctor が可と判定した場合のみ）
+capabilities = ["macos", "clang", "python", "orchestrator"]
+max_concurrency = 2
+
+# SSH ノードの設定例（必要な場合のみ nodes.local.toml に追加する）。
+# Phase 1 は mac-main 単体で完結する（SPEC.md 12 章）。実機ができたら戻す。
+# [nodes.linux-build01]
+# os = "linux"
+# arch = "x86_64"
+# transport = "ssh"
+# ssh_host = "linux-build01"                    # ~/.ssh/config の Host 名
+# workspace_root = "/home/dev/kirima-workspaces"
+# env_path = "/home/dev/.local/bin:/home/dev/.npm-global/bin:/usr/local/bin:/usr/bin:/bin"
+# available_backends = ["claude", "codex", "opencode", "antigravity"]
+# antigravity_implement_mode = "accept-edits"
+# capabilities = ["linux", "gcc", "clang", "iverilog", "spice", "docker", "heavy-regress", "bench"]
+# max_concurrency = 4

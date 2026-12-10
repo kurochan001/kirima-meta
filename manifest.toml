@@ -1,0 +1,104 @@
+# kirima-meta の管理対象リポジトリ（人が編集する。SPEC.md 4.1、9.1）
+#
+# - SHA はここに書かない。Known Good の SHA は manifest.lock.json（meta.py lock が書く）に記録する。
+# - ビルド順は depends_on から自動で求める（同じ順位はリポジトリ名の順）。
+# - build: "cmake" | "python" | "none"
+#     cmake  : cmake -S ${SRC} -B ${BUILD_DIR} ... と cmake --build を実行
+#     python : python3 -m compileall で構文だけ確認
+#     none   : ビルドしない
+#   各リポジトリの AGENTS.md に書いたビルド手順と違う場合は、build_commands で上書きする。
+#   使えるプレースホルダ: ${SRC} ${BUILD_DIR} ${PREFIX} ${PLATFORM} ${JOBS}
+#   例: build_commands = ["cmake --preset release -S ${SRC} -B ${BUILD_DIR}", "cmake --build ${BUILD_DIR} -j ${JOBS}"]
+# - provides / requires: I/F のバージョン（Phase 2 から結合スモークでも検査。今は meta.py status で静的に照合）
+
+[meta]
+schema_version = 2
+suite = "kirima"
+
+[repos.slang]
+url = "https://github.com/kurochan001/slang.git"
+upstream_url = "https://github.com/MikePopoloski/slang.git"
+upstream_branch = "master"
+role = "frontend"
+branch = "kirimasim/8970e0b1"  # フォークで独自パッチを積むブランチ（kirimasim/<上流短 SHA>。2026-12-10 決定、SPEC.md 4.4）
+pin = "tag"                    # lock 時にタグとコミットの両方を記録する
+tag_pattern = "kirimasim-*"
+build = "cmake"
+
+[repos.kirimasim]
+url = "https://github.com/kurochan001/kirimasim.git"
+role = "simulator"
+branch = "main"
+pin = "commit"
+depends_on = ["slang"]
+build = "cmake"
+
+[repos.kirimaspice]
+url = "https://github.com/kurochan001/kirimaspice.git"
+role = "spice"
+branch = "main"
+pin = "commit"
+build = "cmake"
+provides = { capi = "1" }    # C API のメジャーバージョン
+
+[repos.kirimasim-ams]
+url = "https://github.com/kurochan001/kirimasim-ams.git"
+role = "bridge"
+branch = "main"
+pin = "commit"
+depends_on = ["kirimasim", "kirimaspice"]
+compat_simulators = ["kirimasim", "iverilog"]
+requires = { "kirimaspice.capi" = "1" }
+build = "cmake"
+
+[repos.kirimasim-fmi]
+url = "https://github.com/kurochan001/kirimasim-fmi.git"
+role = "cosim-master"
+status = "M0"
+branch = "main"
+pin = "commit"
+depends_on = ["kirimasim-ams"]
+build = "python"
+smoke_enabled = false
+
+[repos.kirimasim-regress]
+url = "https://github.com/kurochan001/kirimasim-regress.git"
+role = "tool"
+branch = "main"
+pin = "commit"
+depends_on = ["kirimasim"]
+build = "python"
+
+[repos.kirimasim-tests]
+url = "https://github.com/kurochan001/kirimasim-tests.git"
+role = "conformance-test"
+standard = "IEEE 1800-2023"
+branch = "main"
+pin = "commit"
+depends_on = ["kirimasim"]
+build = "none"
+
+[repos.kirimasim-uvm-tests]
+url = "https://github.com/kurochan001/kirimasim-uvm-tests.git"
+role = "conformance-test"
+standard = "IEEE 1800.2"
+branch = "main"
+pin = "commit"
+depends_on = ["kirimasim"]
+build = "none"
+
+[repos.lsi-verification-handbook]
+url = "https://github.com/kurochan001/lsi-verification-handbook.git"
+role = "docs-runnable"
+branch = "main"
+pin = "commit"
+depends_on = ["kirimasim"]
+build = "none"
+
+[repos.kirimasim-bench]
+url = "https://github.com/kurochan001/kirimasim-bench.git"
+role = "benchmark"
+branch = "main"
+pin = "commit"
+depends_on = ["kirimasim"]
+build = "none"

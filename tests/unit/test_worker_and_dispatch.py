@@ -1,0 +1,456 @@
+"""worker_exec と dispatch の通しテスト（ダミーのリポジトリと偽の claude CLI）。
+
+本物のエージェントは起動しない。偽の claude は JSON を出力するだけのスクリプト。
+"""
+from __future__ import annotations
+
+import json
+import os
+import threading
+import time
+from unittest.mock import patch
+import stat
+import tempfile
+import unittest
+from pathlib import Path
+
+from _helpers import ROOT, load_script_module, run_git
+from lib import exitcodes as ec
+from lib.nodes import local_platform
+
+MANIFEST = """
+[meta]
+schema_version = 2
+suite = "kirima-test"
+
+[repos.demo]
+url = "https://example.invalid/demo.git"
+role = "simulator"
+branch = "main"
+pin = "commit"
+build = "none"
+"""
+
+NODES = """
+[meta]
+schema_version = 2
+default_git_exchange_remote = "origin"
+
+[nodes.test-local]
+os = "{os}"
+arch = "{arch}"
+transport = "local"
+workspace_root = "{ws}"
+available_backends = ["claude"]
+capabilities = ["macos"]
+max_concurrency = 2
+"""
+
+AGENT_CONFIG = """
+[defaults]
+review_backend = "claude"
+docs_review_backend = "claude"
+
+[limits]
+review_agent_timeout_sec = 60
+implement_agent_timeout_sec = 60
+acceptance_timeout_sec = 60
+max_attempts = 2
+run_token_budget = 1000000
+claude_max_budget_usd = 5.0
+
+[security]
+strip_env = ["GH_TOKEN"]
+
+[backends.claude]
+api_key_vars = ["ANTHROPIC_API_KEY"]
+"""
+
+PACKET = """
+[task]
+run_id = "{run_id}"
+task_id = "{task_id}"
+target_repo = "demo"
+base_ref = "main"
+
+[placement]
+node = "auto"
+
+[executor]
+backend = "claude"
+mode = "{mode}"
+permission = "read-only"
+agent_timeout_sec = {timeout}
+max_attempts = 1
+
+[objective]
+summary = "テストレビュー"
+"""
+
+FAKE_CLAUDE_OK = """#!/bin/sh
+if [ "$1" = "--version" ]; then
+  echo "fake-claude 1.2.3"
+  exit 0
+fi
+cat <<'JSON'
+{"type":"result","subtype":"success","is_error":false,"result":"# demo レビュー\\n\\n## 概要\\n\\n指摘なし","permission_denials":[],"total_cost_usd":0.01,"usage":{"input_tokens":10,"output_tokens":5}}
+JSON
+"""
+
+FAKE_CLAUDE_DIRTY = """#!/bin/sh
+if [ "$1" = "--version" ]; then
+  echo "fake-claude 1.2.3"
+  exit 0
+fi
+echo "編集してしまった" > leaked.txt
+echo '{"type":"result","subtype":"success","is_error":false,"result":"x","permission_denials":[],"total_cost_usd":0.0,"usage":{"input_tokens":1,"output_tokens":1}}'
+"""
+
+FAKE_CLAUDE_DENIED = """#!/bin/sh
+if [ "$1" = "--version" ]; then
+  echo "fake-claude 1.2.3"
+  exit 0
+fi
+echo '{"type":"result","subtype":"success","is_error":false,"result":"x","permission_denials":[{"tool_name":"Bash","tool_args":{"command":"rm -rf /"}}],"total_cost_usd":0.0,"usage":{"input_tokens":1,"output_tokens":1}}'
+"""
+
+FAKE_CLAUDE_HANG = """#!/bin/sh
+if [ "$1" = "--version" ]; then
+  echo "fake-claude 1.2.3"
+  exit 0
+fi
+sleep 30
+"""
+
+
+def make_script(path: Path, body: str) -> Path:
+    path.write_text(body, encoding="utf-8")
+    path.chmod(path.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+    return path
+
+
+class Sandbox:
+    """偽の kirima-meta と基準 clone を作る。"""
+
+    def __init__(self, tmp: Path):
+        self.tmp = tmp
+        self.root = tmp / "meta"
+        self.ws = tmp / "ws"
+        os, arch = local_platform()
+        (self.root / "agents").mkdir(parents=True)
+        (self.root / "manifest.toml").write_text(MANIFEST, encoding="utf-8")
+        (self.root / "nodes.toml").write_text(
+            NODES.format(os=os, arch=arch, ws=self.ws), encoding="utf-8"
+        )
+        (self.root / "agents" / "config.toml").write_text(AGENT_CONFIG, encoding="utf-8")
+        # プロンプトは実物を使う（プレースホルダの漏れを検出するため）
+        (self.root / "agents" / "prompts").mkdir()
+        (self.root / "agents" / "prompts" / "worker-review.md").write_text(
+            (ROOT / "agents" / "prompts" / "worker-review.md").read_text(encoding="utf-8"),
+            encoding="utf-8",
+        )
+        self.repo = self.ws / "repos" / "demo"
+        self.repo.mkdir(parents=True)
+        run_git(["init", "-q", "-b", "main"], self.repo)
+        (self.repo / "a.txt").write_text("本体\n", encoding="utf-8")
+        run_git(["add", "."], self.repo)
+        run_git(["commit", "-q", "-m", "base"], self.repo)
+
+    def packet(self, run_id: str = "run1", task_id: str = "T01", mode: str = "review",
+               timeout: int = 60) -> Path:
+        d = self.root / "runs" / run_id / "tasks"
+        d.mkdir(parents=True, exist_ok=True)
+        path = d / f"{task_id}.toml"
+        path.write_text(
+            PACKET.format(run_id=run_id, task_id=task_id, mode=mode, timeout=timeout),
+            encoding="utf-8",
+        )
+        return path
+
+    def report_path(self, run_id: str = "run1", task_id: str = "T01") -> Path:
+        return self.root / "runs" / run_id / "reports" / f"{task_id}.json"
+
+
+class WorkerExecTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.worker = load_script_module("worker_exec")
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.box = Sandbox(self.tmp)
+        self.bin_dir = self.tmp / "bin"
+        self.bin_dir.mkdir()
+
+    def run_worker(self, packet: Path, report: Path, claude_body: str, **kw) -> int:
+        claude = make_script(self.bin_dir / "claude", claude_body)
+        argv = ["--root", str(self.box.root), "--packet", str(packet),
+                "--report", str(report), "--claude-bin", str(claude)]
+        return self.worker.main(argv)
+
+    def test_succeeded(self):
+        packet = self.box.packet()
+        report = self.box.report_path()
+        code = self.run_worker(packet, report, FAKE_CLAUDE_OK)
+        self.assertEqual(code, ec.OK)
+        data = json.loads(report.read_text(encoding="utf-8"))
+        self.assertEqual(data["status"], "succeeded")
+        self.assertTrue(data["guardrails"]["read_only_ok"])
+        self.assertIn("指摘なし", data["findings"])
+        self.assertEqual(data["agent"]["backend"], "claude")
+        self.assertEqual(data["agent"]["usage"]["input_tokens"], 10)
+        # worktree は後片付けされる
+        wt = self.box.ws / "worktrees" / "demo" / "run1" / "T01"
+        self.assertFalse(wt.exists())
+
+    def test_read_only_violation_rejected(self):
+        packet = self.box.packet()
+        report = self.box.report_path()
+        code = self.run_worker(packet, report, FAKE_CLAUDE_DIRTY)
+        self.assertEqual(code, ec.POLICY_VIOLATION)
+        data = json.loads(report.read_text(encoding="utf-8"))
+        self.assertEqual(data["status"], "rejected")
+        self.assertFalse(data["guardrails"]["read_only_ok"])
+        self.assertIn("leaked.txt", data["changed_files"])
+
+    def test_existing_worktree_preserved(self):
+        packet = self.box.packet()
+        wt = self.box.ws / "worktrees" / "demo" / "run1" / "T01"
+        wt.mkdir(parents=True)
+        saved = wt / "keep.txt"
+        saved.write_text("調査用", encoding="utf-8")
+        code = self.run_worker(packet, self.box.report_path(), FAKE_CLAUDE_OK)
+        self.assertEqual(code, ec.POLICY_VIOLATION)
+        self.assertEqual(saved.read_text(encoding="utf-8"), "調査用")
+
+    def test_tracked_change_detected_with_exact_path(self):
+        packet = self.box.packet()
+        body = FAKE_CLAUDE_DIRTY.replace("leaked.txt", "a.txt")
+        report = self.box.report_path()
+        code = self.run_worker(packet, report, body)
+        self.assertEqual(code, ec.POLICY_VIOLATION)
+        self.assertEqual(json.loads(report.read_text())["changed_files"], ["a.txt"])
+
+    def test_denied_rejected(self):
+        packet = self.box.packet()
+        report = self.box.report_path()
+        code = self.run_worker(packet, report, FAKE_CLAUDE_DENIED)
+        self.assertEqual(code, ec.POLICY_VIOLATION)
+        data = json.loads(report.read_text(encoding="utf-8"))
+        self.assertEqual(data["status"], "rejected")
+        self.assertEqual(data["agent"]["outcome"], "denied")
+
+    def test_unsafe_agent_config_rejected(self):
+        (self.box.repo / ".mcp.json").write_text("{}", encoding="utf-8")
+        run_git(["add", "."], self.box.repo)
+        run_git(["commit", "-q", "-m", "add mcp"], self.box.repo)
+        packet = self.box.packet()
+        report = self.box.report_path()
+        code = self.run_worker(packet, report, FAKE_CLAUDE_OK)
+        self.assertEqual(code, ec.POLICY_VIOLATION)
+        data = json.loads(report.read_text(encoding="utf-8"))
+        self.assertEqual(data["status"], "rejected")
+        self.assertIn(".mcp.json", data["notes_for_parent"])
+
+    def test_timeout(self):
+        packet = self.box.packet(timeout=1)
+        report = self.box.report_path()
+        code = self.run_worker(packet, report, FAKE_CLAUDE_HANG)
+        self.assertEqual(code, ec.TIMEOUT)
+        data = json.loads(report.read_text(encoding="utf-8"))
+        self.assertEqual(data["status"], "timed_out")
+
+    def test_implement_mode_not_phase1(self):
+        packet = self.box.packet(mode="implement")
+        report = self.box.report_path()
+        # mode=implement は permission = "edit-worktree" でないと読めない
+        text = packet.read_text(encoding="utf-8").replace(
+            'permission = "read-only"', 'permission = "edit-worktree"'
+        )
+        packet.write_text(text, encoding="utf-8")
+        code = self.run_worker(packet, report, FAKE_CLAUDE_OK)
+        self.assertEqual(code, ec.INTERNAL_ERROR)
+        data = json.loads(report.read_text(encoding="utf-8"))
+        self.assertEqual(data["status"], "escalated")
+
+    def test_invalid_packet_writes_report(self):
+        bad = self.tmp / "bad.toml"
+        bad.write_text("[task]\nrun_id = \"../evil\"\n", encoding="utf-8")
+        report = self.box.report_path()
+        code = self.worker.main(["--root", str(self.box.root), "--packet", str(bad),
+                                 "--report", str(report)])
+        self.assertEqual(code, ec.INTERNAL_ERROR)
+
+
+class DispatchTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.dispatch = load_script_module("dispatch")
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.box = Sandbox(self.tmp)
+        self.bin_dir = self.tmp / "bin"
+        self.bin_dir.mkdir()
+
+    def test_approve_requires_tty(self):
+        rd = self.box.root / "runs" / "run1"
+        rd.mkdir(parents=True)
+        (rd / "contract.md").write_text("# 契約\n", encoding="utf-8")
+        code = self.dispatch.main(["--root", str(self.box.root), "approve", "run1"])
+        self.assertEqual(code, ec.POLICY_VIOLATION)  # 非対話端末では通らない
+
+    def test_run_needs_approval_for_contract_task(self):
+        tasks = self.box.root / "runs" / "run1" / "tasks"
+        tasks.mkdir(parents=True)
+        (tasks / "T01.toml").write_text(
+            PACKET.format(run_id="run1", task_id="T01", mode="review", timeout=60).replace(
+                '[objective]\nsummary = "テストレビュー"',
+                '[objective]\nsummary = "x"\ncontract_doc = "runs/run1/contract.md"\n'
+                'contract_sha256 = "' + "a" * 64 + '"',
+            ),
+            encoding="utf-8",
+        )
+        code = self.dispatch.main(["--root", str(self.box.root), "run", "run1"])
+        self.assertEqual(code, ec.POLICY_VIOLATION)
+
+    def test_dag_cycle_rejected(self):
+        tasks = self.box.root / "runs" / "run1" / "tasks"
+        tasks.mkdir(parents=True)
+        for tid, dep in (("T01", "T02"), ("T02", "T01")):
+            text = PACKET.format(run_id="run1", task_id=tid, mode="review", timeout=60)
+            text = text.replace("[placement]", f'depends_on_tasks = ["{dep}"]\n\n[placement]')
+            (tasks / f"{tid}.toml").write_text(text, encoding="utf-8")
+        code = self.dispatch.main(["--root", str(self.box.root), "run", "run1"])
+        self.assertEqual(code, ec.INTERNAL_ERROR)
+
+    def test_run_succeeded_and_summary(self):
+        claude = make_script(self.bin_dir / "claude", FAKE_CLAUDE_OK)
+        self.box.packet()
+        code = self.dispatch.main([
+            "--root", str(self.box.root), "run", "run1",
+            "--jobs", "1", "--claude-bin", str(claude),
+        ])
+        self.assertEqual(code, ec.OK)
+        report = json.loads(
+            (self.box.root / "runs" / "run1" / "reports" / "T01.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(report["status"], "succeeded")
+        summary = self.box.root / "runs" / "run1" / "summary.md"
+        self.assertTrue(summary.is_file())
+        self.assertIn("T01", summary.read_text(encoding="utf-8"))
+
+    def test_dependent_task_cancelled_when_dependency_fails(self):
+        dirty = make_script(self.bin_dir / "claude-dirty", FAKE_CLAUDE_DIRTY)
+        tasks = self.box.root / "runs" / "run1" / "tasks"
+        tasks.mkdir(parents=True)
+        t01 = PACKET.format(run_id="run1", task_id="T01", mode="review", timeout=60)
+        t02 = PACKET.format(run_id="run1", task_id="T02", mode="review", timeout=60).replace(
+            "[placement]", 'depends_on_tasks = ["T01"]\n\n[placement]'
+        )
+        (tasks / "T01.toml").write_text(t01, encoding="utf-8")
+        (tasks / "T02.toml").write_text(t02, encoding="utf-8")
+        code = self.dispatch.main([
+            "--root", str(self.box.root), "run", "run1",
+            "--jobs", "1", "--claude-bin", str(dirty),
+        ])
+        self.assertEqual(code, ec.POLICY_VIOLATION)
+        r01 = json.loads((self.box.report_path("run1", "T01")).read_text(encoding="utf-8"))
+        r02 = json.loads((self.box.report_path("run1", "T02")).read_text(encoding="utf-8")) if (
+            self.box.report_path("run1", "T02")
+        ).exists() else None
+        self.assertEqual(r01["status"], "rejected")
+        # T02 は実行されず、summary に cancelled と出ればよい
+        summary = (self.box.root / "runs" / "run1" / "summary.md").read_text(encoding="utf-8")
+        self.assertIn("cancelled", summary)
+        self.assertIsNone(r02)
+
+    def test_parallel_tasks_run_once_and_exclusive_isolated(self):
+        # mock Transport で長さの異なる実行と排他タスクを再現する。
+        from lib.packet import load_packet, write_report
+        tasks = []
+        for tid in ("T01", "T02", "T03", "T04"):
+            path = self.box.packet(task_id=tid)
+            if tid == "T03":
+                path.write_text(path.read_text().replace("node = \"auto\"", "node = \"auto\"\nexclusive = true"))
+            tasks.append(load_packet(path))
+        active = set()
+        calls = []
+        overlaps = []
+        guard = threading.Lock()
+
+        def fake_run(transport, packet, report, *, log=None, attempt=1):
+            task = load_packet(packet)
+            tid = task.task_id
+            with guard:
+                calls.append(tid)
+                if active and (tid == "T03" or "T03" in active):
+                    overlaps.append(tid)
+                active.add(tid)
+            time.sleep(0.03 if tid == "T01" else 0.12)
+            with guard:
+                active.discard(tid)
+            write_report(report, {"run_id": task.run_id, "task_id": tid,
+                                  "attempt": attempt, "status": "succeeded"})
+            return ec.OK
+
+        with patch.object(self.dispatch.LocalTransport, "run", fake_run):
+            outcomes = self.dispatch.execute_tasks(
+                self.box.root, tasks, jobs=2, node_arg=None, cfg={}
+            )
+        self.assertCountEqual(calls, ["T01", "T02", "T03", "T04"])
+        self.assertFalse(overlaps)
+        self.assertTrue(all(o.status == "succeeded" for o in outcomes.values()))
+
+    def test_stale_report_cannot_succeed(self):
+        from lib.packet import load_packet, write_report
+        task = load_packet(self.box.packet())
+        write_report(self.box.report_path(), {"run_id": "run1", "task_id": "T01",
+                                              "attempt": 1, "status": "succeeded"})
+        with patch.object(self.dispatch.LocalTransport, "run", return_value=ec.OK):
+            outcomes = self.dispatch.execute_tasks(
+                self.box.root, [task], jobs=1, node_arg=None, cfg={}
+            )
+        self.assertEqual(outcomes["T01"].status, "infra_error")
+        self.assertNotEqual(outcomes["T01"].exit_code, ec.OK)
+
+    def test_budget_stops_further_submission(self):
+        from lib.packet import load_packet, write_report
+        tasks = [load_packet(self.box.packet(task_id=tid)) for tid in ("T01", "T02")]
+        def fake_run(transport, packet, report, *, log=None, attempt=1):
+            task = load_packet(packet)
+            write_report(report, {"run_id": task.run_id, "task_id": task.task_id,
+                                  "attempt": attempt, "status": "succeeded",
+                                  "agent": {"usage": {"input_tokens": 8, "output_tokens": 2}}})
+            return ec.OK
+        with patch.object(self.dispatch.LocalTransport, "run", fake_run) as mocked:
+            outcomes = self.dispatch.execute_tasks(
+                self.box.root, tasks, jobs=1, node_arg=None,
+                cfg={"limits": {"run_token_budget": 10}}
+            )
+        self.assertEqual(outcomes["T01"].status, "succeeded")
+        self.assertEqual(outcomes["T02"].status, "cancelled")
+        self.assertNotEqual(outcomes["T02"].exit_code, ec.OK)
+
+    def test_mismatched_run_id_rejected(self):
+        path = self.box.packet()
+        path.write_text(path.read_text().replace('run_id = "run1"', 'run_id = "run2"'))
+        code = self.dispatch.main(["--root", str(self.box.root), "run", "run1"])
+        self.assertEqual(code, ec.POLICY_VIOLATION)
+
+    def test_review_dry_run(self):
+        code = self.dispatch.main([
+            "--root", str(self.box.root), "review", "--since", "main", "--dry-run",
+        ])
+        self.assertEqual(code, ec.OK)
+        tasks = list((self.box.root / "runs").glob("review-*/tasks/demo-code.toml"))
+        self.assertEqual(len(tasks), 1)
+        evidence = list((self.box.root / "runs").glob("review-*/evidence/demo/*/diff.md"))
+        self.assertEqual(len(evidence), 1)
+        from lib.packet import load_packet
+        from lib.gitutil import head
+        self.assertEqual(load_packet(tasks[0]).base_ref, head(self.box.repo))
+
+
+if __name__ == "__main__":
+    unittest.main()

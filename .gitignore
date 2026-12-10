@@ -1,0 +1,26 @@
+# ローカルの設定・引き継ぎ・実行記録は公開しない（SPEC.md 7.4）
+/nodes.local.toml
+/HANDOFF.local.md
+/runs/
+/reviews/private/
+/.claude/settings.local.json
+/.mcp.local.json
+
+# 認証情報の誤コミット防止（これだけで秘密情報の検出を保証しない）
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Python
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+
+# manifest.lock.json の書き込み途中の一時ファイル
+.manifest.lock.*.tmp

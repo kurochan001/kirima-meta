@@ -1,0 +1,74 @@
+# エージェント実行の既定値とセキュリティ設定（SPEC.md 9.4）
+
+[defaults]
+orchestrator_backend = "claude"
+implement_backend = "codex"
+review_backend = "claude"            # 実装と別の backend でクロスレビュー
+docs_review_backend = "claude"       # Phase 3 で antigravity へ切り替える予定
+artifact_sync = "git-branch"         # "git-branch" | "patch-relay"
+
+[limits]
+review_agent_timeout_sec = 900
+implement_agent_timeout_sec = 2700
+acceptance_timeout_sec = 1800
+max_attempts = 2                     # タスク単位：タイムアウトと通信・認証エラー時の試行回数（初回を含む）
+max_auto_fix_rounds = 2              # Run 単位：親が修正タスクを発行できる回数
+run_token_budget = 5000000           # Run 単位：全エージェントの合計トークン数の上限
+claude_max_budget_usd = 5.0          # claude の --max-budget-usd（タスク単位、推定値ベース）
+
+[doctor]
+min_free_gib = 20                    # workspace_root の空き容量がこれ未満なら警告
+
+[security]
+# エージェント起動時に環境から外す変数（push 用の認証情報など）
+strip_env = ["SSH_AUTH_SOCK", "GH_TOKEN", "GITHUB_TOKEN", "GIT_ASKPASS", "SSH_ASKPASS"]
+# true なら、起動する backend 以外の api_key_vars も外す
+strip_other_backend_keys = true
+# 既定で変更を禁止するパス（Task Packet の forbidden_paths に常に追加）
+default_forbidden_paths = [
+  ".github/", ".claude/", ".codex/", ".agents/",
+  ".mcp.json", "opencode.json", "AGENTS.md", "CLAUDE.md", "GEMINI.md",
+]
+
+# api_key_vars: その backend が使う API キーの環境変数名。
+#   他の backend を起動するときは外され、その backend を起動するときは残る。
+[backends.claude]
+api_key_vars = ["ANTHROPIC_API_KEY"]
+
+[backends.claude.env]
+CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = "1"
+
+[backends.codex]
+api_key_vars = ["OPENAI_API_KEY"]
+
+[backends.opencode]
+api_key_vars = []                    # 使うプロバイダのキー名をここに書く
+
+[backends.opencode.env]
+OPENCODE_DISABLE_AUTOUPDATE = "true"
+
+[backends.antigravity]
+api_key_vars = []                    # API キー認証を使う場合は変数名を書く（未確認）
+output_format = "json"
+print_timeout_margin_sec = 60        # worker 側のタイムアウトより短くする
+soft_deny_stderr_patterns = []       # 実機で確認した拒否通知の書式を登録する
+
+[backends.antigravity.env]
+AGY_CLI_DISABLE_AUTO_UPDATE = "true"
+
+[repos.kirimasim]
+implement_requires = ["linux", "clang"]
+review_requires = ["macos"]
+
+[repos.kirimasim-ams]
+implement_requires = ["linux", "iverilog"]
+cross_os_verify = [["linux", "iverilog"], ["macos", "clang"]]
+
+[repos.kirimaspice]
+implement_requires = ["linux", "gcc"]
+
+[repos.kirimasim-fmi]
+implement_requires = ["python"]
+
+[repos.lsi-verification-handbook]
+implement_backend = "claude"

@@ -1,0 +1,132 @@
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from _helpers import ROOT  # noqa: F401  （scripts/ を sys.path に入れる）
+from lib.exitcodes import INTERNAL_ERROR, KirimaError
+from lib.manifest import load_lock, load_manifest, write_lock
+
+BASE = """
+[meta]
+schema_version = 2
+suite = "t"
+"""
+
+
+def write(tmp: Path, text: str) -> Path:
+    path = tmp / "manifest.toml"
+    path.write_text(BASE + text, encoding="utf-8")
+    return path
+
+
+class RealManifestTest(unittest.TestCase):
+    def test_real_manifest_loads_and_orders(self):
+        m = load_manifest(ROOT / "manifest.toml")
+        order = m.build_order()
+        self.assertEqual(len(order), 10)
+        pos = {name: i for i, name in enumerate(order)}
+        for name, repo in m.repos.items():
+            for dep in repo.depends_on:
+                self.assertLess(pos[dep], pos[name], f"{dep} は {name} より前")
+        self.assertEqual(m.interface_problems(), [])
+
+    def test_ties_are_sorted_by_name(self):
+        m = load_manifest(ROOT / "manifest.toml")
+        order = m.build_order()
+        self.assertEqual(order[:2], ["kirimaspice", "slang"])
+
+
+class ValidationTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+
+    def assert_invalid(self, text: str, fragment: str):
+        with self.assertRaises(KirimaError) as cm:
+            load_manifest(write(self.tmp, text))
+        self.assertEqual(cm.exception.code, INTERNAL_ERROR)
+        self.assertIn(fragment, str(cm.exception))
+
+    def test_cycle(self):
+        self.assert_invalid("""
+[repos.a]
+url = "u"
+branch = "main"
+pin = "commit"
+depends_on = ["b"]
+[repos.b]
+url = "u"
+branch = "main"
+pin = "commit"
+depends_on = ["a"]
+""", "循環")
+
+    def test_unknown_key(self):
+        self.assert_invalid("""
+[repos.a]
+url = "u"
+branch = "main"
+pin = "commit"
+depend_on = ["x"]
+""", "未知のキー")
+
+    def test_tag_pin_needs_pattern(self):
+        self.assert_invalid("""
+[repos.a]
+url = "u"
+branch = "main"
+pin = "tag"
+""", "tag_pattern")
+
+    def test_requires_key_format(self):
+        self.assert_invalid("""
+[repos.a]
+url = "u"
+branch = "main"
+pin = "commit"
+requires = { capi = "1" }
+""", "リポジトリ名.I/F 名")
+
+    def test_interface_mismatch_is_reported(self):
+        m = load_manifest(write(self.tmp, """
+[repos.lib]
+url = "u"
+branch = "main"
+pin = "commit"
+provides = { capi = 2 }
+[repos.app]
+url = "u"
+branch = "main"
+pin = "commit"
+depends_on = ["lib"]
+requires = { "lib.capi" = "1" }
+"""))
+        problems = m.interface_problems()
+        self.assertEqual(len(problems), 1)
+        self.assertIn("lib.capi = 1", problems[0])
+
+
+class LockTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.path = self.tmp / "manifest.lock.json"
+
+    def test_roundtrip(self):
+        data = {"schema_version": 1, "suite_version": "x", "repos": {"a": {"commit": "a" * 40, "tag": "v1"}}}
+        write_lock(self.path, data)
+        self.assertEqual(load_lock(self.path), data)
+        self.assertEqual(list(self.tmp.glob(".manifest.lock.*")), [])  # 一時ファイルが残らない
+
+    def test_missing_is_none(self):
+        self.assertIsNone(load_lock(self.path))
+
+    def test_bad_sha(self):
+        self.path.write_text(json.dumps({"schema_version": 1, "repos": {"a": {"commit": "main"}}}), encoding="utf-8")
+        with self.assertRaises(KirimaError):
+            load_lock(self.path)
+
+
+if __name__ == "__main__":
+    unittest.main()
