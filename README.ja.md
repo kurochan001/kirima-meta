@@ -62,7 +62,7 @@ kirimasim の README の構成図をもとに、青緑の枠で `kirima-meta` �
 | 保存先（`runs/<run_id>/` 以下） | 確認するもの |
 |---|---|
 | `evidence/<repo>/<platform>/` | 期間内のコミットと変更ファイル、TODO / FIXME、ローカルの Markdown リンク切れ（`diff.json`） |
-| `tasks/<task_id>.toml` | 対象リポジトリ、採取時の HEAD を固定した `base_ref`、backend、読み取り専用権限 |
+| `tasks/<task_id>.toml` | 対象リポジトリ、採取時の HEAD を固定した `base_ref`、採取元のノード、backend、読み取り専用権限 |
 | `reports/<task_id>.json` | 実行結果の `status`、所見の `findings`、事後検査、トークン使用量 |
 | `summary.md` と `logs/` | タスク一覧と試行の概要、エージェント CLI の生ログ |
 
@@ -130,7 +130,7 @@ Codex CLI は ChatGPT ログインを使います。通常の Codex 環境に `r
 |---|---|
 | `doctor [--node N] [--json]` | 全ノードの Python・Git・CMake・各 CLI・workspace_root の配置・空き容量を点検し、`runs/doctor/` に記録します。ssh ノードには点検用プローブを送ります |
 | `sync (--locked \| --latest) [--repo R] [--ref R=REF] [--fetch-upstream]` | 基準 clone（`<workspace_root>/repos/<repo>`）を clone / fetch し、指定の SHA に合わせます。未コミットの変更がある clone は変更しません |
-| `status [--fetch] [--json]` | lock と HEAD、ローカルの追従先、I/F 宣言の整合を表示します。`--fetch` を指定すると表示前に `origin` から取得します |
+| `status [--fetch] [--json]` | lock と HEAD、ローカルの追従先、I/F 宣言の整合を表示します。`--fetch` は `origin` から追従先を更新します。取得に失敗した場合はローカルの情報を表示し、非ゼロの終了コードを返します |
 | `build [--repo R] [--jobs N] [--dry-run] [--keep-going]` | 依存順にビルドします。出力先は `<workspace_root>/build/<os>-<arch>/<repo>` です |
 | `lock --baseline --suite-version V` | 現在の HEAD を未検証の基準として `manifest.lock.json` に書きます。検証済みの lock は上書きしません |
 
@@ -144,7 +144,7 @@ Codex CLI は ChatGPT ログインを使います。通常の Codex 環境に `r
 | `dispatch.py run <run_id>` | `runs/<run_id>/tasks/*.toml` を DAG 順に実行し、Report と summary を集約します |
 | `dispatch.py review --since REF [--kind code\|docs\|all] [--repo R] [--dry-run]` | 対象を選んで根拠データと Task Packet を作成します。本実行では読み取り専用レビューと結果の集約まで行います |
 | `worker_exec.py --packet P --report R` | ノード側のランナー。dispatch.py から呼ばれます（単体では使いません） |
-| `collect-diff.py --since REF [--repo R] [--out DIR]` | 基準 clone に対する期間差分（コミット一覧、変更ファイル、TODO / FIXME の増減、リンク切れ）を集めます。読み取り専用 |
+| `collect-diff.py --since REF [--repo R] [--out DIR] [--json]` | 基準 clone の期間差分、TODO / FIXME、リンク切れを採取します。標準出力の JSON は対象が1件ならオブジェクト、複数なら配列です。`--out` を指定するとリポジトリごとにファイルを書きます |
 
 終了コードは SPEC.md 10.3 に従います（0：成功、10：点検・ビルドの失敗、20：運用ルール違反、30：中断、40：ノード・ネットワークのエラー、50：設定の不正や想定外のエラー）。
 

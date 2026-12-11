@@ -12,6 +12,7 @@ from unittest.mock import patch
 import stat
 import tempfile
 import unittest
+from datetime import datetime
 from pathlib import Path
 
 from _helpers import ROOT, load_script_module, run_git
@@ -137,6 +138,10 @@ fi
 if [ "$1 $2 $3 $4 $5 $6" != "--ask-for-approval never exec --sandbox read-only --json" ]; then
   exit 1
 fi
+case "$*" in
+  *"シェルではファイルの探索・検索・閲覧に必要な読み取り専用コマンド"*) ;;
+  *) exit 1 ;;
+esac
 cat <<'JSONL'
 {"type":"thread.started","thread_id":"demo"}
 {"type":"item.completed","item":{"type":"agent_message","text":"Codex レビュー"}}
@@ -302,6 +307,21 @@ class WorkerExecTest(unittest.TestCase):
         code = self.worker.main(["--root", str(self.box.root), "--packet", str(bad),
                                  "--report", str(report)])
         self.assertEqual(code, ec.INTERNAL_ERROR)
+
+    def test_unexpected_failure_and_interrupt_include_attempt(self):
+        packet = self.box.packet()
+        report = self.box.report_path()
+        argv = ["--root", str(self.box.root), "--packet", str(packet), "--report", str(report),
+                "--attempt", "2"]
+        for error, status, exited in (
+            (RuntimeError("テスト例外"), "escalated", ec.INTERNAL_ERROR),
+            (KeyboardInterrupt(), "timed_out", ec.TIMEOUT),
+        ):
+            with self.subTest(status=status), patch.object(self.worker, "execute", side_effect=error):
+                self.assertEqual(self.worker.main(argv), exited)
+                data = json.loads(report.read_text(encoding="utf-8"))
+                self.assertEqual(data["status"], status)
+                self.assertEqual(data["attempt"], 2)
 
 
 class DispatchTest(unittest.TestCase):
@@ -501,8 +521,12 @@ class DispatchTest(unittest.TestCase):
         self.assertEqual(code, ec.POLICY_VIOLATION)
 
     def test_review_dry_run(self):
+        nodes = self.box.root / "nodes.toml"
+        text = nodes.read_text(encoding="utf-8")
+        second_node = text[text.index("[nodes.test-local]"):].replace("test-local", "review-local", 1)
+        nodes.write_text(text + "\n" + second_node, encoding="utf-8")
         code = self.dispatch.main([
-            "--root", str(self.box.root), "review", "--since", "main", "--dry-run",
+            "--root", str(self.box.root), "review", "--since", "main", "--node", "review-local", "--dry-run",
         ])
         self.assertEqual(code, ec.OK)
         tasks = list((self.box.root / "runs").glob("review-*/tasks/demo-code.toml"))
@@ -511,7 +535,28 @@ class DispatchTest(unittest.TestCase):
         self.assertEqual(len(evidence), 1)
         from lib.packet import load_packet
         from lib.gitutil import head
-        self.assertEqual(load_packet(tasks[0]).base_ref, head(self.box.repo))
+        packet = load_packet(tasks[0])
+        self.assertEqual(packet.base_ref, head(self.box.repo))
+        self.assertEqual(packet.node, "review-local")
+
+    def test_review_dry_runs_in_same_second_use_independent_directories(self):
+        args = ["--root", str(self.box.root), "review", "--since", "main", "--dry-run"]
+        with patch.object(self.dispatch, "datetime") as clock:
+            clock.now.return_value = datetime(2026, 12, 11, 10, 0, 0)
+            self.assertEqual(self.dispatch.main([*args, "--kind", "code"]), ec.OK)
+            self.assertEqual(self.dispatch.main([*args, "--kind", "docs"]), ec.OK)
+        runs = self.box.root / "runs"
+        self.assertEqual(sorted(p.name for p in (runs / "review-20261211-100000" / "tasks").iterdir()),
+                         ["demo-code.toml"])
+        self.assertEqual(sorted(p.name for p in (runs / "review-20261211-100000-2" / "tasks").iterdir()),
+                         ["demo-docs.toml"])
+
+    def test_repeated_dependencies_are_counted_once(self):
+        from lib.packet import load_packet
+        first = load_packet(self.box.packet(task_id="T01"))
+        second = load_packet(self.box.packet(task_id="T02"))
+        second.depends_on_tasks = ["T01", "T01"]
+        self.assertEqual(self.dispatch.topo_order([second, first]), [first, second])
 
 
 if __name__ == "__main__":

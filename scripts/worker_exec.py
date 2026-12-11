@@ -216,6 +216,11 @@ def build_prompt(root: Path, task: Task, node: Node, wt: Path, base_sha: str) ->
     checklist = "reviews/code-checklist.md" if task.mode == "review" else "reviews/docs-checklist.md"
     evidence = root / "runs" / task.run_id / "evidence" / task.target_repo / node.platform
     notes = "\n".join(f"- {n}" for n in task.notes) or "- （特記なし）"
+    read_only_tools = (
+        "シェルではファイルの探索・検索・閲覧に必要な読み取り専用コマンドだけを使います。"
+        if task.backend == "codex"
+        else "使えるツールは Read / Glob / Grep だけです。"
+    )
     prompt = string.Template(template).substitute(
         mode=task.mode,
         repo=task.target_repo,
@@ -227,6 +232,7 @@ def build_prompt(root: Path, task: Task, node: Node, wt: Path, base_sha: str) ->
         checklist=str(root / checklist),
         evidence_dir=str(evidence) if evidence.is_dir() else "（なし）",
         notes=notes,
+        read_only_tools=read_only_tools,
     )
     return prompt
 
@@ -574,7 +580,7 @@ def main(argv: list[str] | None = None) -> int:
         if task is not None:
             write_report(args.report, {
                 "schema_version": 2, "run_id": task.run_id, "task_id": task.task_id,
-                "repo": task.target_repo, "status": "timed_out", "exit_code": ec.TIMEOUT,
+                "repo": task.target_repo, "attempt": args.attempt, "status": "timed_out", "exit_code": ec.TIMEOUT,
                 "notes_for_parent": "KeyboardInterrupt",
             })
         return ec.TIMEOUT
@@ -583,7 +589,7 @@ def main(argv: list[str] | None = None) -> int:
         if task is not None:
             write_report(args.report, {
                 "schema_version": 2, "run_id": task.run_id, "task_id": task.task_id,
-                "repo": task.target_repo, "status": "escalated", "exit_code": ec.INTERNAL_ERROR,
+                "repo": task.target_repo, "attempt": args.attempt, "status": "escalated", "exit_code": ec.INTERNAL_ERROR,
                 "notes_for_parent": "想定外の例外（worker_exec の内部エラー）",
             })
         return ec.INTERNAL_ERROR

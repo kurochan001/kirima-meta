@@ -419,6 +419,7 @@ def cmd_status(ctx: Ctx, args: argparse.Namespace) -> int:
     lock = load_lock(ctx.lock_path)
     lock_repos = (lock or {}).get("repos", {})
 
+    code = ec.OK
     repos: list[dict[str, Any]] = []
     for name in manifest.build_order():
         repo = manifest.repos[name]
@@ -431,6 +432,7 @@ def cmd_status(ctx: Ctx, args: argparse.Namespace) -> int:
                     gitutil.git(["fetch", "--quiet", "--prune", "--tags", ORIGIN], cwd=path, timeout=3600)
                 except KirimaError as e:
                     info["fetch_error"] = str(e)
+                    code = ec.worst(code, ec.TIMEOUT if e.code == ec.TIMEOUT else ec.NODE_ERROR)
             head = gitutil.head(path)
             tip = gitutil.resolve(path, f"refs/remotes/{ORIGIN}/{repo.branch}")
             locked = info["lock"]
@@ -476,7 +478,7 @@ def cmd_status(ctx: Ctx, args: argparse.Namespace) -> int:
         print("\nI/F バージョン: " + ("整合" if not problems else "不一致あり"))
         for p in problems:
             print(f"  - {p}")
-    return ec.CHECK_FAILED if problems else ec.OK
+    return ec.worst(code, ec.CHECK_FAILED if problems else ec.OK)
 
 
 # ---------------------------------------------------------------------------
