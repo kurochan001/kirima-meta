@@ -4,6 +4,7 @@ from __future__ import annotations
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from _helpers import run_git
 from lib import collectdiff
@@ -53,6 +54,23 @@ class CollectDiffTest(unittest.TestCase):
         self.assertIsNone(info["base"])
         self.assertEqual(len(info["commits"]), 2)
 
+    def test_since_must_resolve_to_a_ref_or_date(self):
+        with self.assertRaises(KirimaError) as ctx:
+            collectdiff.collect(self.repo, "missing-review-ref")
+        self.assertEqual(ctx.exception.code, ec.CHECK_FAILED)
+        self.assertIn("--since", str(ctx.exception))
+
+    def test_collection_uses_the_recorded_head_for_all_git_queries(self):
+        original_head = run_git(["rev-parse", "HEAD"], self.repo)
+        self.add_commit()
+        with patch.object(collectdiff.gitutil, "head", return_value=original_head):
+            info = collectdiff.collect(self.repo, "v0")
+        self.assertEqual(info["head"], original_head)
+        self.assertEqual(info["commits"], [])
+        self.assertEqual(info["changed"], [])
+        self.assertEqual(info["diffstat"], "")
+        self.assertEqual(info["todo_head"], 1)
+
     def test_render_markdown(self):
         info = collectdiff.collect(self.repo, "v0")
         text = collectdiff.render_markdown(info)
@@ -64,6 +82,9 @@ class CollectDiffTest(unittest.TestCase):
         problems = collectdiff.check_links(self.repo)
         self.assertEqual(len(problems), 1)
         self.assertIn("missing.md", problems[0])
+        info = collectdiff.collect(self.repo, "v0")
+        info["broken_links"] = problems
+        self.assertIn(problems[0], collectdiff.render_markdown(info))
 
     def test_check_links_ignores_code(self):
         # コードフェンスとインラインコード内、エスケープ付き括弧はリンクではない

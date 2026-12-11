@@ -62,7 +62,7 @@ Suite `2026.12.0` is an unverified baseline (`baseline: true`). Use `sync --lock
 | Output under `runs/<run_id>/` | What to check |
 |---|---|
 | `evidence/<repo>/<platform>/` | Commits and changed files for the selected period, TODO / FIXME counts, and broken local Markdown links in `diff.json` |
-| `tasks/<task_id>.toml` | Target repository, the recorded HEAD in `base_ref`, backend, and read-only permissions |
+| `tasks/<task_id>.toml` | Target repository, the recorded HEAD in `base_ref`, the node that collected the evidence, backend, and read-only permissions |
 | `reports/<task_id>.json` | Task `status`, review `findings`, post-run checks, and token usage |
 | `summary.md` and `logs/` | Task and attempt summaries, plus raw agent CLI logs |
 
@@ -130,7 +130,7 @@ Codex CLI uses ChatGPT sign-in. If your regular Codex environment contains `rule
 |---|---|
 | `doctor [--node N] [--json]` | Check Python, Git, CMake, agent CLIs, workspace placement, and disk space. Save results under `runs/doctor/`. Send a diagnostic probe to SSH nodes |
 | `sync (--locked \| --latest) [--repo R] [--ref R=REF] [--fetch-upstream]` | Clone or fetch base clones under `<workspace_root>/repos/<repo>` and check out each selected SHA. Leave dirty clones in place |
-| `status [--fetch] [--json]` | Compare the lock, HEAD, local remote-tracking refs, and interface declarations. Fetch from `origin` first when `--fetch` is set |
+| `status [--fetch] [--json]` | Compare the lock, HEAD, local remote-tracking refs, and interface declarations. `--fetch` refreshes tracking refs from `origin`. On fetch failure, show the local information and return a nonzero exit code |
 | `build [--repo R] [--jobs N] [--dry-run] [--keep-going]` | Build in dependency order. The output directory is `<workspace_root>/build/<os>-<arch>/<repo>` |
 | `lock --baseline --suite-version V` | Record the current HEADs as an unverified baseline in `manifest.lock.json` after interactive confirmation. Rejects writes over a verified lock |
 
@@ -142,7 +142,7 @@ The orchestrator runs `review` and `docs-check` locally with Claude Code or Code
 | `dispatch.py run <run_id>` | Run `runs/<run_id>/tasks/*.toml` in DAG order and collect the reports and summary |
 | `dispatch.py review --since REF [--kind code\|docs\|all] [--repo R] [--dry-run]` | Collect evidence and generate Task Packets for the selected repositories. A full run also performs read-only reviews and collects the results |
 | `worker_exec.py --packet P --report R` | Run a task on a node. Called by `dispatch.py` |
-| `collect-diff.py --since REF [--repo R] [--out DIR]` | Collect commits, changed files, TODO / FIXME counts, and broken links from base clones in read-only mode |
+| `collect-diff.py --since REF [--repo R] [--out DIR] [--json]` | Collect commits, changed files, TODO / FIXME counts, and broken links from base clones. JSON on stdout is an object for one repository and an array for multiple repositories. With `--out`, write one file per repository |
 
 Exit codes are 0 for success, 10 for a failed check or build, 20 for a policy violation, 30 for interruption, 40 for a node or network error, and 50 for invalid configuration or an unexpected error. [Exit codes](SPEC.en.md#103-exit-codes)
 

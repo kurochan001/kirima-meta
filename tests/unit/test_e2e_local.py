@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from _helpers import META, ROOT, load_meta_module, run_git
+from _helpers import META, ROOT, SCRIPTS, load_meta_module, run_git
 from lib import exitcodes as ec
 from lib.manifest import load_lock
 from lib.nodes import local_platform
@@ -149,6 +149,43 @@ capabilities = ["python"]
         path.write_text(path.read_text(encoding="utf-8").replace('"core.capi" = "1"', '"core.capi" = "2"'),
                         encoding="utf-8")
         self.assertEqual(self.meta("status").returncode, ec.CHECK_FAILED)
+
+    def test_status_fetch_failure_preserves_local_information(self):
+        self.assertEqual(self.meta("sync", "--latest").returncode, ec.OK)
+        clone = self.ws / "repos" / "bridge"
+        run_git(["remote", "set-url", "origin", str(self.tmp / "missing-origin")], clone)
+        result = self.meta("status", "--fetch", "--json")
+        self.assertEqual(result.returncode, ec.NODE_ERROR)
+        bridge = next(repo for repo in json.loads(result.stdout)["repos"] if repo["repo"] == "bridge")
+        self.assertIn("fetch_error", bridge)
+        self.assertEqual(bridge["head"], run_git(["rev-parse", "HEAD"], clone))
+        self.assertEqual(bridge["tip"], bridge["head"])
+
+    def test_collect_diff_json_with_broken_links(self):
+        (self.bridge / "README.md").write_text("[リンク](missing.md)\n", encoding="utf-8")
+        run_git(["add", "README.md"], self.bridge)
+        run_git(["commit", "-q", "-m", "README を更新"], self.bridge)
+        self.assertEqual(self.meta("sync", "--latest").returncode, ec.OK)
+        argv = [sys.executable, str(SCRIPTS / "collect-diff.py"), "--root", str(self.root),
+                "--since", "main", "--json"]
+
+        single = subprocess.run([*argv, "--repo", "bridge"], capture_output=True, text=True)
+        self.assertEqual(single.returncode, ec.OK, single.stderr)
+        expected = json.loads(single.stdout)
+        self.assertEqual(expected["broken_links"], ["README.md:1: missing.md"])
+
+        multiple = subprocess.run(argv, capture_output=True, text=True)
+        self.assertEqual(multiple.returncode, ec.OK, multiple.stderr)
+        reports = json.loads(multiple.stdout)
+        self.assertEqual([report["repo"] for report in reports], ["front", "core", "bridge"])
+        self.assertEqual(reports[-1], expected)
+
+        output = self.root / "runs" / "collect"
+        saved = subprocess.run([*argv, "--repo", "bridge", "--out", str(output)],
+                               capture_output=True, text=True)
+        self.assertEqual(saved.returncode, ec.OK, saved.stderr)
+        path, = (output / "bridge").glob("*/diff.json")
+        self.assertEqual(json.loads(path.read_text(encoding="utf-8")), expected)
 
     def test_workspace_inside_git_repo_is_rejected(self):
         run_git(["init", "-q"], self.tmp)

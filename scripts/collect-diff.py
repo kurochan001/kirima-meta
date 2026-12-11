@@ -47,7 +47,7 @@ def build_parser() -> Parser:
     p.add_argument("--repo", action="append", help="対象リポジトリ（複数指定可、既定: 全部）")
     p.add_argument("--node", help="基準 clone に使うノード名")
     p.add_argument("--out", type=Path, help="出力ディレクトリ（既定: 表示するだけ）")
-    p.add_argument("--json", action="store_true", help="Markdown ではなく JSON を出力する")
+    p.add_argument("--json", action="store_true", help="JSON を出力する（複数リポジトリの標準出力は配列）")
     return p
 
 
@@ -60,6 +60,7 @@ def main(argv: list[str] | None = None) -> int:
         names = manifest.select(args.repo)
 
         code = ec.OK
+        results = []
         for name in names:
             repo_path = node.workspace_root / "repos" / name
             try:
@@ -68,15 +69,15 @@ def main(argv: list[str] | None = None) -> int:
                 code = ec.worst(code, e.code)
                 print(f"[{name}] NG: {e}", file=sys.stderr)
                 continue
-            links = collectdiff.check_links(repo_path)
-            info["broken_links"] = links
+            info["broken_links"] = collectdiff.check_links(repo_path)
+            if args.json and args.out is None:
+                results.append(info)
+                continue
             text = (
-                json.dumps(info, ensure_ascii=False, indent=2)
+                json.dumps(info, ensure_ascii=False, indent=2) + "\n"
                 if args.json
                 else collectdiff.render_markdown(info)
             )
-            if links:
-                text += "\n## リンク切れ\n\n" + "\n".join(f"- {p}" for p in links) + "\n"
             if args.out:
                 out_dir = args.out / name / node.platform
                 out_dir.mkdir(parents=True, exist_ok=True)
@@ -85,6 +86,11 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"[{name}] {out_dir / f'diff.{suffix}'}")
             else:
                 print(text)
+        if args.json and args.out is None:
+            if len(names) > 1:
+                print(json.dumps(results, ensure_ascii=False, indent=2))
+            elif results:
+                print(json.dumps(results[0], ensure_ascii=False, indent=2))
         return code
     except KirimaError as e:
         print(f"エラー: {e}", file=sys.stderr)

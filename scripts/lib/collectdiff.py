@@ -17,41 +17,23 @@ _SKIP_SCHEMES = ("http://", "https://", "mailto:", "git://", "ssh://")
 
 
 def resolve_base(repo: Path, since: str) -> tuple[str | None, list[str]]:
-    """--since を基準にする。コミット参照なら SHA、日付なら git log の --since 引数を返す。"""
+    """コミット参照または Git が解釈できる日付を固定する。"""
     sha = gitutil.resolve(repo, since)
     if sha:
         return sha, []
-    # コミット参照でなければ日付として扱う（拒否するより、まず試す）
-    return None, [f"--since={since}"]
+    # git log --since は解釈できない文字列でも成功するため、Git の日付検証を使う。
+    key = "kirima.review-since"
+    cutoff = gitutil.try_out(["-c", f"{key}={since}", "config", "--type=expiry-date", "--get", key], repo)
+    if cutoff is None:
+        raise KirimaError(f"{repo.name}: --since {since!r} をコミット参照または日付として解決できません",
+                          CHECK_FAILED)
+    return None, [f"--since=@{cutoff}"]
 
 
-def _log_args(base_sha: str | None, extra: list[str]) -> list[str]:
-    if base_sha:
-        return [f"{base_sha}..HEAD"]
-    return [*extra, "HEAD"]
-
-
-def commits(repo: Path, base_sha: str | None, extra: list[str]) -> list[str]:
-    text = gitutil.try_out(["log", "--oneline", "--no-decorate", *_log_args(base_sha, extra)], repo)
-    return [line for line in (text or "").splitlines() if line]
-
-
-def diff_name_status(repo: Path, base_sha: str | None, extra: list[str]) -> list[str]:
-    """base..HEAD の変更ファイル一覧（A/M/D の付いた行）。"""
-    if base_sha:
-        args = ["diff", "--name-status", f"{base_sha}..HEAD"]
-    else:
-        # 日付指定では比較相手が定まらないので、該当コミット群の diff を合并する
-        revs = gitutil.try_out(["rev-list", "--reverse", *_log_args(base_sha, extra)], repo) or ""
-        args = ["log", "--name-status", "--format=", *extra, "HEAD"]
-    text = gitutil.try_out(args, repo)
-    return [line for line in (text or "").splitlines() if line.strip()]
-
-
-def diffstat(repo: Path, base_sha: str | None, extra: list[str]) -> str:
-    if base_sha:
-        return gitutil.try_out(["diff", "--stat", f"{base_sha}..HEAD"], repo) or ""
-    return gitutil.try_out(["log", "--stat", "--format=", *extra, "HEAD"], repo) or ""
+def diff_output(repo: Path, option: str, base_sha: str | None, log_args: list[str]) -> str:
+    """比較元がない日付指定では、対象コミットごとの差分を返す。"""
+    args = ["diff", option] if base_sha else ["log", option, "--format="]
+    return gitutil.out([*args, *log_args], repo)
 
 
 def todo_count(repo: Path, ref: str) -> int:
@@ -72,16 +54,19 @@ def collect(repo: Path, since: str) -> dict:
         raise KirimaError(f"{repo}: 基準 clone がありません（meta.py sync してください）", CHECK_FAILED)
     base_sha, extra = resolve_base(repo, since)
     head = gitutil.head(repo)
+    log_args = [f"{base_sha}..{head}"] if base_sha else [*extra, head]
+    history = gitutil.out(["log", "--oneline", "--no-decorate", *log_args], repo)
+    changed = diff_output(repo, "--name-status", base_sha, log_args)
     result: dict = {
         "repo": repo.name,
         "since": since,
         "base": base_sha,
         "head": head,
-        "commits": commits(repo, base_sha, extra),
-        "changed": diff_name_status(repo, base_sha, extra),
-        "diffstat": diffstat(repo, base_sha, extra),
+        "commits": history.splitlines(),
+        "changed": [line for line in changed.splitlines() if line.strip()],
+        "diffstat": diff_output(repo, "--stat", base_sha, log_args),
     }
-    result["todo_head"] = todo_count(repo, "HEAD")
+    result["todo_head"] = todo_count(repo, head)
     if base_sha:
         result["todo_base"] = todo_count(repo, base_sha)
     else:
@@ -110,6 +95,8 @@ def render_markdown(info: dict) -> str:
     lines += [f"- {c}" for c in info["changed"]] or ["- （なし）"]
     if info["diffstat"].strip():
         lines += ["", "## diffstat", "", "```", info["diffstat"].rstrip(), "```"]
+    if info.get("broken_links"):
+        lines += ["", "## リンク切れ", "", *(f"- {link}" for link in info["broken_links"])]
     return "\n".join(lines) + "\n"
 
 
