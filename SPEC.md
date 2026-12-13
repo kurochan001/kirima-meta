@@ -4,7 +4,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | 1.9 |
+| 版 | 1.10 |
 | 更新日 | 2026-12-13 |
 | 状態 | ドラフト |
 | 対象 | kirima-meta リポジトリと、その管理対象リポジトリ群 |
@@ -24,6 +24,7 @@
 | 1.7 | 2026-12-11 | README、仕様書、引き継ぎ、セキュリティ文書、レビュー用チェックリスト、SVG 図を日英対応 |
 | 1.8 | 2026-12-13 | kirimasim-unr を管理対象に追加（2.1、9.1、9.2、構成図） |
 | 1.9 | 2026-12-13 | 現行の baseline をスイート 2026.12.1（kirimasim-unr を含む 11 リポジトリ）に更新（9.2） |
+| 1.10 | 2026-12-13 | Claude Code の読み取り専用レビューを実行者のユーザー設定と MCP から切り離し、`system/init` のツールを検査。チェックリストの埋め込み、根拠データの `--add-dir`、読み取りの拒否の扱いを追加（5.3、7.2、9.4、13） |
 
 ### 1.2 での主な変更
 
@@ -353,12 +354,12 @@ stateDiagram-v2
 
 | 項目 | claude（Claude Code） | codex（Codex CLI） | opencode（OpenCode） | antigravity（agy） |
 |---|---|---|---|---|
-| 起動 | `claude -p --output-format json` | `codex exec --json` | `opencode run --format json --dir <worktree>` | `agy -p --output-format json --print-timeout <秒>s` |
+| 起動 | `claude -p --output-format stream-json --verbose`（implement は `--output-format json`） | `codex exec --json` | `opencode run --format json --dir <worktree>` | `agy -p --output-format json --print-timeout <秒>s` |
 | 作業ディレクトリ | 作業ディレクトリを worktree にして起動 | 作業ディレクトリを worktree にして起動 | `--dir` で指定 | 作業ディレクトリを worktree にして起動（専用フラグなし） |
-| read-only（review / docs-check） | `--permission-mode dontAsk` と `--tools "Read,Glob,Grep"` | `--sandbox read-only` | `--agent plan` と `OPENCODE_PERMISSION` で edit / bash を deny | `--mode plan` |
+| read-only（review / docs-check） | `--permission-mode dontAsk`、`--tools=Read,Glob,Grep`、`--restricted`、`--strict-mcp-config`、`--no-session-persistence`、根拠データの `--add-dir` | `--sandbox read-only` | `--agent plan` と `OPENCODE_PERMISSION` で edit / bash を deny | `--mode plan` |
 | edit-worktree（implement） | `--permission-mode dontAsk` と `--allowedTools`（Read / Edit / Write と許可したビルドコマンド）、`--disallowedTools "Bash(git commit *)" "Bash(git push *)"` | `--sandbox workspace-write` | `--agent build` と `OPENCODE_PERMISSION` で許可範囲を明示 | `--mode accept-edits`（auto は 5.4 の条件を満たすノードのみ） |
 | 使用禁止 | `--dangerously-skip-permissions`、`--permission-mode bypassPermissions` | `--dangerously-bypass-approvals-and-sandbox`、`--sandbox danger-full-access` | `--auto` | `--dangerously-skip-permissions` |
-| 成否・拒否の判定 | 終了コード、JSON の `permission_denials` | 終了コード、`turn.failed` / `error` イベント | 終了コード、JSON イベント（書式は実機で確認） | `status` と stderr の拒否通知（5.4） |
+| 成否・拒否の判定 | 終了コード、最後の `result` の `permission_denials`、`system/init` で提示されたツールと MCP サーバー | 終了コード、`turn.failed` / `error` イベント | 終了コード、JSON イベント（書式は実機で確認） | `status` と stderr の拒否通知（5.4） |
 | 使用量 | JSON の `total_cost_usd` と使用量 | `turn.completed` の `usage` | JSON イベント（実機で確認） | JSON の `usage` |
 | 費用の上限 | `--max-budget-usd`（推定値ベース） | なし（Run 予算で管理） | なし（Run 予算で管理） | なし（Run 予算で管理） |
 | 自動更新の停止 | `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` | 未確認（バージョン固定で運用） | `OPENCODE_DISABLE_AUTOUPDATE=true` | `AGY_CLI_DISABLE_AUTO_UPDATE=true` |
@@ -370,6 +371,8 @@ stateDiagram-v2
 
 - codex の `workspace-write` では、書き込み可能範囲の中でも `.git` が読み取り専用になり、ネットワークも既定で無効になる。エージェントにコミットさせない本設計（3.1）と、依存を worker_exec が事前に用意する方式（9.6 の `[workspace]`）は、この制約に合わせたものでもある。
 - claude の `dontAsk` は、許可していない操作を確認待ちにせず自動で拒否する。無人実行で確認待ちのまま止まることを防ぐ。
+- claude の read-only では、`--restricted` で user / project / local の設定ファイルを読まず、`--strict-mcp-config` と `ENABLE_CLAUDEAI_MCP_SERVERS=false`（9.4）で MCP サーバーと claude.ai のコネクタを読み込まない。実行者の `~/.claude/settings.json`（`verbose`、フック、プラグイン、許可設定）をレビューに持ち込まないためである。worker_exec は JSONL の `system/init` を検査し、提示されたツールが Read / Glob / Grep だけで、MCP サーバーがないことを確かめる。init がない、または想定外のツールがあれば `rejected`（終了コード 20）にする。
+- チェックリストは worktree の外にあって claude からは読めないため、本文をプロンプトに埋め込む。根拠データのディレクトリは `--add-dir` で読めるようにする。read-only で Read / Glob / Grep だけが拒否された場合は、境界が守られているので、拒否を `notes_for_parent` に記録してレビューを採用する（2026-12-13 決定）。それ以外のツールの拒否は `rejected` とする。
 - opencode の `OPENCODE_PERMISSION` に渡す JSON の書式と、無人実行で `ask` になった操作の扱いは実機で確認し、`ask` が残らないよう allow / deny を明示する。
 - クロスチェックの標準ルール：`agents/config.toml` で、実装を担当した backend とは別の backend をレビューの既定にする（例：codex が実装 → claude がレビュー）。
 
@@ -477,8 +480,8 @@ stateDiagram-v2
 | Git 隔離 | 子エージェントは `<workspace_root>/worktrees/<repo>/<run_id>/<task_id>/` の専用ブランチ上だけで動く。コミットと push は worker_exec が行う |
 | 変更パスの制限 | `allowed_paths` の外、または `forbidden_paths` に差分が出たら、タスクを失敗（終了コード 20）にし、同期しない |
 | エージェント設定ファイルの保護 | `.github/`、`.claude/`、`.codex/`、`.agents/`、`.mcp.json`、`opencode.json`、`AGENTS.md`、`CLAUDE.md`、`GEMINI.md` を既定で `forbidden_paths` に加える。これらを変更するタスクは Task Packet で明示的に許可し、人間がレビューする |
-| 読み取り専用の強制 | `mode = "review"` / `"docs-check"` では各アダプタの read-only 設定（5.3）を強制し、終了時に `git status --porcelain --untracked-files=all` が空であることを確認する |
-| 構造化ステータスの検証 | CLI の終了コードだけでなく、正規化した `outcome`、拒否の有無、acceptance コマンドの終了コードを突き合わせて成否を決める |
+| 読み取り専用の強制 | `mode = "review"` / `"docs-check"` では各アダプタの read-only 設定（5.3）を強制し、終了時に `git status --porcelain --untracked-files=all` が空であることを確認する。claude では、`system/init` で提示されたツールが Read / Glob / Grep だけで、MCP サーバーがないことも確かめる（5.3） |
+| 構造化ステータスの検証 | CLI の終了コードだけでなく、正規化した `outcome`、拒否の有無、acceptance コマンドの終了コードを突き合わせて成否を決める。read-only で Read / Glob / Grep だけが拒否された場合は、記録したうえでレビューを採用する（5.3） |
 | 契約の改ざん検出 | Task Packet の `contract_sha256` と、承認記録および現在の contract.md のハッシュが一致しない場合は実行しない |
 | 時間の上限 | mode 別のエージェント実行時間（review / docs-check：既定 900 秒、implement：既定 2,700 秒）と、acceptance コマンドの実行時間（既定 1,800 秒）を別々に制限する |
 | 回数の上限 | 同じタスクの試行回数 `max_attempts`（既定 2）、Run あたりの自動修復回数 `max_auto_fix_rounds`（既定 2）、ノードごとの最大並列数 `max_concurrency` |
@@ -801,6 +804,7 @@ default_forbidden_paths = [
 
 [backends.claude.env]
 CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = "1"
+ENABLE_CLAUDEAI_MCP_SERVERS = "false"   # claude.ai のコネクタ（MCP）を読み込まない
 
 [backends.opencode.env]
 OPENCODE_DISABLE_AUTOUPDATE = "true"
@@ -1124,6 +1128,11 @@ GitHub Actions を使う項目は導入予定である。手元での定期レ�
 | opencode の JSON イベントの書式と、無人実行での `ask` の扱い | 未確認（実機で確認） | — |
 | Claude Code の `--permission-mode`（`plan` / `dontAsk` / `bypassPermissions` など）、`--tools`、`--allowedTools`、`--disallowedTools`、`--max-budget-usd` | 確認済み | [Claude Code: CLI reference](https://code.claude.com/docs/en/cli-reference)、[Permission modes](https://code.claude.com/docs/en/permission-modes) |
 | Claude Code の `-p` の JSON 出力（`total_cost_usd`、`permission_denials`）、`.claude/settings.json` のフックを信頼前でも実行する挙動 | 確認済み | [Claude Code: Run programmatically](https://code.claude.com/docs/en/headless) |
+| Claude Code の `--restricted`（managed settings と `--settings` だけを読む。v2.1.248 以降）、`--strict-mcp-config`、`--no-session-persistence`（print モードのみ）、`--add-dir`（追加したディレクトリの `CLAUDE.md` は既定で読まない） | 確認済み（2026-12-13） | [Claude Code: CLI reference](https://code.claude.com/docs/en/cli-reference)、[Environment variables](https://code.claude.com/docs/en/env-vars) |
+| Claude Code の `--output-format stream-json --verbose`（JSONL。`system/init` にツール、MCP サーバー、プラグイン） | 確認済み（2026-12-13） | [Claude Code: Run programmatically](https://code.claude.com/docs/en/headless) |
+| `ENABLE_CLAUDEAI_MCP_SERVERS=false` による claude.ai コネクタの無効化 | 確認済み（2026-12-13） | [Environment variables](https://code.claude.com/docs/en/env-vars)、[Claude Code: MCP](https://code.claude.com/docs/en/mcp) |
+| `--output-format json` に `verbose` 設定が加わると、出力がメッセージの配列になる挙動 | 記載なし（2026-12-13 に v2.1.346 の実機で確認） | — |
+| `--strict-mcp-config` で claude.ai のコネクタも外れるか | 記載なし（`ENABLE_CLAUDEAI_MCP_SERVERS=false` を併用し、`system/init` で確認） | — |
 | Claude Code の `CLAUDE.md` / `AGENTS.md` の読み込み規則（上位ディレクトリを含む、v2.1.277 以降の `AGENTS.md` 直接読み込み） | 確認済み | [Claude Code: Memory](https://code.claude.com/docs/en/memory) |
 | `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` による自動更新の停止 | 確認済み | [Claude Code: Environment variables](https://code.claude.com/docs/en/env-vars) |
 

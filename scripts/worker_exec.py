@@ -80,6 +80,9 @@ UNSAFE_AGENT_CONFIGS = (
     ".agents/",
 )
 
+# read-only で拒否されても、記録だけにしてレビューを採用するツール（SPEC.md 7.2）
+TOLERATED_READ_DENIALS = frozenset({"Read", "Glob", "Grep"})
+
 
 class Parser(argparse.ArgumentParser):
     """引数エラーを 2 ではなく 50 で終える（SPEC.md 10.3）。"""
@@ -210,11 +213,29 @@ def check_contract(root: Path, task: Task) -> None:
 # エージェントの起動
 # ---------------------------------------------------------------------------
 
+def evidence_dir(root: Path, task: Task, node: Node) -> Path | None:
+    """このタスクの根拠データのディレクトリ。なければ None。"""
+    path = root / "runs" / task.run_id / "evidence" / task.target_repo / node.platform
+    return path if path.is_dir() else None
+
+
 def build_prompt(root: Path, task: Task, node: Node, wt: Path, base_sha: str) -> str:
-    """レビュー用プロンプトを作る（SPEC.md 9.6 の [objective] と [guidance]）。"""
+    """レビュー用プロンプトを作る（SPEC.md 9.6 の [objective] と [guidance]）。
+
+    チェックリストは worktree の外にあり、claude の read-only では読めないため、
+    本文をプロンプトに埋め込む（reviews/ 全体を読めるようにすると reviews/private/ まで見える）。
+    """
     template = (root / "agents" / "prompts" / "worker-review.md").read_text(encoding="utf-8")
     checklist = "reviews/code-checklist.md" if task.mode == "review" else "reviews/docs-checklist.md"
-    evidence = root / "runs" / task.run_id / "evidence" / task.target_repo / node.platform
+    try:
+        checklist_text = (root / checklist).read_text(encoding="utf-8").strip()
+    except OSError as e:
+        raise KirimaError(f"チェックリストを読めません: {checklist}: {e}", ec.INTERNAL_ERROR) from None
+    # プロンプトの「## チェックリスト」の下に入れるため、見出しを 2 段下げる
+    checklist_text = "\n".join(
+        "##" + line if line.startswith("#") else line for line in checklist_text.splitlines()
+    )
+    evidence = evidence_dir(root, task, node)
     notes = "\n".join(f"- {n}" for n in task.notes) or "- （特記なし）"
     read_only_tools = (
         "シェルではファイルの探索・検索・閲覧に必要な読み取り専用コマンドだけを使います。"
@@ -229,8 +250,9 @@ def build_prompt(root: Path, task: Task, node: Node, wt: Path, base_sha: str) ->
         base_ref=task.base_ref,
         head_sha=base_sha,
         objective=task.summary,
-        checklist=str(root / checklist),
-        evidence_dir=str(evidence) if evidence.is_dir() else "（なし）",
+        checklist_name=checklist,
+        checklist=checklist_text,
+        evidence_dir=str(evidence) if evidence is not None else "（なし）",
         notes=notes,
         read_only_tools=read_only_tools,
     )
@@ -244,22 +266,28 @@ def run_agent(
     cfg: dict[str, Any],
     agent_bin: str,
     log: Path | None,
+    evidence: Path | None = None,
 ) -> Outcome:
     """読み取り専用のエージェントを起動し、結果を正規化する。"""
     env = build_agent_env(cfg, task.backend, os.environ)
     if task.backend == "claude":
-        adapter = claude_code
         budget = cfg.get("limits", {}).get("claude_max_budget_usd")
         argv = claude_code.build_command(
             task.mode, prompt, claude_bin=agent_bin, model=task.model,
             max_budget_usd=float(budget) if budget is not None else None,
+            add_dirs=[str(evidence)] if evidence is not None else [],
         )
+        expected = set(claude_code.READ_ONLY_TOOLS)
+
+        def parse(code: int, out: str, err: str, seconds: float) -> Outcome:
+            # 提示されたツールが Read / Glob / Grep だけで、MCP がないことも確かめる（SPEC.md 7.2）
+            return claude_code.parse_outcome(code, out, err, seconds, expected_tools=expected)
     elif task.backend == "codex":
-        adapter = codex
         for key in ("OPENAI_API_KEY", "CODEX_API_KEY", "OPENAI_BASE_URL"):
             env.pop(key, None)
         codex.check_startup(agent_bin, wt, env)
         argv = codex.build_command(task.mode, prompt, codex_bin=agent_bin, model=task.model)
+        parse = codex.parse_outcome
     else:
         raise KirimaError(
             f"読み取り専用レビューで使える backend は claude / codex です: {task.backend}",
@@ -288,7 +316,7 @@ def run_agent(
                 f"--- timeout after {task.agent_timeout_sec}s ---\n{stdout}\n--- stderr ---\n{stderr}\n",
                 encoding="utf-8",
             )
-        return adapter.parse_outcome(124, stdout, stderr, time.monotonic() - start)
+        return parse(124, stdout, stderr, time.monotonic() - start)
     duration = time.monotonic() - start
     if log is not None:
         log.parent.mkdir(parents=True, exist_ok=True)
@@ -297,7 +325,7 @@ def run_agent(
             f"--- stdout ---\n{proc.stdout}\n--- stderr ---\n{proc.stderr}\n",
             encoding="utf-8",
         )
-    return adapter.parse_outcome(proc.returncode, proc.stdout, proc.stderr, duration)
+    return parse(proc.returncode, proc.stdout, proc.stderr, duration)
 
 
 # ---------------------------------------------------------------------------
@@ -438,7 +466,8 @@ def execute(
 
         prompt = build_prompt(root, task, node, wt, base_sha)
         agent_bin = args.codex_bin if task.backend == "codex" else args.claude_bin
-        outcome = run_agent(task, wt, prompt, cfg, agent_bin, args.log)
+        outcome = run_agent(task, wt, prompt, cfg, agent_bin, args.log,
+                            evidence=evidence_dir(root, task, node))
 
         report["agent"] = {
             "backend": task.backend,
@@ -475,11 +504,28 @@ def execute(
         )
         report["guardrails"]["case_collision_ok"] = not case_collisions(changed)
 
-        if outcome.outcome == "denied":
+        if outcome.raw_status == "unexpected-tools":
             return finish(
                 "rejected", ec.POLICY_VIOLATION,
-                f"エージェントの操作が拒否されました: {'; '.join(outcome.denied_details)}",
+                f"読み取り専用の境界を確認できません: {'; '.join(outcome.denied_details)}",
             )
+        if outcome.outcome == "denied":
+            # read-only で拒否されたのが読み取りツールだけなら、境界は守られている。
+            # 記録だけ残してレビューを続ける（2026-12-13 決定、SPEC.md 7.2）
+            read_denials_only = (
+                task.read_only and bool(outcome.denied_tools)
+                and set(outcome.denied_tools) <= TOLERATED_READ_DENIALS
+            )
+            if not read_denials_only:
+                return finish(
+                    "rejected", ec.POLICY_VIOLATION,
+                    f"エージェントの操作が拒否されました: {'; '.join(outcome.denied_details)}",
+                )
+            report["notes_for_parent"] = (
+                report["notes_for_parent"] + "\n"
+                + f"読み取りの拒否が {outcome.denied_count} 件ありました（読める範囲の外。レビューは採用）: "
+                + "; ".join(outcome.denied_details)
+            ).strip()
         if not (read_only_ok and report["guardrails"]["case_collision_ok"]):
             problems = [v for v in path_violations(changed, task.allowed_paths, task.forbidden_paths)]
             problems += [f"大文字小文字の衝突: {c}" for c in case_collisions(changed)]

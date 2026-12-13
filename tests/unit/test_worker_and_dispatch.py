@@ -88,32 +88,55 @@ max_attempts = 1
 summary = "テストレビュー"
 """
 
-FAKE_CLAUDE_OK = """#!/bin/sh
-if [ "$1" = "--version" ]; then
-  echo "fake-claude 1.2.3"
-  exit 0
-fi
-cat <<'JSON'
-{"type":"result","subtype":"success","is_error":false,"result":"# demo レビュー\\n\\n## 概要\\n\\n指摘なし","permission_denials":[],"total_cost_usd":0.01,"usage":{"input_tokens":10,"output_tokens":5}}
-JSON
-"""
+def fake_claude(result: dict | None = None, *, tools=("Glob", "Grep", "Read"),
+                mcp_servers=(), before: str = "", init: bool = True) -> str:
+    """claude -p --output-format stream-json --verbose の形（JSONL）を出す偽の CLI。"""
+    data = {"type": "result", "subtype": "success", "is_error": False, "result": "x",
+            "permission_denials": [], "total_cost_usd": 0.0,
+            "usage": {"input_tokens": 1, "output_tokens": 1}}
+    data.update(result or {})
+    lines = []
+    if init:
+        lines.append({"type": "system", "subtype": "init", "tools": list(tools),
+                      "mcp_servers": list(mcp_servers), "permissionMode": "dontAsk"})
+    lines.append({"type": "system", "subtype": "thinking_tokens", "estimated_tokens": 5})
+    lines.append(data)
+    body = "\n".join(json.dumps(line, ensure_ascii=False) for line in lines)
+    return (
+        "#!/bin/sh\n"
+        'if [ "$1" = "--version" ]; then\n  echo "fake-claude 1.2.3"\n  exit 0\nfi\n'
+        f"{before}\n"
+        f"cat <<'JSONL'\n{body}\nJSONL\n"
+    )
 
-FAKE_CLAUDE_DIRTY = """#!/bin/sh
-if [ "$1" = "--version" ]; then
-  echo "fake-claude 1.2.3"
-  exit 0
-fi
-echo "編集してしまった" > leaked.txt
-echo '{"type":"result","subtype":"success","is_error":false,"result":"x","permission_denials":[],"total_cost_usd":0.0,"usage":{"input_tokens":1,"output_tokens":1}}'
-"""
 
-FAKE_CLAUDE_DENIED = """#!/bin/sh
-if [ "$1" = "--version" ]; then
-  echo "fake-claude 1.2.3"
-  exit 0
-fi
-echo '{"type":"result","subtype":"success","is_error":false,"result":"x","permission_denials":[{"tool_name":"Bash","tool_args":{"command":"rm -rf /"}}],"total_cost_usd":0.0,"usage":{"input_tokens":1,"output_tokens":1}}'
-"""
+FAKE_CLAUDE_OK = fake_claude({
+    "result": "# demo レビュー\n\n## 概要\n\n指摘なし",
+    "total_cost_usd": 0.01,
+    "usage": {"input_tokens": 10, "output_tokens": 5},
+})
+
+FAKE_CLAUDE_DIRTY = fake_claude(before='echo "編集してしまった" > leaked.txt')
+
+FAKE_CLAUDE_DENIED = fake_claude({
+    "permission_denials": [{"tool_name": "Bash", "tool_input": {"command": "rm -rf /"}}],
+})
+
+FAKE_CLAUDE_READ_DENIED = fake_claude({
+    "result": "# demo レビュー\n\n指摘なし",
+    "permission_denials": [{"tool_name": "Read", "tool_input": {"file_path": "/outside/secret.md"}}],
+})
+
+FAKE_CLAUDE_MCP = fake_claude(
+    tools=("Glob", "Grep", "Read", "mcp__claude_ai_Gmail__search_threads"),
+    mcp_servers=({"name": "claude.ai Gmail", "status": "connected", "source": "claudeai"},),
+)
+
+# init を出さない（ツールを確認できない）。以前の 1 オブジェクトの形
+FAKE_CLAUDE_NO_INIT = fake_claude(init=False)
+
+# 受け取った引数を NUL 区切りで $KIRIMA_TEST_ARGS に書き出す
+FAKE_CLAUDE_ARGS = fake_claude(before='printf \'%s\\0\' "$@" > "$KIRIMA_TEST_ARGS"')
 
 FAKE_CLAUDE_HANG = """#!/bin/sh
 if [ "$1" = "--version" ]; then
@@ -170,12 +193,17 @@ class Sandbox:
             NODES.format(os=os, arch=arch, ws=self.ws), encoding="utf-8"
         )
         (self.root / "agents" / "config.toml").write_text(AGENT_CONFIG, encoding="utf-8")
-        # プロンプトは実物を使う（プレースホルダの漏れを検出するため）
+        # プロンプトとチェックリストは実物を使う（プレースホルダの漏れを検出するため）
         (self.root / "agents" / "prompts").mkdir()
         (self.root / "agents" / "prompts" / "worker-review.md").write_text(
             (ROOT / "agents" / "prompts" / "worker-review.md").read_text(encoding="utf-8"),
             encoding="utf-8",
         )
+        (self.root / "reviews").mkdir()
+        for name in ("code-checklist.md", "docs-checklist.md"):
+            (self.root / "reviews" / name).write_text(
+                (ROOT / "reviews" / name).read_text(encoding="utf-8"), encoding="utf-8"
+            )
         self.repo = self.ws / "repos" / "demo"
         self.repo.mkdir(parents=True)
         run_git(["init", "-q", "-b", "main"], self.repo)
@@ -266,6 +294,61 @@ class WorkerExecTest(unittest.TestCase):
         data = json.loads(report.read_text(encoding="utf-8"))
         self.assertEqual(data["status"], "rejected")
         self.assertEqual(data["agent"]["outcome"], "denied")
+        self.assertIn("rm -rf", data["notes_for_parent"])
+
+    def test_read_denial_is_recorded_and_review_succeeds(self):
+        # read-only で拒否されたのが読み取りツールだけなら、記録してレビューを採用する
+        report = self.box.report_path()
+        code = self.run_worker(self.box.packet(), report, FAKE_CLAUDE_READ_DENIED)
+        self.assertEqual(code, ec.OK)
+        data = json.loads(report.read_text(encoding="utf-8"))
+        self.assertEqual(data["status"], "succeeded")
+        self.assertEqual(data["agent"]["outcome"], "denied")
+        self.assertEqual(data["agent"]["denied_count"], 1)
+        self.assertIn("指摘なし", data["findings"])
+        self.assertIn("読み取りの拒否", data["notes_for_parent"])
+        self.assertIn("/outside/secret.md", data["notes_for_parent"])
+
+    def test_mcp_tools_rejected(self):
+        report = self.box.report_path()
+        code = self.run_worker(self.box.packet(), report, FAKE_CLAUDE_MCP)
+        self.assertEqual(code, ec.POLICY_VIOLATION)
+        data = json.loads(report.read_text(encoding="utf-8"))
+        self.assertEqual(data["status"], "rejected")
+        self.assertEqual(data["agent"]["raw_status"], "unexpected-tools")
+        self.assertIn("claude_ai_Gmail", data["notes_for_parent"])
+        self.assertIn("claude.ai Gmail", data["notes_for_parent"])
+
+    def test_output_without_init_rejected(self):
+        # ツールを確認できない出力は、境界を確認できないので採用しない
+        report = self.box.report_path()
+        code = self.run_worker(self.box.packet(), report, FAKE_CLAUDE_NO_INIT)
+        self.assertEqual(code, ec.POLICY_VIOLATION)
+        data = json.loads(report.read_text(encoding="utf-8"))
+        self.assertEqual(data["agent"]["raw_status"], "unexpected-tools")
+
+    def test_claude_isolation_flags_checklist_and_evidence(self):
+        evidence = self.box.root / "runs" / "run1" / "evidence" / "demo" / "-".join(local_platform())
+        evidence.mkdir(parents=True)
+        evidence = evidence.resolve()  # worker は --root を解決して使う（macOS の /var → /private/var）
+        (evidence / "diff.md").write_text("# 根拠\n", encoding="utf-8")
+        args_file = self.tmp / "args.bin"
+        for mode, needle in (("review", "メモリ安全性と未定義動作"), ("docs-check", "ドキュメントレビュー")):
+            with self.subTest(mode=mode), patch.dict(os.environ, {"KIRIMA_TEST_ARGS": str(args_file)}):
+                code = self.run_worker(self.box.packet(task_id=f"T-{mode}", mode=mode),
+                                       self.box.report_path(task_id=f"T-{mode}"), FAKE_CLAUDE_ARGS)
+                self.assertEqual(code, ec.OK)
+                argv = args_file.read_bytes().decode("utf-8").split("\0")[:-1]
+                for flag in ("--restricted", "--strict-mcp-config", "--no-session-persistence",
+                             "--verbose", "--tools=Read,Glob,Grep", f"--add-dir={evidence}"):
+                    self.assertIn(flag, argv)
+                self.assertEqual(argv[argv.index("--output-format") + 1], "stream-json")
+                self.assertNotIn("--tools", argv)
+                prompt = argv[-1]
+                self.assertIn(needle, prompt)            # チェックリストの本文を埋め込む
+                self.assertIn(str(evidence), prompt)     # 根拠データの場所を伝える
+                self.assertNotIn("${", prompt)           # プレースホルダの漏れがない
+                self.assertNotIn(str(self.box.root / "reviews"), prompt)
 
     def test_unsafe_agent_config_rejected(self):
         (self.box.repo / ".mcp.json").write_text("{}", encoding="utf-8")

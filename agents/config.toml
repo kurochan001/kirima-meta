@@ -37,6 +37,7 @@ api_key_vars = ["ANTHROPIC_API_KEY"]
 
 [backends.claude.env]
 CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = "1"
+ENABLE_CLAUDEAI_MCP_SERVERS = "false"   # claude.ai のコネクタ（MCP）を読み込まない
 
 [backends.codex]
 api_key_vars = ["OPENAI_API_KEY"]
