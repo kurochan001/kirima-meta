@@ -4,7 +4,7 @@
 
 ## このリポジトリの役割
 
-- kirima シリーズ（kurochan001/slang フォーク、kirimasim、kirimaspice、kirimasim-ams、kirimasim-fmi、kirimasim-regress、kirimasim-tests、kirimasim-uvm-tests、lsi-verification-handbook、kirimasim-bench）を横断して管理するメタリポジトリです。
+- kirima シリーズ（kurochan001/slang フォーク、kirimasim、kirimaspice、kirimasim-ams、kirimasim-fmi、kirimasim-regress、kirimasim-unr、kirimasim-tests、kirimasim-uvm-tests、lsi-verification-handbook、kirimasim-bench）を横断して管理するメタリポジトリです。
 - 各ツールのソースコードはここに置きません（SPEC.md 1.2）。
 
 ## 親エージェントの役割

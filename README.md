@@ -13,7 +13,7 @@ kirima-meta manages revisions, builds, and cross-repository reviews for the kiri
 
 ## System overview
 
-![The ten repositories managed by kirima-meta and their relationships with upstream slang, the test suites, VPI, the C API, and planned FMI integration](docs/diagrams/related-repositories.en.svg)
+![The eleven repositories managed by kirima-meta and their relationships with upstream slang, the test suites, VPI, the C API, and planned FMI integration](docs/diagrams/related-repositories.en.svg)
 
 The teal outline shows the repositories managed by kirima-meta. The diagram is adapted from the kirimasim README. [Original diagram](https://github.com/kurochan001/kirimasim/blob/2fc029a533d976659e21723bc151cedffeb0163f/docs/diagrams/related-repositories.svg) · [Managed repositories](SPEC.en.md#21-managed-repositories)
 

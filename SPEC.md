@@ -4,8 +4,8 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | 1.7 |
-| 更新日 | 2026-12-11 |
+| 版 | 1.8 |
+| 更新日 | 2026-12-13 |
 | 状態 | ドラフト |
 | 対象 | kirima-meta リポジトリと、その管理対象リポジトリ群 |
 
@@ -22,6 +22,7 @@
 | 1.5 | 2026-12-10 | kirimasim と同じ Apache-2.0 WITH LLVM-exception を採用（LICENSE、14 章） |
 | 1.6 | 2026-12-10 | ローカルレビューの SVG、Codex CLI の読み取り専用運用、baseline と現行 CLI の仕様、導入状況を反映 |
 | 1.7 | 2026-12-11 | README、仕様書、引き継ぎ、セキュリティ文書、レビュー用チェックリスト、SVG 図を日英対応 |
+| 1.8 | 2026-12-13 | kirimasim-unr を管理対象に追加（2.1、9.1、9.2、構成図） |
 
 ### 1.2 での主な変更
 
@@ -102,6 +103,7 @@ kirima-meta の肥大化と循環依存を防ぐため、次の事項は本リ�
 | kirimasim-ams | Bridge | ミックスドシグナル VPI ブリッジ | `--vpi` で kirimasim にロード（Icarus Verilog でも動作）。kirimaspice の C API を利用 |
 | kirimasim-fmi | Bridge | FMI 3 協調シミュレーションマスター（Python、現在 M0） | 将来、kirimasim-ams を FMU として実行する予定 |
 | kirimasim-regress | Tool | 検証計画の実行と Excel レポート出力 | kirimasim を実行 |
+| kirimasim-unr | Tool | カバレッジの未達点を、到達可能・到達不能・未決着に分類（Python、現在 U0） | kirimasim の結果ファイルとカバレッジを読む |
 | kirimasim-tests | Test | IEEE 1800-2023 適合テスト群 | kirimasim から実行 |
 | kirimasim-uvm-tests | Test | IEEE 1800.2 UVM 適合テスト群 | kirimasim から実行 |
 | lsi-verification-handbook | Docs | 実行可能な RTL サンプル集・ハンドブック | kirimasim でサンプルを実行 |
@@ -654,6 +656,15 @@ pin = "commit"
 depends_on = ["kirimasim"]
 build = "python"
 
+[repos.kirimasim-unr]
+url = "https://github.com/kurochan001/kirimasim-unr.git"
+role = "tool"
+status = "U0"
+branch = "main"
+pin = "commit"
+depends_on = ["kirimasim"]
+build = "python"
+
 [repos.kirimasim-tests]
 url = "https://github.com/kurochan001/kirimasim-tests.git"
 role = "conformance-test"
@@ -716,6 +727,7 @@ build = "none"
     "kirimasim-ams": {"commit": "<40-char-sha>"},
     "kirimasim-fmi": {"commit": "<40-char-sha>"},
     "kirimasim-regress": {"commit": "<40-char-sha>"},
+    "kirimasim-unr": {"commit": "<40-char-sha>"},
     "kirimasim-tests": {"commit": "<40-char-sha>"},
     "kirimasim-uvm-tests": {"commit": "<40-char-sha>"},
     "lsi-verification-handbook": {"commit": "<40-char-sha>"},

@@ -4,8 +4,8 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.7 |
-| Updated | 2026-12-11 |
+| Version | 1.8 |
+| Updated | 2026-12-13 |
 | Status | Draft |
 | Scope | kirima-meta and its managed repositories |
 
@@ -22,6 +22,7 @@ The Japanese specification is the source of record. The roadmap shows which feat
 | 1.5 | 2026-12-10 | Adopted `Apache-2.0 WITH LLVM-exception`, matching kirimasim |
 | 1.6 | 2026-12-10 | Added the local review SVG and documented read-only Codex CLI operation, the baseline, current CLI behavior, and rollout status |
 | 1.7 | 2026-12-11 | Added Japanese and English versions of the README, specification, handoff, security documentation, review checklists, and SVG diagrams |
+| 1.8 | 2026-12-13 | Added kirimasim-unr to the managed repositories (sections 2.1, 9.1 and 9.2, and the diagram) |
 
 ### Main changes in 1.2
 
@@ -102,6 +103,7 @@ The project excludes the following responsibilities to keep the meta repository 
 | kirimasim-ams | Bridge | Mixed-signal VPI bridge | Loads with `--vpi` in kirimasim and also runs in Icarus Verilog. Uses the kirimaspice C API |
 | kirimasim-fmi | Bridge | Python FMI 3 co-simulation master, currently at M0 | Planned to run FMUs produced by kirimasim-ams |
 | kirimasim-regress | Tool | Runs verification plans and writes Excel reports | Runs kirimasim |
+| kirimasim-unr | Tool | Sorts missed coverage points into reachable, unreachable and undecided (Python, at U0) | Reads the result and coverage files of kirimasim |
 | kirimasim-tests | Test | IEEE 1800-2023 conformance tests | Tests run with kirimasim |
 | kirimasim-uvm-tests | Test | IEEE 1800.2 UVM conformance tests | Tests run with kirimasim |
 | lsi-verification-handbook | Docs | Handbook and runnable RTL examples | Examples run with kirimasim |
@@ -616,6 +618,15 @@ pin = "commit"
 depends_on = ["kirimasim"]
 build = "python"
 
+[repos.kirimasim-unr]
+url = "https://github.com/kurochan001/kirimasim-unr.git"
+role = "tool"
+status = "U0"
+branch = "main"
+pin = "commit"
+depends_on = ["kirimasim"]
+build = "python"
+
 [repos.kirimasim-tests]
 url = "https://github.com/kurochan001/kirimasim-tests.git"
 role = "conformance-test"
@@ -678,6 +689,7 @@ Use `sync --locked` to reproduce either configuration. The current `manifest.loc
     "kirimasim-ams": {"commit": "<40-char-sha>"},
     "kirimasim-fmi": {"commit": "<40-char-sha>"},
     "kirimasim-regress": {"commit": "<40-char-sha>"},
+    "kirimasim-unr": {"commit": "<40-char-sha>"},
     "kirimasim-tests": {"commit": "<40-char-sha>"},
     "kirimasim-uvm-tests": {"commit": "<40-char-sha>"},
     "lsi-verification-handbook": {"commit": "<40-char-sha>"},
