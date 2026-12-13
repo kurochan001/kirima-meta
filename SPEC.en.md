@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.8 |
+| Version | 1.9 |
 | Updated | 2026-12-13 |
 | Status | Draft |
 | Scope | kirima-meta and its managed repositories |
@@ -23,6 +23,7 @@ The Japanese specification is the source of record. The roadmap shows which feat
 | 1.6 | 2026-12-10 | Added the local review SVG and documented read-only Codex CLI operation, the baseline, current CLI behavior, and rollout status |
 | 1.7 | 2026-12-11 | Added Japanese and English versions of the README, specification, handoff, security documentation, review checklists, and SVG diagrams |
 | 1.8 | 2026-12-13 | Added kirimasim-unr to the managed repositories (sections 2.1, 9.1 and 9.2, and the diagram) |
+| 1.9 | 2026-12-13 | Updated the current baseline to suite 2026.12.1, covering 11 repositories including kirimasim-unr (section 9.2) |
 
 ### Main changes in 1.2
 
@@ -672,7 +673,7 @@ build = "none"
 | `verified_platforms` | `[]` | Platforms that passed integration verification |
 | `repos` | SHAs from the base clones and tags for tag-pinned repositories | Verified revisions in the same format |
 
-Use `sync --locked` to reproduce either configuration. The current `manifest.lock.json` is the baseline for suite `2026.12.0`. The example below shows a Phase 2 verified lock. [Current lock](manifest.lock.json)
+Use `sync --locked` to reproduce either configuration. The current `manifest.lock.json` is the baseline for suite `2026.12.1`. The example below shows a Phase 2 verified lock. [Current lock](manifest.lock.json)
 
 ```json
 {

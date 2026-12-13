@@ -8,7 +8,7 @@
 
 | 項目 | 状況 | 参照先 |
 |---|---|---|
-| 基準構成 | スイート `2026.12.0` の未検証 baseline。`sync --locked` で再現できる | [manifest.lock.json](manifest.lock.json) |
+| 基準構成 | スイート `2026.12.1` の未検証 baseline。`sync --locked` で再現できる | [manifest.lock.json](manifest.lock.json) |
 | Phase 1 の運用 | `doctor`、`sync`、`status`、`build`、根拠データ採取、ローカルの読み取り専用レビューを実装済み。完了条件は、全対象のレビューを 1 回通し、公開可の記録を `reviews/logs/` に載せること | [Phase 1](SPEC.md#phase-1台帳診断ローカルでの読み取り専用レビュー) |
 | Phase 2 の先行実装 | Codex CLI の `review` / `docs-check` を local Transport で実行できる。ChatGPT ログインと実行ルールを起動前に点検し、テスト用 CLI で通し動作を確認済み | [利用手順](README.ja.md#codex-cli-を選ぶ) |
 | Phase 2 以降の開発 | `implement`、SSH 経由のタスク実行、結合スモーク、`verify` と検証済み lock、`cleanup`、週次 CI などが導入項目 | [ロードマップ](SPEC.md#12-段階的導入ロードマップ) |

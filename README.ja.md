@@ -33,7 +33,7 @@ kirimasim の README の構成図をもとに、青緑の枠で `kirima-meta` �
 | 未検証の基準を記録する | 人間が端末で確認し、基準 clone の SHA と必要なタグを記録 | `meta.py lock --baseline` |
 | 結合検証と実装を自動化する | Phase 2 以降で導入する `verify`、`cleanup`、SSH 経由のタスク実行、`implement`、週次 CI | [ロードマップ](SPEC.md#12-段階的導入ロードマップ) |
 
-現在のスイート `2026.12.0` は未検証 baseline（`baseline: true`）です。`sync --locked` はこの組み合わせを再現します。Known Good の確定にはマージ後の結合検証が必要です。 [現在の lock](manifest.lock.json) · [lock の仕様](SPEC.md#92-manifestlockjson)
+現在のスイート `2026.12.1` は未検証 baseline（`baseline: true`）です。`sync --locked` はこの組み合わせを再現します。Known Good の確定にはマージ後の結合検証が必要です。 [現在の lock](manifest.lock.json) · [lock の仕様](SPEC.md#92-manifestlockjson)
 
 ## 定期レビューの使い方
 
