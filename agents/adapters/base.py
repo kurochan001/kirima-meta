@@ -28,6 +28,7 @@ class Outcome:
     raw_status: Any = None
     denied_count: int = 0
     denied_details: list[str] = field(default_factory=list)
+    denied_tools: list[str] = field(default_factory=list)  # 拒否されたツール名（重複あり、拒否の順）
     usage: dict[str, Any] = field(
         default_factory=lambda: {"input_tokens": 0, "output_tokens": 0, "cost_usd": None}
     )
@@ -44,3 +45,7 @@ def assert_no_forbidden_flags(argv: list[str]) -> None:
         if arg in ("--permission-mode", "--sandbox") and i + 1 < len(argv):
             if argv[i + 1] in FORBIDDEN_MODES:
                 raise KirimaError(f"使用禁止のモードです: {arg} {argv[i + 1]}", POLICY_VIOLATION)
+        # 「--permission-mode=bypassPermissions」の形も禁止
+        name, sep, value = arg.partition("=")
+        if sep and name in ("--permission-mode", "--sandbox") and value in FORBIDDEN_MODES:
+            raise KirimaError(f"使用禁止のモードです: {arg}", POLICY_VIOLATION)

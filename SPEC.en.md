@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.9 |
+| Version | 1.10 |
 | Updated | 2026-12-13 |
 | Status | Draft |
 | Scope | kirima-meta and its managed repositories |
@@ -24,6 +24,7 @@ The Japanese specification is the source of record. The roadmap shows which feat
 | 1.7 | 2026-12-11 | Added Japanese and English versions of the README, specification, handoff, security documentation, review checklists, and SVG diagrams |
 | 1.8 | 2026-12-13 | Added kirimasim-unr to the managed repositories (sections 2.1, 9.1 and 9.2, and the diagram) |
 | 1.9 | 2026-12-13 | Updated the current baseline to suite 2026.12.1, covering 11 repositories including kirimasim-unr (section 9.2) |
+| 1.10 | 2026-12-13 | Isolated read-only Claude Code reviews from the operator's user settings and MCP servers and checked the tools in `system/init`. Embedded the checklist, added `--add-dir` for evidence, and defined how read denials are handled (sections 5.3, 7.2, 9.4, and 13) |
 
 ### Main changes in 1.2
 
@@ -332,12 +333,12 @@ An adapter builds a command and normalizes the result. In the current Claude Cod
 
 | Item | Claude Code (`claude`) | Codex CLI (`codex`) | OpenCode (`opencode`) | Antigravity (`agy`) |
 |---|---|---|---|---|
-| Launch | `claude -p --output-format json` | `codex exec --json` | `opencode run --format json --dir <worktree>` | `agy -p --output-format json --print-timeout <seconds>s` |
+| Launch | `claude -p --output-format stream-json --verbose` (`--output-format json` for implementation) | `codex exec --json` | `opencode run --format json --dir <worktree>` | `agy -p --output-format json --print-timeout <seconds>s` |
 | Working directory | Start in the worktree | Start in the worktree | Set `--dir` | Start in the worktree |
-| Read-only / documentation review | `--permission-mode dontAsk` with `--tools "Read,Glob,Grep"` | `--sandbox read-only` | `--agent plan` and deny edit/bash via `OPENCODE_PERMISSION` | `--mode plan` |
+| Read-only / documentation review | `--permission-mode dontAsk`, `--tools=Read,Glob,Grep`, `--restricted`, `--strict-mcp-config`, `--no-session-persistence`, and `--add-dir` for evidence | `--sandbox read-only` | `--agent plan` and deny edit/bash via `OPENCODE_PERMISSION` | `--mode plan` |
 | Worktree editing | `--permission-mode dontAsk`, `--allowedTools` for read/edit/write and approved build commands, and `--disallowedTools "Bash(git commit *)" "Bash(git push *)"` | `--sandbox workspace-write` | `--agent build` with explicit permissions in `OPENCODE_PERMISSION` | `--mode accept-edits`. Restrict auto to nodes that pass 5.4 |
 | Prohibited options | `--dangerously-skip-permissions`, `--permission-mode bypassPermissions` | `--dangerously-bypass-approvals-and-sandbox`, `--sandbox danger-full-access` | `--auto` | `--dangerously-skip-permissions` |
-| Result and denials | Exit code and JSON `permission_denials` | Exit code, `turn.failed`, and `error` | Exit code and JSON events, with on-node format validation | `status` and stderr denial notices (5.4) |
+| Result and denials | Exit code, `permission_denials` in the last `result`, and the tools and MCP servers in `system/init` | Exit code, `turn.failed`, and `error` | Exit code and JSON events, with on-node format validation | `status` and stderr denial notices (5.4) |
 | Usage | JSON `total_cost_usd` and usage | `usage` in `turn.completed` | JSON events, with on-node validation | JSON `usage` |
 | Cost limit | Estimated `--max-budget-usd` | Run budget | Run budget | Run budget |
 | Automatic updates | `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` | Pin the version pending verification of update controls | `OPENCODE_DISABLE_AUTOUPDATE=true` | `AGY_CLI_DISABLE_AUTO_UPDATE=true` |
@@ -347,6 +348,8 @@ The current Codex adapter accepts `review` and `docs-check`. It checks the `rule
 
 - Codex `workspace-write` leaves `.git` read-only and disables network access by default. The design reserves commits for the worker and prepares dependencies before starting the agent.
 - Claude's `dontAsk` denies unapproved operations immediately so unattended tasks keep moving.
+- For read-only Claude tasks, `--restricted` skips user, project, and local settings files. `--strict-mcp-config` and `ENABLE_CLAUDEAI_MCP_SERVERS=false` (9.4) keep MCP servers and claude.ai connectors out. This keeps the operator's `~/.claude/settings.json` (`verbose`, hooks, plugins, and permissions) out of reviews. The worker checks `system/init` in the JSONL output and requires Read, Glob, and Grep as the only tools, with no MCP servers. A missing init message or an unexpected tool makes the task `rejected` (exit code 20).
+- Claude cannot read the checklists outside the worktree, so the worker embeds the checklist text in the prompt and passes the evidence directory with `--add-dir`. If only Read, Glob, or Grep calls were denied in a read-only task, the boundary held. The worker records the denials in `notes_for_parent` and keeps the review (decided 2026-12-13). Denials of any other tool make the task `rejected`.
 - Verify OpenCode's `OPENCODE_PERMISSION` JSON format and unattended handling of `ask` on the target node. Set explicit allow or deny rules.
 - Configure a different backend for implementation and review in `agents/config.toml`, for example Codex for implementation and Claude Code for reviews.
 
@@ -439,8 +442,8 @@ An agent with filesystem access may be able to use an unencrypted SSH key on dis
 | Git isolation | Give each worker one dedicated branch and worktree under `<workspace_root>/worktrees/<repo>/<run_id>/<task_id>/`. The runner owns commit and push |
 | Changed paths | Reject changes outside `allowed_paths` or within `forbidden_paths` with exit code 20 and skip synchronization |
 | Agent settings | Protect `.github/`, `.claude/`, `.codex/`, `.agents/`, `.mcp.json`, `opencode.json`, `AGENTS.md`, `CLAUDE.md`, and `GEMINI.md` by default. Require explicit Task Packet permission and human review for changes to these files |
-| Read-only operation | Enforce adapter settings from 5.3 for `review` and `docs-check`. Check that `git status --porcelain --untracked-files=all` is empty after execution |
-| Structured outcome | Consider the exit code, normalized `outcome`, denials, and acceptance exit codes |
+| Read-only operation | Enforce adapter settings from 5.3 for `review` and `docs-check`. Check that `git status --porcelain --untracked-files=all` is empty after execution. For Claude, also check that `system/init` lists only Read, Glob, and Grep and no MCP servers (5.3) |
+| Structured outcome | Consider the exit code, normalized `outcome`, denials, and acceptance exit codes. In read-only tasks, record denials limited to Read, Glob, and Grep and keep the review (5.3) |
 | Contract integrity | Require the Task Packet's `contract_sha256`, the approval record, and the current `contract.md` hash to match |
 | Time limits | Use separate defaults of 900 seconds for review, 2,700 for implementation, and 1,800 for acceptance commands |
 | Attempt limits | `max_attempts` per task, `max_auto_fix_rounds` per Run (both default to 2), and `max_concurrency` per node |
@@ -763,6 +766,7 @@ default_forbidden_paths = [
 
 [backends.claude.env]
 CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC = "1"
+ENABLE_CLAUDEAI_MCP_SERVERS = "false"   # Do not load claude.ai connectors (MCP)
 
 [backends.opencode.env]
 OPENCODE_DISABLE_AUTOUPDATE = "true"
@@ -1088,6 +1092,11 @@ This table records the checks against official documentation as of 2026-12-09. V
 | OpenCode JSON event format and unattended handling of `ask` | Verify on the node | — |
 | Claude Code `--permission-mode`, `--tools`, `--allowedTools`, `--disallowedTools`, and `--max-budget-usd` | Confirmed | [CLI reference](https://code.claude.com/docs/en/cli-reference), [Permission modes](https://code.claude.com/docs/en/permission-modes) |
 | Claude Code `-p` JSON `total_cost_usd` and `permission_denials`, and project `.claude/settings.json` hooks that run before trust | Confirmed | [Run programmatically](https://code.claude.com/docs/en/headless) |
+| Claude Code `--restricted` (loads only managed settings and `--settings`, v2.1.248 or later), `--strict-mcp-config`, `--no-session-persistence` (print mode only), and `--add-dir` (does not load `CLAUDE.md` from added directories by default) | Confirmed (2026-12-13) | [CLI reference](https://code.claude.com/docs/en/cli-reference), [Environment variables](https://code.claude.com/docs/en/env-vars) |
+| Claude Code `--output-format stream-json --verbose` (JSONL, with tools, MCP servers, and plugins in `system/init`) | Confirmed (2026-12-13) | [Run programmatically](https://code.claude.com/docs/en/headless) |
+| Disabling claude.ai connectors with `ENABLE_CLAUDEAI_MCP_SERVERS=false` | Confirmed (2026-12-13) | [Environment variables](https://code.claude.com/docs/en/env-vars), [MCP](https://code.claude.com/docs/en/mcp) |
+| `--output-format json` printing an array of messages when the `verbose` setting is on | Not documented (observed with v2.1.346 on 2026-12-13) | — |
+| Whether `--strict-mcp-config` also removes claude.ai connectors | Not documented (use `ENABLE_CLAUDEAI_MCP_SERVERS=false` as well and check `system/init`) | — |
 | Claude Code `CLAUDE.md` and `AGENTS.md` loading, parent directories, and direct `AGENTS.md` support from v2.1.277 | Confirmed | [Memory](https://code.claude.com/docs/en/memory) |
 | Claude Code automatic update control via `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` | Confirmed | [Environment variables](https://code.claude.com/docs/en/env-vars) |
 
