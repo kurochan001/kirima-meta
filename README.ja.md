@@ -13,7 +13,7 @@ kirima シリーズ（kirimasim、kirimaspice、kirimasim-ams ほか）のリビ
 
 ## 全体構成
 
-![kirima-meta が管理する10リポジトリと、上流 slang、テスト、VPI、C API、計画中の FMI 連携の関係](docs/diagrams/related-repositories.svg)
+![kirima-meta が管理する11リポジトリと、上流 slang、テスト、VPI、C API、計画中の FMI 連携の関係](docs/diagrams/related-repositories.svg)
 
 kirimasim の README の構成図をもとに、青緑の枠で `kirima-meta` の管理範囲を示しています。 [元の構成図](https://github.com/kurochan001/kirimasim/blob/2fc029a533d976659e21723bc151cedffeb0163f/docs/diagrams/related-repositories.svg) · [管理対象一覧](SPEC.md#21-管理対象一覧)
 

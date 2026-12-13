@@ -69,6 +69,15 @@ pin = "commit"
 depends_on = ["kirimasim"]
 build = "python"
 
+[repos.kirimasim-unr]
+url = "https://github.com/kurochan001/kirimasim-unr.git"
+role = "tool"
+status = "U0"
+branch = "main"
+pin = "commit"
+depends_on = ["kirimasim"]
+build = "python"
+
 [repos.kirimasim-tests]
 url = "https://github.com/kurochan001/kirimasim-tests.git"
 role = "conformance-test"

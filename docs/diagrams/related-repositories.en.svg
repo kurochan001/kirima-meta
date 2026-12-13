@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1040" height="780" viewBox="0 0 1040 780" role="img" aria-labelledby="title description" xml:lang="en">
   <!-- Copyright (c) 2026 The kirimasim Authors -->
   <!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
-  <!-- Adapted from kirimasim/docs/diagrams/related-repositories.svg at 2fc029a5. Added kirima-meta and its managed scope. -->
+  <!-- Adapted from kirimasim/docs/diagrams/related-repositories.svg at 2fc029a5. Added kirima-meta and its managed scope. Added kirimasim-unr. -->
   <title id="title">kirima tool suite overview</title>
-  <desc id="description">kirima-meta manages revisions, base clones, builds, and cross-repository reviews for the ten repositories inside the teal outline. kirimasim uses a fork of upstream slang and runs conformance tests and RTL examples. kirimasim-regress and kirimasim-bench run kirimasim. kirimasim-ams links through VPI and calls the kirimaspice C API. kirimasim-fmi is planned to run FMUs from kirimasim-ams. Upstream slang sits outside the managed scope.</desc>
+  <desc id="description">kirima-meta manages revisions, base clones, builds, and cross-repository reviews for the eleven repositories inside the teal outline. kirimasim uses a fork of upstream slang and runs conformance tests and RTL examples. kirimasim-regress and kirimasim-bench run kirimasim. kirimasim-unr reads the result and coverage files of kirimasim and sorts the points it missed. kirimasim-ams links through VPI and calls the kirimaspice C API. kirimasim-fmi is planned to run FMUs from kirimasim-ams. Upstream slang sits outside the managed scope.</desc>
   <style>
     text { font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans CJK JP", "Yu Gothic", sans-serif; fill: #152a37; }
     .heading { font-size: 26px; font-weight: 700; }
@@ -36,17 +36,18 @@
 
   <g transform="translate(0 117)">
     <path d="M329 84 H1008 Q1024 84 1024 100 V626 Q1024 642 1008 642 H32 Q16 642 16 626 V234 Q16 218 32 218 H301 Q313 218 313 206 V100 Q313 84 329 84 Z" fill="#f6fbfa" stroke="#6aa398" stroke-width="1.5"/>
-    <text x="1004" y="108" class="scope-label management" text-anchor="end">10 managed repositories</text>
+    <text x="1004" y="108" class="scope-label management" text-anchor="end">11 managed repositories</text>
 
     <path class="link fork" d="M385 155 H314"/>
-    <path class="link" d="M520 250 V207 M305 300 H376 M655 300 H728 M655 300 H703 V212 H728 M655 300 H703 V388 H728 M520 536 V359 M655 579 H728 M737 476 H625 V360"/>
+    <path class="link" d="M520 250 V207 M305 300 H376 M655 300 H728 M655 300 H703 V212 H728 M655 300 H703 V388 H728 M520 536 V359 M655 579 H728 M737 476 H625 V360 M305 423 H450 V359"/>
     <path class="link planned" d="M305 579 H376"/>
-    <path fill="#476274" d="M315 150 V160 L306 155 Z M515 208 H525 L520 199 Z M375 295 V305 L384 300 Z M727 295 V305 L736 300 Z M727 207 V217 L736 212 Z M727 383 V393 L736 388 Z M515 360 H525 L520 351 Z M727 574 V584 L736 579 Z M620 361 H630 L625 352 Z M375 574 V584 L384 579 Z"/>
+    <path fill="#476274" d="M315 150 V160 L306 155 Z M515 208 H525 L520 199 Z M375 295 V305 L384 300 Z M727 295 V305 L736 300 Z M727 207 V217 L736 212 Z M727 383 V393 L736 388 Z M515 360 H525 L520 351 Z M727 574 V584 L736 579 Z M620 361 H630 L625 352 Z M375 574 V584 L384 579 Z M445 360 H455 L450 351 Z"/>
     <text x="349" y="144" class="edge" text-anchor="middle">fork of</text>
     <text x="530" y="229" class="edge">front end</text>
     <text x="345" y="290" class="edge" text-anchor="middle">runs</text>
     <text x="679" y="290" class="edge" text-anchor="middle">runs</text>
-    <text x="510" y="448" class="edge" text-anchor="end">loaded with --vpi</text>
+    <text x="378" y="413" class="edge" text-anchor="middle">reads results</text>
+    <text x="510" y="490" class="edge" text-anchor="end">loaded with --vpi</text>
     <text x="696" y="569" class="edge" text-anchor="middle">C API</text>
     <text x="345" y="568" class="edge" text-anchor="middle">FMU</text>
     <text x="345" y="599" class="edge" text-anchor="middle">(planned)</text>
@@ -93,5 +94,10 @@
     <rect x="737" y="543" width="273" height="72" rx="12" class="sister"/>
     <text x="873.5" y="572" class="label">kirimaspice</text>
     <text x="873.5" y="596" class="detail">SPICE circuit simulator</text>
+
+    <rect x="35" y="380" width="270" height="86" rx="12" class="tool"/>
+    <text x="170" y="410" class="label">kirimasim-unr</text>
+    <text x="170" y="434" class="detail">sorts missed coverage points</text>
+    <text x="170" y="454" class="detail">reachable, unreachable, undecided</text>
   </g>
 </svg>
