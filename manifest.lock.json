@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "suite_version": "2026.12.0",
-  "locked_at": "2026-12-10T05:50:40+09:00",
+  "suite_version": "2026.12.1",
+  "locked_at": "2026-12-13T16:29:22+09:00",
   "baseline": true,
   "verified_by_run": null,
   "verified_platforms": [],
@@ -30,6 +30,9 @@
     },
     "kirimasim-tests": {
       "commit": "c1bfecce95a5f86a33f96e29dafc633d0670cded"
+    },
+    "kirimasim-unr": {
+      "commit": "45876d978bf59737f8fdc9dc7908e0ff6a4e88d2"
     },
     "kirimasim-uvm-tests": {
       "commit": "ba8736a2499021ba08f2ba9d58db5567203be0e7"

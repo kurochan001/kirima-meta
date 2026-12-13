@@ -8,7 +8,7 @@ The project rules are in `AGENTS.md`. The Japanese specification is the source o
 
 | Item | Status | Reference |
 |---|---|---|
-| Baseline | Suite `2026.12.0` is an unverified baseline. Reproduce it with `sync --locked` | [Current lock](manifest.lock.json) |
+| Baseline | Suite `2026.12.1` is an unverified baseline. Reproduce it with `sync --locked` | [Current lock](manifest.lock.json) |
 | Phase 1 operations | `doctor`, `sync`, `status`, `build`, evidence collection, and local read-only reviews are implemented. The exit criterion is a read-only review of every managed repository, with the approved record in `reviews/logs/` | [Phase 1](SPEC.en.md#phase-1-inventory-diagnostics-and-local-read-only-reviews) |
 | Early Phase 2 work | Codex CLI can run `review` and `docs-check` through local transport. The worker checks ChatGPT sign-in and execution rules before launch. Both modes were tested end to end with a fixture CLI | [Selecting Codex CLI](README.md#selecting-codex-cli) |
 | Later development | The roadmap covers `implement`, SSH task execution, integration smoke tests, `verify`, verified locks, `cleanup`, and weekly CI | [Roadmap](SPEC.en.md#12-phased-roadmap) |

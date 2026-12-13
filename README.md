@@ -33,7 +33,7 @@ Keep machine-specific settings, credentials, and run logs private. External agen
 | Record an unverified baseline | Confirm in a terminal and record the SHAs and required tags of the base clones | `meta.py lock --baseline` |
 | Automate integration verification and implementation | Phase 2 and later cover `verify`, `cleanup`, SSH task execution, `implement`, and weekly CI | [Roadmap](SPEC.en.md#12-phased-roadmap) |
 
-Suite `2026.12.0` is an unverified baseline (`baseline: true`). Use `sync --locked` to reproduce it. Establishing a Known Good configuration requires post-merge integration verification. [Current lock](manifest.lock.json) · [Lock specification](SPEC.en.md#92-manifestlockjson)
+Suite `2026.12.1` is an unverified baseline (`baseline: true`). Use `sync --locked` to reproduce it. Establishing a Known Good configuration requires post-merge integration verification. [Current lock](manifest.lock.json) · [Lock specification](SPEC.en.md#92-manifestlockjson)
 
 ## Running periodic reviews
 
