@@ -102,18 +102,20 @@ python3 scripts/meta.py lock --baseline --suite-version 2026.12.2
 
 完了条件：月次の集計で退行の判定が誤報なく動き、antigravity によるドキュメントレビューを 1 回通せること。
 
-## マージ後に各リポジトリで直す記述
+## 各リポジトリの記述の更新
 
-kirima-meta の対象が 17 になると、次の記述が古くなります。この改訂では、ほかのリポジトリは変えていません。
+対象が 17 になって古くなる記述は、2026-12-24 に各リポジトリの `main` で日英とも直しました。
 
-| リポジトリ | 直す記述 |
-|---|---|
-| kirimasim | README の「11 リポジトリ」、管理対象外とした 6 リポジトリの表、構成図。`docs/COMPATIBILITY` の基準版（新しい lock の後） |
-| kirimasim-formal | README の「11 リポジトリ」と「下段の 3 リポジトリは別に管理」、構成図 |
-| kirimasim-formal-native | README の「検証器は kirima-meta の管理対象ではありません」、「kirimasim と同じ固定版の slang」 |
-| kirimasim-formal-tests | `docs/related-repositories` の kirima-meta との関係 |
-| kirimasim-unr | README の「検証器は kirima-meta の管理対象ではない」、構成図 |
-| kirimasim-uvm-template | 計画書の M9 にある kirima-meta への登録の判断（登録済みになる） |
+| リポジトリ | 直した記述 | コミット |
+|---|---|---|
+| kirimasim | README の管理対象の数、フォーマル検証・UVM・VS Code の 6 リポジトリの表、構成図 | [ed5e3c2f](https://github.com/kurochan001/kirimasim/commit/ed5e3c2f) |
+| kirimasim-formal | README と構成図の管理範囲 | [7f1b31b](https://github.com/kurochan001/kirimasim-formal/commit/7f1b31b) |
+| kirimasim-formal-native | 登録済みの記録、kirimasim と slang の固定版が違うこと、構成図 | [0590be8](https://github.com/kurochan001/kirimasim-formal-native/commit/0590be8) |
+| kirimasim-formal-tests | `docs/related-repositories`、`docs/spec`、構成図の kirima-meta との関係 | [c9e3f43](https://github.com/kurochan001/kirimasim-formal-tests/commit/c9e3f43) |
+| kirimasim-unr | README と構成図の管理範囲。構成図に検証器の行を追加 | [cf3d3e5](https://github.com/kurochan001/kirimasim-unr/commit/cf3d3e5) |
+| kirimasim-uvm-template | 計画 0.36 と引き継ぎに登録の決定を記録 | [9258676](https://github.com/kurochan001/kirimasim-uvm-template/commit/9258676) |
+
+残りは、kirimasim の `docs/COMPATIBILITY` にある基準版です。新しい lock の後に直します。
 
 ## 決めること
 

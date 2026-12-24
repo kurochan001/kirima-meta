@@ -102,18 +102,20 @@ Exit criterion: complete one two-stage cycle from kirimaspice to kirimasim-ams, 
 
 Exit criterion: monthly regression detection runs without false alarms, and antigravity completes one documentation review.
 
-## Text to update in other repositories after the merge
+## Text updated in other repositories
 
-The following statements become outdated once kirima-meta manages 17 repositories. This revision does not change any other repository.
+The statements that became outdated with 17 managed repositories were corrected in both languages on the `main` branch of each repository on 2026-12-24.
 
-| Repository | Text to update |
-|---|---|
-| kirimasim | "Eleven repositories" in the README, the table of six repositories outside the manifest, and the diagram. The baseline in `docs/COMPATIBILITY` after the new lock |
-| kirimasim-formal | "Eleven repositories" in the README, the note that the three formal repositories are managed separately, and the diagram |
-| kirimasim-formal-native | "The checkers are not managed by kirima-meta" and the statement that it uses the same slang pin as kirimasim |
-| kirimasim-formal-tests | The relationship with kirima-meta in `docs/related-repositories` |
-| kirimasim-unr | The note that the checkers are not managed by kirima-meta, and the diagram |
-| kirimasim-uvm-template | The decision in M9 on registering with kirima-meta, which is now made |
+| Repository | Updated text | Commit |
+|---|---|---|
+| kirimasim | The number of managed repositories in the README, the table of the six formal, UVM and VS Code repositories, and the diagram | [ed5e3c2f](https://github.com/kurochan001/kirimasim/commit/ed5e3c2f) |
+| kirimasim-formal | The managed scope in the README and the diagram | [7f1b31b](https://github.com/kurochan001/kirimasim-formal/commit/7f1b31b) |
+| kirimasim-formal-native | The registration, the different slang pins of this checker and kirimasim, and the diagram | [0590be8](https://github.com/kurochan001/kirimasim-formal-native/commit/0590be8) |
+| kirimasim-formal-tests | The relationship with kirima-meta in `docs/related-repositories`, `docs/spec` and the diagram | [c9e3f43](https://github.com/kurochan001/kirimasim-formal-tests/commit/c9e3f43) |
+| kirimasim-unr | The managed scope in the README and the diagram, with a new row for the checkers | [cf3d3e5](https://github.com/kurochan001/kirimasim-unr/commit/cf3d3e5) |
+| kirimasim-uvm-template | The decision to register, in plan 0.36 and the handoff | [9258676](https://github.com/kurochan001/kirimasim-uvm-template/commit/9258676) |
+
+The baseline in kirimasim's `docs/COMPATIBILITY` remains. It will be updated after the new lock.
 
 ## Decisions needed
 
