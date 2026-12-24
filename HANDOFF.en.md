@@ -8,18 +8,20 @@ The project rules are in `AGENTS.md`. The Japanese specification is the source o
 
 | Item | Status | Reference |
 |---|---|---|
-| Baseline | Suite `2026.12.1` is an unverified baseline. Reproduce it with `sync --locked` | [Current lock](manifest.lock.json) |
+| Managed repositories | 17 repositories. Six were added on 2026-12-24 for formal verification, UVM and VS Code | [Managed repositories](docs/repositories.en.md) |
+| Baseline | Suite `2026.12.1` is an unverified baseline of the 11 repositories managed before the extension. A person records the baseline of all 17 | [Current lock](manifest.lock.json), [procedure](docs/roadmap.en.md#recording-a-new-baseline) |
 | Phase 1 operations | `doctor`, `sync`, `status`, `build`, evidence collection, and local read-only reviews are implemented. The exit criterion is a read-only review of every managed repository, with the approved record in `reviews/logs/` | [Phase 1](SPEC.en.md#phase-1-inventory-diagnostics-and-local-read-only-reviews) |
 | Early Phase 2 work | Codex CLI can run `review` and `docs-check` through local transport. The worker checks ChatGPT sign-in and execution rules before launch. Both modes were tested end to end with a fixture CLI | [Selecting Codex CLI](README.md#selecting-codex-cli) |
-| Later development | The roadmap covers `implement`, SSH task execution, integration smoke tests, `verify`, verified locks, `cleanup`, and weekly CI | [Roadmap](SPEC.en.md#12-phased-roadmap) |
+| Later development | Work proceeds through 2a (core smoke tests, `pins`, `verify`, verified locks), 2b (smoke tests for the added areas, weekly CI) and 2c (`implement`, SSH task execution) | [Roadmap](docs/roadmap.en.md) |
 
 ## Next steps
 
 1. Run `python3 -m unittest discover -s tests/unit` in the target worktree and check that every test passes.
 2. Run `python3 scripts/meta.py doctor` with the local configuration to check nodes and CLIs.
-3. Run `python3 scripts/dispatch.py review --since 2026-11-01 --dry-run` and inspect the evidence and Task Packets. Use `--kind` and `--repo` to narrow the scope when needed.
-4. After receiving human permission, run the reviewed packets with `python3 scripts/dispatch.py run <run_id>` using subscription authentication. Follow the project rules for sign-in and billing changes. [AGENTS.md](AGENTS.md)
-5. Check `status` and `findings` in each Result Report. Draft the cross-repository review under `reviews/private/` and place human-approved records under `reviews/logs/`.
+3. A person records a new baseline. Agents do not run `lock`. [Procedure](docs/roadmap.en.md#recording-a-new-baseline)
+4. Run `python3 scripts/dispatch.py review --since 2026-11-01 --dry-run` and inspect the evidence and Task Packets. Split the work by area with `--repo` because the set is large. [Suggested rounds](docs/roadmap.en.md#first-full-review)
+5. After receiving human permission, run the reviewed packets with `python3 scripts/dispatch.py run <run_id>` using subscription authentication. Follow the project rules for sign-in and billing changes. [AGENTS.md](AGENTS.md)
+6. Check `status` and `findings` in each Result Report. Draft the cross-repository review under `reviews/private/` and place human-approved records under `reviews/logs/`.
 
 ## Operating constraints
 

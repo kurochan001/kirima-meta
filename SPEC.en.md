@@ -4,8 +4,8 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.10 |
-| Updated | 2026-12-13 |
+| Version | 1.11 |
+| Updated | 2026-12-24 |
 | Status | Draft |
 | Scope | kirima-meta and its managed repositories |
 
@@ -25,6 +25,7 @@ The Japanese specification is the source of record. The roadmap shows which feat
 | 1.8 | 2026-12-13 | Added kirimasim-unr to the managed repositories (sections 2.1, 9.1 and 9.2, and the diagram) |
 | 1.9 | 2026-12-13 | Updated the current baseline to suite 2026.12.1, covering 11 repositories including kirimasim-unr (section 9.2) |
 | 1.10 | 2026-12-13 | Isolated read-only Claude Code reviews from the operator's user settings and MCP servers and checked the tools in `system/init`. Embedded the checklist, added `--add-dir` for evidence, and defined how read denials are handled (sections 5.3, 7.2, 9.4, and 13) |
+| 1.11 | 2026-12-24 | Extended the managed set to 17 repositories by adding six for formal verification, UVM, and VS Code. Defined nine interfaces to monitor and split Phase 2 into 2a–2c. Updated the tracked slang branch and patch register (sections 1, 2, 4.2, 4.4, 5.2, 5.6, 8, 9.1, 9.2, 9.4, 9.5, 10.1, 11, 12, and 14) |
 
 ### Main changes in 1.2
 
@@ -53,7 +54,7 @@ The Japanese specification is the source of record. The roadmap shows which feat
 
 ## 1. Overview, goals, and scope
 
-kirima-meta coordinates a suite of EDA tools built across several repositories, with kirimasim for SystemVerilog simulation and kirimaspice for SPICE simulation at its core. The `kirima-` prefix covers digital, analog, mixed-signal, and FMI co-simulation tools and leaves room for additional tooling.
+kirima-meta coordinates a suite of EDA tools built across several repositories, with kirimasim for SystemVerilog simulation and kirimaspice for SPICE simulation at its core. The `kirima-` prefix covers digital, analog, mixed-signal, and FMI co-simulation tools, formal verification, UVM libraries and environments, and editor extensions.
 
 ### 1.1 Goals
 
@@ -97,31 +98,55 @@ The project excludes the following responsibilities to keep the meta repository 
 
 ### 2.1 Managed repositories
 
-| Repository | Type | Role | Key dependency or relationship |
-|---|---|---|---|
-| kurochan001/slang | Fork | SystemVerilog front end carrying pending upstream fixes | Fork of MikePopoloski/slang, pinned by tag |
-| kirimasim | Core | SystemVerilog simulator | Uses kurochan001/slang as its front end |
-| kirimaspice | Core | SPICE circuit simulator | Exposes the C API called by kirimasim-ams |
-| kirimasim-ams | Bridge | Mixed-signal VPI bridge | Loads with `--vpi` in kirimasim and also runs in Icarus Verilog. Uses the kirimaspice C API |
-| kirimasim-fmi | Bridge | Python FMI 3 co-simulation master, currently at M0 | Planned to run FMUs produced by kirimasim-ams |
-| kirimasim-regress | Tool | Runs verification plans and writes Excel reports | Runs kirimasim |
-| kirimasim-unr | Tool | Sorts missed coverage points into reachable, unreachable and undecided (Python, at U0) | Reads the result and coverage files of kirimasim |
-| kirimasim-tests | Test | IEEE 1800-2023 conformance tests | Tests run with kirimasim |
-| kirimasim-uvm-tests | Test | IEEE 1800.2 UVM conformance tests | Tests run with kirimasim |
-| lsi-verification-handbook | Docs | Handbook and runnable RTL examples | Examples run with kirimasim |
-| kirimasim-bench | Bench | Performance comparisons with other simulators | Runs kirimasim |
+| Area | Repository | Type | Role | Key dependency or relationship |
+|---|---|---|---|---|
+| Front end | kurochan001/slang | Fork | SystemVerilog front end with fixes not yet upstream | Fork of MikePopoloski/slang, pinned by tag |
+| Core | kirimasim | Core | SystemVerilog simulator | Uses kurochan001/slang as its front end |
+| Core | kirimaspice | Core | SPICE circuit simulator | Exposes the C API called by kirimasim-ams |
+| Mixed-signal | kirimasim-ams | Bridge | Mixed-signal VPI bridge | Loads with `--vpi` in kirimasim and also runs in Icarus Verilog. Uses the kirimaspice C API |
+| Mixed-signal | kirimasim-fmi | Bridge | Python FMI 3 co-simulation master, currently at M0 | Planned to run FMUs produced by kirimasim-ams |
+| Verification tools | kirimasim-regress | Tool | Runs verification plans and writes Excel reports | Runs kirimasim |
+| Verification tools | kirimasim-unr | Tool | Sorts missed coverage points into reachable, unreachable and undecided (Python, at U4a) | Reads the result and coverage files of kirimasim and asks both checkers for witnesses and proofs |
+| Formal | kirimasim-formal | Fork | Bounded model checking of synchronous RTL (Rust, at P1) | Fork of mayurkubavat/informal. Uses svlang and CaDiCaL |
+| Formal | kirimasim-formal-native | Tool | Independent bounded model checker (C++, at P3) | Uses kurochan001/slang and Z3 |
+| Formal | kirimasim-formal-tests | Test | Shared specification and tests for both checkers | Runs both checkers and replays counterexamples in kirimasim |
+| Conformance | kirimasim-tests | Test | IEEE 1800-2023 conformance tests | Tests run with kirimasim |
+| Conformance | kirimasim-uvm-tests | Test | IEEE 1800.2 UVM conformance tests | Tests run with kirimasim |
+| UVM | kirima-uvm | Library | UVM library based on Accellera UVM 2020.3.2, with compatible and fixed modes | Compared with the official library through kirimasim-uvm-tests |
+| UVM | kirimasim-uvm-template | Template | UVM verification environment template, at M9 | Runs kirimasim, regress, unr, and both checkers |
+| Editor | kirimasim-vscode | Editor | VS Code extension, at V2 | Runs the tools and shows their results. Creates projects with kirimasim-uvm-template |
+| Handbook | lsi-verification-handbook | Docs | Handbook and runnable RTL examples | Examples run with kirimasim |
+| Benchmarks | kirimasim-bench | Bench | Performance comparisons with other simulators | Runs kirimasim |
 
-### 2.2 Five interfaces to monitor
+![The 17 repositories managed by kirima-meta and their relationships with upstream slang and InFormal](docs/diagrams/related-repositories.en.svg)
+
+The stage of each project, the versions it pins, and the file formats it exchanges are collected in one page. [Managed repositories and how they connect](docs/repositories.en.md)
+
+### 2.2 Nine interfaces to monitor
 
 These interfaces can fail in ways that CI for a single repository would miss.
 
+![Nine interfaces with what is exchanged, the smoke tests, and the phase that introduces them](docs/diagrams/interfaces.en.svg)
+
 | Interface | Repositories and tools | Checks | Smoke test | Workflow | Phase |
 |---|---|---|---|---|---|
-| Front end | kirimasim, kurochan001/slang (pinned tag), MikePopoloski/slang (upstream) | Tag and SHA agreement, upstream lag, and integration of local patches | Integration build | integration-locked, slang-upstream-watch | 1–2 |
-| VPI | kirimasim, kirimasim-ams, Icarus Verilog | Loading with `--vpi` and VPI callback compatibility | `ams_kirimasim`, `ams_iverilog` | integration-locked, integration-bleeding | 2 |
-| C API | kirimasim-ams and kirimaspice | API version, headers, ABI, and time synchronization | `ams_kirimasim`, `ams_iverilog` | integration-locked, integration-bleeding | 2 |
-| FMI (planned) | kirimasim-fmi and kirimasim-ams | FMI 3 FMU generation and control interface | `fmi_min` | Enabled after M1 | 3 |
-| Execution and verification | kirimasim, regress, tests, uvm-tests, bench, and handbook | Backward compatibility of CLI options, exit codes, and output formats | `regress_min`, `handbook_all` | integration-locked, integration-bleeding | 2 |
+| 1. Front end | kirimasim, kirimasim-formal-native, kurochan001/slang (pinned tag), MikePopoloski/slang (upstream) | Tag and SHA agreement, differences between users, upstream lag, and integration of local patches | Integration build, `meta.py pins` | integration-locked, slang-upstream-watch | 1–2b |
+| 2. VPI | kirimasim, kirimasim-ams, Icarus Verilog | Loading with `--vpi` and VPI callback compatibility | `ams_kirimasim`, `ams_iverilog` | integration-locked, integration-bleeding | 2a |
+| 3. C API | kirimasim-ams and kirimaspice | API version, headers, ABI, and time synchronization | `ams_kirimasim`, `ams_iverilog` | integration-locked, integration-bleeding | 2a |
+| 4. Execution and verification | kirimasim, regress, tests, uvm-tests, bench, and handbook | Backward compatibility of CLI options, exit codes, and output formats such as `kirimasim.result/1` | `regress_min`, `handbook_all` | integration-locked, integration-bleeding | 2a |
+| 5. Formal | kirimasim-formal, kirimasim-formal-native, and kirimasim-formal-tests | Arguments and exit codes, `kirimasim-formal/1`, and counterexample replay | `formal_min` | integration-locked, integration-bleeding | 2b |
+| 6. Coverage and evidence | kirimasim, both checkers, and kirimasim-unr | `kirimasim.coverage/1`, `kirimasim-unr.targets/1`, and replay of witnesses | `unr_min` | integration-locked, integration-bleeding | 2b |
+| 7. UVM library | Accellera UVM, kirima-uvm, kirimasim-uvm-tests, and kirimasim-uvm-template | UVM version, patch application, and agreement of the compatible mode with the official library | `uvm_min` | integration-locked | 2b |
+| 8. Verification environment | kirimasim-uvm-template, kirimasim-vscode, and the tools they use | `tools.lock.json`, the JSON contract of `dv.py create`, and reading saved results | `template_smoke`, `vscode_check` | integration-locked, integration-bleeding | 2b |
+| 9. FMI (planned) | kirimasim-fmi and kirimasim-ams | FMI 3 FMU generation and control interface | `fmi_min` | Enabled at kirimasim-fmi M5 | 3 |
+
+### 2.3 The lock and the versions pinned by each repository
+
+`manifest.lock.json` records one set of revisions to use together across the suite. Each repository also pins the versions of the projects it uses in CMake, `versions.json`, `tools.lock.json`, or its CI workflows. The two are updated separately and are handled as follows.
+
+- The SHAs in the lock do not override the versions pinned by a repository. The lock records the set that integration verification covers.
+- The slang entry in the lock follows the tag pinned by kirimasim. Other users such as kirimasim-formal-native may pin a different version, and the difference is recorded in the list of pinned versions. [Versions pinned by each repository](docs/repositories.en.md#versions-pinned-by-each-repository)
+- Phase 2a introduces `meta.py pins`, which lists the pinned versions next to the lock (10.1). Differences are warnings, and the integration smoke tests decide the outcome.
 
 ## 3. Architecture
 
@@ -264,7 +289,13 @@ stateDiagram-v2
   - `ams_iverilog` checks compatibility of Icarus Verilog, kirimasim-ams, and kirimaspice.
   - `regress_min` runs a minimal verification plan with kirimasim-regress and writes an Excel report.
   - `handbook_all` runs every executable RTL example in lsi-verification-handbook.
-  - `fmi_min` checks kirimasim-fmi with FMUs once M1 is reached.
+  - `formal_min` runs the smallest test group of kirimasim-formal-tests (7 conditions) through both checkers and replays the counterexamples.
+  - `unr_min` runs the kirimasim-unr acceptance tests that use kirimasim and both checkers.
+  - `uvm_min` compares the verdicts of the official library and the compatible mode of kirima-uvm on the short set of kirimasim-uvm-tests.
+  - `template_smoke` runs the single test `t_smoke` of kirimasim-uvm-template.
+  - `vscode_check` runs `check.sh` of kirimasim-vscode in its own worktree.
+  - `fmi_min` runs kirimasim-ams FMUs with kirimasim-fmi once its M5 is reached.
+- Smoke tests use the checks that exist in each repository. Expected results are not copied into kirima-meta.
 - `meta.py status` statically checks `provides` and `requires` in `manifest.toml` and reports mismatches. The Phase 2 `ams_*` smoke tests verify the C API in use.
 - Locked verification exercises the fixed SHAs in `manifest.lock.json`. Bleeding-edge verification exercises the latest tracked branches from `manifest.toml` to detect breaking changes early. Section 4.4 covers MikePopoloski/slang upstream tracking.
 
@@ -286,11 +317,12 @@ Start the review locally. Keep drafts in `reviews/private/` and publish only rec
 
 ### 4.4 Tracking patches against upstream slang
 
-- The naming convention adopted on 2026-12-10 uses `kirimasim/<upstream-short-sha>` for a patch branch based on that upstream revision and `kirimasim-<upstream-short-sha>-<sequence>` for each pin. The first pin on `8970e0b1` is `kirimasim-8970e0b1-1`. The slang entry in `manifest.toml` follows this convention through `branch` and `tag_pattern`. When rebasing to a new upstream base creates a new branch, a person updates `branch`.
+- The naming convention adopted on 2026-12-10 uses `kirimasim/<upstream-short-sha>` for a patch branch based on that upstream revision and `kirimasim-<upstream-short-sha>-<sequence>` for each pin. The fifth pin on `93c005b9` is `kirimasim-93c005b9-5`. The slang entry in `manifest.toml` follows this convention through `branch` and `tag_pattern`. When rebasing to a new upstream base creates a new branch, a person updates `branch`.
 - The planned weekly `scripts/check-slang-upstream.py` checks how many commits the fork's base tag is behind the latest upstream tag and `master`, and reports new releases.
   - Match local and upstream patch IDs with `git cherry`. List candidates for `merged-upstream` in an issue. A person confirms the match because changes made during upstream review can produce a different patch ID.
   - Alert in the issue when upstream changes a file recorded in a local patch's `files` list, indicating a potential rebase conflict.
-- `tracking/slang-patches.toml` records each patch's commit, summary, changed files, upstream PR, and status (`local-only`, `pr-open`, `merged-upstream`, or `dropped`). Use it to identify patches eligible for removal after upstream integration.
+- `tracking/slang-patches.toml` records each patch's commit, summary, changed files, upstream PR, and status (`local-only`, `pr-open`, `merged-upstream`, or `dropped`). Use it to identify patches eligible for removal after upstream integration. The source of record is `docs/notes/slang-patches.md` in kirimasim, and this register is transcribed from it whenever the pin changes. A new base renumbers the patches there, so `id` has the form `SLANG-<upstream-short-sha>-<number in the source>`.
+- kirimasim-formal, the InFormal fork, proposes upstream updates as PRs from its own weekly workflow. kirima-meta does not duplicate that watch. `sync --fetch-upstream` makes the differences available locally.
 
 ### 4.5 Quality and performance history
 
@@ -301,7 +333,7 @@ Start the review locally. Keep drafts in `reviews/private/` and publish only rec
 
 ### 4.6 Standard toolchains and architecture decisions
 
-- Define the standard Linux build and validation environment in `env/Dockerfile`, including GCC or Clang, CMake, Python, and Icarus Verilog, so local and CI runs use the same setup.
+- Define the standard Linux build and validation environment in `env/Dockerfile`, including GCC or Clang, CMake, Python, and Icarus Verilog, with Rust, CaDiCaL, Z3, and Node.js added in Phase 2b, so local and CI runs use the same setup.
 - Disable automatic agent CLI updates through `[backends.*.env]` (9.4). Record each node's CLI versions in `meta.py doctor` and the agent's version in its Result Report. Update each node deliberately and run doctor and one read-only review before resuming operations.
 - Record cross-repository VPI conventions, C API versioning, time synchronization, and exit-code policy as ADRs under `docs/adr/`.
 
@@ -316,6 +348,7 @@ Start the review locally. Keep drafts in `reviews/private/` and publish only rec
 
 - Use `AGENTS.md` as the canonical file for build and test commands, coding style, interface constraints, and prohibited actions. Codex CLI, OpenCode, and Antigravity CLI read it directly.
 - Use a thin `CLAUDE.md` wrapper with `@AGENTS.md` plus any Claude Code-specific instructions. The import is required where `CLAUDE.md` is present. Starting with Claude Code v2.1.277, it can read `AGENTS.md` directly when the wrapper is absent. Repositories that need no Claude-specific guidance can omit the wrapper.
+- On 2026-12-24, 7 of the 17 repositories have `AGENTS.md`. The others need it by Phase 2c, when agents start implementing changes. [Current status](docs/repositories.en.md#instruction-files-and-automated-checks)
 - Standardize on `AGENTS.md` for Antigravity. Its `GEMINI.md` support is for backwards compatibility.
 - Claude Code reads applicable files in parent directories. Antigravity also reads parent rules through its repository root. Put worktrees outside other repositories to avoid inheriting their instructions (6.2).
 
@@ -377,9 +410,9 @@ For recurring read-only code and documentation reviews, collect evidence (4.3), 
 ### 5.6 External input
 
 - Trust a human-approved contract, a Task Packet issued by the parent, and `AGENTS.md` in a managed repository.
-- Treat upstream slang diffs and commit messages, third-party issues and pull requests, and test and build logs as data. Delimit them in prompts and give them no authority as instructions.
+- Treat diffs and commit messages from upstream slang and InFormal, third-party issues and pull requests, and test and build logs as data. Delimit them in prompts and give them no authority as instructions.
 - Keep push credentials out of the agent environment (7.1). Protect agent configuration files by default (7.2).
-- Claude Code in `-p` mode can run project hooks from `.claude/settings.json` or connect to MCP servers from `.mcp.json` even in untrusted folders. Before starting the agent, the worker checks for settings outside the allowlist and stops if it finds any. This check is required for the slang fork, which contains upstream code.
+- Claude Code in `-p` mode can run project hooks from `.claude/settings.json` or connect to MCP servers from `.mcp.json` even in untrusted folders. Before starting the agent, the worker checks for settings outside the allowlist and stops if it finds any. This check is required for the two forks that contain upstream code, slang and kirimasim-formal.
 
 ## 6. Distributed execution on macOS and Linux
 
@@ -458,6 +491,7 @@ Configure these rulesets in kirima-meta and its managed repositories.
 - Require PRs on main and block force pushes and deletions.
 - Restrict creation, updates, and deletion of release tags such as `v*` and `kirimasim-*`.
 - Allow creation and pushes under `agent/**`. The planned `meta.py cleanup` removes these branches periodically.
+- On 2026-12-24, main in kirima-meta has an active ruleset that requires PRs and blocks force pushes and deletion. The settings of the managed repositories are to be checked by Phase 2a.
 - Leave the bypass list empty so owner credentials also follow the protections.
 
 ### 7.4 Information in public repositories
@@ -519,7 +553,12 @@ kirima-meta/
 │       ├── ams_iverilog/           # Icarus Verilog + kirimasim-ams + kirimaspice
 │       ├── regress_min/            # Minimal kirimasim-regress run
 │       ├── handbook_all/           # All runnable handbook RTL examples
-│       └── fmi_min/                # kirimasim-fmi integration starting at M1
+│       ├── formal_min/             # Both checkers and counterexample replay
+│       ├── unr_min/                # Analysis of missed coverage
+│       ├── uvm_min/                # Official UVM compared with kirima-uvm
+│       ├── template_smoke/         # t_smoke of kirimasim-uvm-template
+│       ├── vscode_check/           # check.sh of kirimasim-vscode
+│       └── fmi_min/                # kirimasim-fmi integration starting at M5
 ├── reviews/
 │   ├── code-checklist.md
 │   ├── code-checklist.en.md
@@ -528,10 +567,10 @@ kirima-meta/
 │   ├── logs/                       # Published review records approved by a person
 │   └── private/                    # Drafts ignored by Git
 ├── docs/
+│   ├── repositories.md / .en.md    # Stages, pinned versions, and exchanged formats
+│   ├── roadmap.md / .en.md         # Work and procedures for each phase
 │   ├── diagrams/                   # Japanese and English SVG diagrams
-│   ├── architecture/               # Architecture diagrams and explanation
-│   ├── adr/                        # Cross-repository decision records
-│   └── roadmap.md
+│   └── adr/                        # Cross-repository decision records
 ├── env/
 │   └── Dockerfile                  # Standard Linux build and verification environment
 ├── runs/                           # Run records ignored by Git
@@ -563,6 +602,8 @@ The values below are examples.
 
 An optional `build_commands` array of command strings overrides a repository's default `build` procedure. Arguments can include `${SRC}`, `${BUILD_DIR}`, `${PREFIX}`, `${PLATFORM}`, and `${JOBS}`. `meta.py` splits strings into arguments before expanding placeholders, then executes them directly.
 
+The following excerpt shows the main patterns. `manifest.toml` holds the current definitions of all 17 repositories. [Current manifest](manifest.toml)
+
 ```toml
 [meta]
 schema_version = 2
@@ -573,17 +614,9 @@ url = "https://github.com/kurochan001/slang.git"
 upstream_url = "https://github.com/MikePopoloski/slang.git"
 upstream_branch = "master"
 role = "frontend"
-branch = "kirimasim/8970e0b1" # Patch branch tracked by Bleeding-edge
-pin = "tag"                    # Record both the tag and commit
+branch = "kirimasim/93c005b9" # Local patch branch used by Bleeding-edge
+pin = "tag"                    # Record both the tag and commit in the lock
 tag_pattern = "kirimasim-*"
-build = "cmake"
-
-[repos.kirimasim]
-url = "https://github.com/kurochan001/kirimasim.git"
-role = "simulator"
-branch = "main"
-pin = "commit"
-depends_on = ["slang"]
 build = "cmake"
 
 [repos.kirimaspice]
@@ -592,7 +625,7 @@ role = "spice"
 branch = "main"
 pin = "commit"
 build = "cmake"
-provides = { capi = "1" }    # C API major version checked by status
+provides = { capi = "1" }    # Major C API version, checked by status against requires
 
 [repos.kirimasim-ams]
 url = "https://github.com/kurochan001/kirimasim-ams.git"
@@ -604,67 +637,27 @@ compat_simulators = ["kirimasim", "iverilog"]
 requires = { "kirimaspice.capi" = "1" }
 build = "cmake"
 
-[repos.kirimasim-fmi]
-url = "https://github.com/kurochan001/kirimasim-fmi.git"
-role = "cosim-master"
-status = "M0"
-branch = "main"
-pin = "commit"
-depends_on = ["kirimasim-ams"]
-build = "python"
-smoke_enabled = false
-
-[repos.kirimasim-regress]
-url = "https://github.com/kurochan001/kirimasim-regress.git"
-role = "tool"
-branch = "main"
-pin = "commit"
-depends_on = ["kirimasim"]
-build = "python"
-
-[repos.kirimasim-unr]
-url = "https://github.com/kurochan001/kirimasim-unr.git"
-role = "tool"
-status = "U0"
-branch = "main"
-pin = "commit"
-depends_on = ["kirimasim"]
-build = "python"
-
-[repos.kirimasim-tests]
-url = "https://github.com/kurochan001/kirimasim-tests.git"
+[repos.kirimasim-formal-tests]
+url = "https://github.com/kurochan001/kirimasim-formal-tests.git"
 role = "conformance-test"
-standard = "IEEE 1800-2023"
+standard = "kirimasim-formal spec 0.2"
 branch = "main"
 pin = "commit"
-depends_on = ["kirimasim"]
-build = "none"
-
-[repos.kirimasim-uvm-tests]
-url = "https://github.com/kurochan001/kirimasim-uvm-tests.git"
-role = "conformance-test"
-standard = "IEEE 1800.2"
-branch = "main"
-pin = "commit"
-depends_on = ["kirimasim"]
-build = "none"
-
-[repos.lsi-verification-handbook]
-url = "https://github.com/kurochan001/lsi-verification-handbook.git"
-role = "docs-runnable"
-branch = "main"
-pin = "commit"
-depends_on = ["kirimasim"]
-build = "none"
-
-[repos.kirimasim-bench]
-url = "https://github.com/kurochan001/kirimasim-bench.git"
-role = "benchmark"
-branch = "main"
-pin = "commit"
-depends_on = ["kirimasim"]
-build = "none"
+depends_on = ["kirimasim", "kirimasim-formal", "kirimasim-formal-native"]
+build = "python"
 ```
+
+| Key | Required | Meaning |
+|---|:---:|---|
+| `url`, `branch` | ○ | Source repository and the branch followed by `sync --latest` |
+| `pin` | ○ | `commit`, or `tag` together with `tag_pattern` |
+| `build` |  | `cmake`, `python`, or `none` (default). `build_commands` overrides it |
+| `depends_on` |  | Repositories used to run or build this one. Determines build order. Cycles are errors |
+| `provides` / `requires` |  | Interface versions compared by `status` |
+| `upstream_url`, `upstream_branch` |  | Upstream of a fork, fetched by `sync --fetch-upstream` |
+| `role`, `status`, `standard`, `compat_simulators`, `smoke_enabled` |  | Descriptions and attributes used from Phase 2. `status` is the project's stage |
+
+Keys outside this table are errors, which catches misspellings.
 
 ### 9.2 manifest.lock.json
 
@@ -676,7 +669,9 @@ build = "none"
 | `verified_platforms` | `[]` | Platforms that passed integration verification |
 | `repos` | SHAs from the base clones and tags for tag-pinned repositories | Verified revisions in the same format |
 
-Use `sync --locked` to reproduce either configuration. The current `manifest.lock.json` is the baseline for suite `2026.12.1`. The example below shows a Phase 2 verified lock. [Current lock](manifest.lock.json)
+Use `sync --locked` to reproduce either configuration. The current `manifest.lock.json` is the baseline for suite `2026.12.1` and records the 11 repositories managed up to 2026-12-13. The six repositories added in version 1.11 will be recorded in the next lock. Until then, `sync --locked` reports NG for repositories without a record and returns exit code 10. [Current lock](manifest.lock.json) · [Recording a new baseline](docs/roadmap.en.md#recording-a-new-baseline)
+
+The example below shows a Phase 2 verified lock. `repos` contains every repository in the manifest and is shortened to four entries here.
 
 ```json
 {
@@ -687,17 +682,10 @@ Use `sync --locked` to reproduce either configuration. The current `manifest.loc
   "verified_by_run": "20261209-post-merge",
   "verified_platforms": ["darwin-arm64", "linux-x86_64"],
   "repos": {
-    "slang": {"tag": "kirimasim-8970e0b1-1", "commit": "<40-char-sha>"},
+    "slang": {"tag": "kirimasim-93c005b9-5", "commit": "<40-char-sha>"},
     "kirimasim": {"commit": "<40-char-sha>"},
     "kirimaspice": {"commit": "<40-char-sha>"},
-    "kirimasim-ams": {"commit": "<40-char-sha>"},
-    "kirimasim-fmi": {"commit": "<40-char-sha>"},
-    "kirimasim-regress": {"commit": "<40-char-sha>"},
-    "kirimasim-unr": {"commit": "<40-char-sha>"},
-    "kirimasim-tests": {"commit": "<40-char-sha>"},
-    "kirimasim-uvm-tests": {"commit": "<40-char-sha>"},
-    "lsi-verification-handbook": {"commit": "<40-char-sha>"},
-    "kirimasim-bench": {"commit": "<40-char-sha>"}
+    "kirimasim-ams": {"commit": "<40-char-sha>"}
   }
 }
 ```
@@ -793,6 +781,12 @@ implement_requires = ["linux", "gcc"]
 [repos.kirimasim-fmi]
 implement_requires = ["python"]
 
+[repos.kirimasim-formal]
+implement_requires = ["linux"]
+
+[repos.kirimasim-formal-native]
+implement_requires = ["linux", "gcc"]
+
 [repos.lsi-verification-handbook]
 implement_backend = "claude"
 ```
@@ -801,7 +795,7 @@ implement_backend = "claude"
 
 ```toml
 [[patch]]
-id = "SLANG-001"
+id = "SLANG-93c005b9-01"             # SLANG-<upstream-short-sha>-<number in the kirimasim ledger>
 commit = "<40-char-sha>"
 summary = "Fix AST handling for ..."
 files = ["source/ast/..."]           # Filled by check-slang-upstream.py
@@ -972,6 +966,7 @@ Use `scripts/meta.py` for the following operations.
 
 | Planned for Phase 2 | Behavior | Main options |
 |---|---|---|
+| `meta.py pins` | Collect the versions pinned by each repository, list them next to the lock, and warn about differences (2.3) | `--repo <name>`, `--json` |
 | `meta.py verify` | Build and run interface smoke tests for candidate revisions on all required platforms | `--latest` / `--from-run <run_id>` |
 | `meta.py build --smoke` | Run interface smoke tests with the build | `--smoke` |
 | `meta.py lock --verified-run` | After interactive confirmation, record verified SHAs and create a `lock/<suite_version>` branch and PR | `--verified-run <run_id>`, `--suite-version <ver>` |
@@ -1018,7 +1013,7 @@ The GitHub Actions entries below are planned. Use the local review procedure for
 | Frequency | Trigger | Location | Work | Output or action |
 |---|---|---|---|---|
 | Each relevant PR | Change to `manifest.toml` or `manifest.lock.json` | GitHub Actions on GitHub-hosted Linux and macOS runners | Locked build and interface smoke tests | Merge after all checks pass |
-| Weekly | cron | GitHub Actions | Integration build and handbook verification at the latest tracked revisions | Open an issue on failure |
+| Weekly | cron | GitHub Actions | Integration build, smoke tests, and handbook verification at the latest tracked revisions | Open an issue on failure |
 | Weekly | cron | GitHub Actions | Check upstream slang tags and differences, and use `git cherry` for patch matches | Update the fork tracking issue when changes are found |
 | Biweekly | Weekly cron and an ISO week-number check | GitHub Actions opens an issue, followed by local `dispatch.py review` | Periodic code review | Consolidated findings and potential repair tasks |
 | Monthly | Monthly cron | GitHub Actions opens an issue, followed by local `dispatch.py review` | Periodic documentation review | Updated diagrams and README, published record under `reviews/logs/` |
@@ -1031,13 +1026,19 @@ The GitHub Actions entries below are planned. Use the local review procedure for
 
 ## 12. Phased roadmap
 
+![Work and exit criteria for Phases 1, 2a, 2b, 2c and 3, with Phase 1 in progress](docs/diagrams/roadmap.en.svg)
+
 | Feature | Status |
 |---|---|
-| Inventory, local sync and build, baseline | Available. Doctor can also send a probe to SSH nodes |
+| Inventory of 17 repositories, local sync and build, baseline | Available. The six added repositories will be recorded in the next lock. Doctor can also send a probe to SSH nodes |
 | Claude Code `review` / `docs-check` | Available through local transport |
-| Codex CLI `review` / `docs-check` | Early Phase 2 feature. Tested end to end with local transport and a fixture CLI |
-| SSH task execution, `implement`, OpenCode, integration smoke tests, verified lock, weekly CI | Phase 2 rollout |
+| Codex CLI `review` / `docs-check` | Early Phase 2c feature. Tested end to end with local transport and a fixture CLI |
+| Core integration smoke tests, version pin check, verified lock, Locked CI | Phase 2a rollout |
+| Smoke tests for formal, coverage, UVM, and verification environments, weekly CI | Phase 2b rollout |
+| SSH task execution, `implement`, OpenCode | Phase 2c rollout |
 | Antigravity, patch-relay, quality and performance aggregation, FMI integration | Phase 3 rollout |
+
+The roadmap page covers the order of work, prerequisites, and the steps to take after a merge. [Roadmap](docs/roadmap.en.md)
 
 ### Phase 1: Inventory, diagnostics, and local read-only reviews
 
@@ -1046,16 +1047,28 @@ The GitHub Actions entries below are planned. Use the local review procedure for
 - Provide `collect-diff.py` and evidence collection.
 - Run Claude Code `review` and `docs-check` through the local dispatcher and worker.
 - Configure GitHub rulesets (7.3).
+- Extend the managed set and record a baseline of every repository.
 - The exit criterion is one read-only review of all managed repositories on `mac-main`, with an approved record under `reviews/logs/`.
 
-### Phase 2: Coordinated implementation, integration smoke tests, and weekly CI
+### Phase 2a: Core integration verification
+
+- Add `env/Dockerfile` and the core smoke tests `ams_kirimasim`, `ams_iverilog`, `regress_min`, and `handbook_all`.
+- Add `meta.py pins`, `verify`, `cleanup`, and `lock --verified-run`. Record in the lock which smoke tests passed.
+- Check the C API version.
+- Run the kirima-meta unit tests and Locked verification in CI.
+- The exit criterion is one verified lock that passed the core smoke tests.
+
+### Phase 2b: Extension to the added areas
+
+- Add `formal_min`, `unr_min`, `uvm_min`, `template_smoke`, and `vscode_check` with the tools they need.
+- Add weekly CI for Bleeding-edge and upstream slang.
+- The exit criterion is a verified lock that covers all 17 repositories.
+
+### Phase 2c: Coordinated implementation
 
 - Add SSH transport, Codex `implement`, and an OpenCode adapter. Read-only Codex support was implemented early.
 - Stabilize implementation in a single repository before enabling cross-repository DAG execution, git-branch synchronization, and automatic repair loops.
-- Add `meta.py verify`, verified `lock`, and `cleanup`, and operate with verified `manifest.lock.json` files.
-- Add `env/Dockerfile` and the smoke tests `ams_kirimasim`, `ams_iverilog`, `regress_min`, and `handbook_all`.
-- Add weekly Locked, Bleeding-edge, and upstream slang workflows, and recurring review issues.
-- Check the C API version.
+- Add `AGENTS.md` where it is missing, and open recurring review issues.
 - The exit criterion is a complete two-stage kirimaspice → kirimasim-ams Run from implementation and smoke tests through PRs, post-merge verification, and lock.
 
 ### Phase 3: Antigravity, quality trends, and FMI
@@ -1063,7 +1076,7 @@ The GitHub Actions entries below are planned. Use the local review procedure for
 - Add the antigravity adapter after on-node validation in 5.4 and switch `docs_review_backend` as planned.
 - Add patch-relay mode.
 - Aggregate standards conformance and performance and alert on regressions using 4.5.
-- Enable `fmi_min` at kirimasim-fmi M1 and establish the cross-repository ADR process.
+- Enable `fmi_min` for kirimasim-fmi M5 and establish the cross-repository ADR process.
 - The exit criterion is a monthly aggregation that detects regressions without false alerts and one successful documentation review with Antigravity.
 
 ## 13. External CLI verification record
@@ -1102,8 +1115,10 @@ This table records the checks against official documentation as of 2026-12-09. V
 
 ## 14. Open decisions
 
-- The owner decides the public scope after reviewing the history and contents (7.4). The chosen license matches kirimasim's Apache-2.0 WITH LLVM-exception. [License](LICENSE)
-- Decide whether the kirimaspice C API uses major-only or major-and-minor versions and whether it exposes a runtime version query.
+- Decide whether the kirimaspice C API uses major-only or major-and-minor versions and whether to add a version macro or function. `transient.h` has neither on 2026-12-24.
+- Decide whether kirimasim and kirimasim-formal-native should pin the same slang version (2.3).
+- Choose the required platforms for the 17 repositories and whether they may differ by repository.
+- Decide whether CI downloads Accellera UVM for `uvm_min` or uses a local copy.
 - Decide whether to dedicate a measurement node or reserve `linux-build01` during benchmarks.
 - Choose a local LLM or other provider for OpenCode.
 - Decide whether contract approvals should also be recorded on GitHub, for example in an issue comment, alongside local `approval.json`.

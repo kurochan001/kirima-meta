@@ -16,6 +16,8 @@
 - 構造体のレイアウト変更（ABI 互換）
 - VPI コールバックの登録・解除の挙動変更
 - kirimaspice C API のバージョン（`provides` / `requires`）との整合
+- リポジトリ間で受け渡す JSON（`kirimasim.result/1`、`kirimasim.coverage/1`、`kirimasim-formal/1` など）の項目や意味を、版を上げずに変えていないか。[形式の一覧](../docs/repositories.md#受け渡すファイルの形式)
+- 検査器の終了値と判定（`BOUNDED_SAFE`、`INCONCLUSIVE` など）を、読む側が証明済みと取り違えないか
 
 ## 3. エラー処理規約の統一
 
