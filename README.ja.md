@@ -2,20 +2,38 @@
 
 [English](README.md)
 
-[統合仕様書](SPEC.md) · [引き継ぎ](HANDOFF.md) · [セキュリティ](SECURITY.md)
+[リポジトリの一覧と連携](docs/repositories.md) · [ロードマップ](docs/roadmap.md) · [統合仕様書](SPEC.md) · [引き継ぎ](HANDOFF.md) · [セキュリティ](SECURITY.md)
 
 [![Python 3.11 以上](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](#必要なもの)
 [![既定ノードは macOS arm64](https://img.shields.io/badge/default%20node-macOS%20arm64-000000?logo=apple&logoColor=white)](nodes.toml)
 [![読み取り専用レビューは Claude Code と Codex CLI に対応](https://img.shields.io/badge/review-Claude%20Code%20%2B%20Codex-0f766e)](#定期レビューの使い方)
+[![管理対象は 17 リポジトリ](https://img.shields.io/badge/repositories-17-19564e)](docs/repositories.md)
 [![ライセンスは Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue)](LICENSE)
 
-kirima シリーズ（kirimasim、kirimaspice、kirimasim-ams ほか）のリビジョン、ビルド、横断レビューを管理するメタリポジトリです。現在はローカルで基準構成の再現と読み取り専用レビューができます。結合検証と Known Good の確定は今後の導入項目です。 [ロードマップ](SPEC.md#12-段階的導入ロードマップ)
+kirima シリーズ 17 リポジトリのリビジョン、ビルド、横断レビューを管理するメタリポジトリです。SystemVerilog と SPICE のシミュレータ、ミックスドシグナルのブリッジ、フォーマル検証、UVM、VS Code 拡張までを扱います。現在はローカルで基準構成の再現と読み取り専用レビューができます。結合検証と Known Good の確定は今後の導入項目です。 [ロードマップ](docs/roadmap.md)
 
 ## 全体構成
 
-![kirima-meta が管理する11リポジトリと、上流 slang、テスト、VPI、C API、計画中の FMI 連携の関係](docs/diagrams/related-repositories.svg)
+![kirima-meta が管理する 17 リポジトリと、上流の slang・InFormal、テスト、フォーマル検証、VPI、C API、計画中の FMI 連携の関係](docs/diagrams/related-repositories.svg)
 
-kirimasim の README の構成図をもとに、青緑の枠で `kirima-meta` の管理範囲を示しています。 [元の構成図](https://github.com/kurochan001/kirimasim/blob/2fc029a533d976659e21723bc151cedffeb0163f/docs/diagrams/related-repositories.svg) · [管理対象一覧](SPEC.md#21-管理対象一覧)
+青緑の枠が `kirima-meta` の管理範囲です。
+
+| 分野 | リポジトリ | できること |
+|---|---|---|
+| 中核 | [kirimasim](https://github.com/kurochan001/kirimasim)、[kirimaspice](https://github.com/kurochan001/kirimaspice)、[slang のフォーク](https://github.com/kurochan001/slang) | SystemVerilog と SPICE のシミュレーション |
+| 混在信号・協調 | [kirimasim-ams](https://github.com/kurochan001/kirimasim-ams)、[kirimasim-fmi](https://github.com/kurochan001/kirimasim-fmi) | デジタルとアナログの接続、FMI 3 の協調シミュレーション |
+| 回帰とカバレッジ | [kirimasim-regress](https://github.com/kurochan001/kirimasim-regress)、[kirimasim-unr](https://github.com/kurochan001/kirimasim-unr) | 検証計画の実行と報告、未達カバレッジの分類 |
+| フォーマル検証 | [kirimasim-formal](https://github.com/kurochan001/kirimasim-formal)、[kirimasim-formal-native](https://github.com/kurochan001/kirimasim-formal-native)、[kirimasim-formal-tests](https://github.com/kurochan001/kirimasim-formal-tests) | 方式の違う 2 つの有界モデル検査器と、共通の試験 |
+| UVM と操作画面 | [kirima-uvm](https://github.com/kurochan001/kirima-uvm)、[kirimasim-uvm-template](https://github.com/kurochan001/kirimasim-uvm-template)、[kirimasim-vscode](https://github.com/kurochan001/kirimasim-vscode) | UVM ライブラリ、検証環境のテンプレート、VS Code での実行と結果の比較 |
+| テスト・測定・手引き | [kirimasim-tests](https://github.com/kurochan001/kirimasim-tests)、[kirimasim-uvm-tests](https://github.com/kurochan001/kirimasim-uvm-tests)、[kirimasim-bench](https://github.com/kurochan001/kirimasim-bench)、[lsi-verification-handbook](https://github.com/kurochan001/lsi-verification-handbook) | 規格の適合テスト、性能の比較、動く RTL の例 |
+
+各リポジトリの段階、固定している版、受け渡すファイルの形式は [リポジトリの一覧と連携](docs/repositories.md) にあります。
+
+## 計画
+
+![Phase 1 から Phase 3 までの 5 段階。Phase 1 は進行中](docs/diagrams/roadmap.svg)
+
+次に行うのは、17 リポジトリの baseline の記録と、全リポジトリのレビューです。その後、中核から順に結合検証を入れます。 [作業の順序と完了条件](docs/roadmap.md)
 
 ## 公開範囲と安全上の注意
 
@@ -31,9 +49,9 @@ kirimasim の README の構成図をもとに、青緑の枠で `kirima-meta` �
 | 基準構成を再現してビルドする | ローカルで同期、SHA と I/F 宣言の照合、依存順ビルド | `meta.py sync` / `status` / `build` |
 | コードと文書を点検する | ローカルで Claude Code または Codex CLI による読み取り専用レビュー | `dispatch.py review` / `run` |
 | 未検証の基準を記録する | 人間が端末で確認し、基準 clone の SHA と必要なタグを記録 | `meta.py lock --baseline` |
-| 結合検証と実装を自動化する | Phase 2 以降で導入する `verify`、`cleanup`、SSH 経由のタスク実行、`implement`、週次 CI | [ロードマップ](SPEC.md#12-段階的導入ロードマップ) |
+| 結合検証と実装を自動化する | Phase 2 以降で導入する `pins`、`verify`、`cleanup`、SSH 経由のタスク実行、`implement`、週次 CI | [ロードマップ](docs/roadmap.md) |
 
-現在のスイート `2026.12.1` は未検証 baseline（`baseline: true`）です。`sync --locked` はこの組み合わせを再現します。Known Good の確定にはマージ後の結合検証が必要です。 [現在の lock](manifest.lock.json) · [lock の仕様](SPEC.md#92-manifestlockjson)
+現在のスイート `2026.12.1` は未検証 baseline（`baseline: true`）で、2026-12-13 までの 11 リポジトリを記録しています。`sync --locked` はこの組み合わせを再現します。後から追加した 6 リポジトリは、次の baseline を記録するまで NG と表示されます。Known Good の確定にはマージ後の結合検証が必要です。 [現在の lock](manifest.lock.json) · [lock の仕様](SPEC.md#92-manifestlockjson)
 
 ## 定期レビューの使い方
 
@@ -106,7 +124,7 @@ Codex CLI は ChatGPT ログインを使います。通常の Codex 環境に `r
    追従先ブランチの最新構成を調べるときは `--latest` を選びます。次の例では slang を指定タグに合わせます。
 
    ```bash
-   python3 scripts/meta.py sync --latest --ref slang=kirimasim-8970e0b1-1
+   python3 scripts/meta.py sync --latest --ref slang=kirimasim-93c005b9-5
    ```
 
 4. 現在の HEAD、lock、ローカルにあるリモート追跡 ref を比較します。I/F の表示では manifest の `provides` / `requires` 宣言を照合します。
@@ -115,7 +133,7 @@ Codex CLI は ChatGPT ログインを使います。通常の Codex 環境に `r
    python3 scripts/meta.py status
    ```
 
-5. ビルド内容を確認してからビルドします。
+5. ビルド内容を確認してからビルドします。依存する側は後になります。対象とビルド方法は [依存関係とビルド順](docs/repositories.md#依存関係とビルド順) にあります。
 
    ```bash
    python3 scripts/meta.py build --dry-run
@@ -163,7 +181,9 @@ Codex CLI は ChatGPT ログインを使います。通常の Codex 環境に `r
 | `agents/adapters/` | backend ごとの起動コマンドと成否判定（claude / codex、base は共通インターフェース） |
 | `agents/transports/` | 実行場所の差を吸収する層（local のみ実装） |
 | `agents/prompts/` | 親・子エージェントへの指示テンプレート |
-| `docs/diagrams/` | README と SPEC が参照する SVG 図 |
+| `docs/repositories.md` | 管理対象の段階、固定している版、受け渡すファイルの形式 |
+| `docs/roadmap.md` | 段階ごとの作業、baseline の手順、決めること |
+| `docs/diagrams/` | README、SPEC、docs が参照する SVG 図（日・英） |
 | `reviews/` | 定期レビューのチェックリスト ([コード](reviews/code-checklist.md)、[ドキュメント](reviews/docs-checklist.md)) |
 | `reviews/logs/` | 人間が公開可否を確認した定期レビューの記録（`YYYY-MM.md`） |
 | `reviews/private/` / `runs/` | レビューの下書き・実行記録（Git 管理外） |

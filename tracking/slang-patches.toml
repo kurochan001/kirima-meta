@@ -1,24 +1,662 @@
 # kurochan001/slang の独自パッチ台帳（SPEC.md 4.4、9.5）
-# パッチを当てたら [[patch]] を 1 つ追加する。記入例:
 #
-# [[patch]]
-# id = "SLANG-001"
-# commit = "<40-char-sha>"
-# summary = "Fix AST handling for ..."
-# files = ["source/ast/..."]           # check-slang-upstream.py が自動で記入（Phase 2）
-# upstream_pr = "https://github.com/MikePopoloski/slang/pull/xxxx"
-# status = "pr-open"                   # local-only | pr-open | merged-upstream | dropped
-# upstream_commit = ""                 # 上流取り込みを確認したら記入
-# added_at = "2026-10-01"
-# notes = "上流取り込み済みを確認できたら削除"
+# 正本は kirimasim の docs/notes/slang-patches.md。ここは、その表と
+# フォークの履歴から 2026-12-24 に転記したもの（kirimasim 1a0fe8ab、58 件）。
+# - 基底: 上流 93c005b97e2b1b1898c65fb9f6259ca58bbbde87（2026-12-17 の master）
+# - ピン: kirimasim-93c005b9-5（56f69139b47d1f5de7c266ef33d608c260361f57）
+#
+# id は SLANG-<基底の上流短 SHA>-<kirimasim の台帳の番号>。kirimasim の番号は
+# 基底を替えると付け直されるので、基底を id に含める（SLANG-001 は規則を決める前のもの）。
+# files はパッチが変えたテスト以外のファイル。
+#
+# status: local-only | pr-open | merged-upstream | dropped
+# upstream_commit: 上流への取り込みを確認したら記入する
 
 [[patch]]
 id = "SLANG-001"
 commit = "1340a98f4ff8bf99fbde96724772d7c2caace103"
 summary = "Hash matching integral type arguments consistently"
 files = ["source/ast/types/Type.cpp"]
-upstream_pr = ""                  # PR は未起票。Issue のみ: https://github.com/MikePopoloski/slang/issues/2175
+upstream_pr = ""                  # Issue: https://github.com/MikePopoloski/slang/issues/2175
+status = "dropped"
+upstream_commit = "3b19131c7bbec29ef9340c45a7f317e6b11d5180"
+added_at = "2026-12-10"
+notes = "kirimasim issue #185。上流が別の方法で直したため、基底 93c005b9 への移行で外した（kirimasim の台帳の「外したパッチ」）。kirimasim-formal-native は、このパッチを含む kirimasim-8970e0b1-1 をまだ使う"
+
+[[patch]]
+id = "SLANG-93c005b9-01"
+commit = "3b47c965c71796d21c1d5dccbcdc0241fc3d3fe5"
+summary = "§21.3.4.3。`$fscanf` と `$sscanf` の余分な引数は無視されるので、診断しない。"
+files = ["source/ast/FmtHelpers.cpp"]
+upstream_pr = ""
 status = "local-only"
 upstream_commit = ""
-added_at = "2026-12-10"
-notes = "kirimasim docs/notes/slang-patches.md からの転記（pin kirimasim-8970e0b1-1、2026-12-04 entered）。kirimasim issue #185 対応。上流提出の目安 2027-03-04（90 日）"
+added_at = "2026-12-15"
+notes = "kirimasim issue #244。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-02"
+commit = "f42937ffbca609a1e03e1499973e2092d7346624"
+summary = "§12.7.3。ループ変数を一つも名指さない `foreach` は、実行時と同じく、定数評価でも一度も回らない。"
+files = ["source/ast/statements/LoopStatements.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #126。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-03"
+commit = "3a41976dcc335b4feb05aceb1ea226b1104d9883"
+summary = "§7.12。配列メソッドの反復子の引数を省いて、添字の引数を書ける。"
+files = ["source/ast/expressions/CallExpression.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #175。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-04"
+commit = "a42cf925f1ee16f6b8bbc40d864c4d82b7e2a6f4"
+summary = "§7.9.8。`first`、`last`、`next`、`prev` の引数は、添字の型と大きさの異なる整数型の変数でもよい。"
+files = ["source/ast/builtins/ArrayMethods.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #245。上流 slang #1973 は変更なしで終了。独自に維持（2026-12-18 決定）"
+
+[[patch]]
+id = "SLANG-93c005b9-05"
+commit = "19a7e16622df9851cca6fe48da6e79abd0041966"
+summary = "§20.7。定数の次元が範囲外の配列の問い合わせは、エラーではなく `'x` を返す。"
+files = ["source/ast/builtins/QueryFuncs.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #75。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-06"
+commit = "abf028123b7f684727cca0833d73fd2899166395"
+summary = "§33.4.1（A.1.5）。`use` 節は名前付きのパラメータ割り当てを `#( )` なしで書ける。"
+files = ["source/parsing/Parser_members.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #174。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-07"
+commit = "d36ea9ac32f55365648b031b78246b7be1546375"
+summary = "§33.4.3。`use #()` は、`defparam` が設定するものも含めて、すべてのパラメータを既定値に戻す。"
+files = ["source/ast/symbols/ParameterBuilder.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #188。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-08"
+commit = "7d5472dc9c0b7c6c1f077c29c5a1310094fb5bda"
+summary = "§25.7。modport を通した呼び出しは、modport のプロトタイプの既定の引数を使う。"
+files = ["source/ast/Expression.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #120。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-09"
+commit = "6fb99a38a78d36d79936a916a814e5a9fc7cd9a6"
+summary = "§10.11、A.8.5。別名のメンバーは代入パターンを含むネットの左辺値で、捨てない。"
+files = ["source/ast/symbols/MemberSymbols.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #206。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-10"
+commit = "3be8230996eadf7654a297f76ccd6b83478ce6a6"
+summary = "§§6.22.6、28.8。スイッチは、一致する nettype とその別名のネットをつなげる。"
+files = ["source/ast/symbols/InstanceSymbols.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #173。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-11"
+commit = "fed977edf3cd61c7695f2615caa52893b4b2116a"
+summary = "§19.4.1。派生 covergroup の cross は、基底の同じ名前の cross に置き換わる。"
+files = ["source/ast/symbols/CoverSymbols.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #95。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-12"
+commit = "25f2ae1bb248535d4de0c610996778dd3107366e"
+summary = "§13.4.3。定数関数呼び出しでも、通常のシミュレーションと同じく、static の変数を初期化式の値から始める。"
+files = ["scripts/warning_docs.txt", "source/ast/statements/MiscStatements.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #68。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-13"
+commit = "a4f50a58b8a4cfd1e3cbd4d07b44ba8c2d839f81"
+summary = "§20.6.1。エラボレーション時の `$typename` の式が動的なオブジェクトの要素を参照するのはエラー。"
+files = ["scripts/diagnostics.txt", "source/ast/builtins/QueryFuncs.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #171。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-14"
+commit = "d3b986267d5c456f92179cf05090e78231dc4af5"
+summary = "§8.15。`super` を通して読む基底クラスの値パラメータは定数式ではない。"
+files = ["scripts/diagnostics.txt", "source/ast/Expression.cpp", "source/ast/expressions/MiscExpressions.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #176, #121。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-15"
+commit = "69211be7dd849672056fc37e3e73d231a9e69ab9"
+summary = "§11.4.14.1, 11.4.14.3。null のハンドルはビットを足さないので、ストリームの中のクラスハンドルが足す（取る）ビット数は実行時にしか決まらない。"
+files = ["source/ast/Bitstream.cpp", "source/ast/expressions/OperatorExpressions.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #222。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-16"
+commit = "f9a856dfbf90ed7322acfd6c40ff589721ce1f6b"
+summary = "§11.4.14.1。メンバーが自身の型に戻るクラスもストリームのオペランドになる。未定義なのは循環するオブジェクトの階層だけ。"
+files = ["source/ast/Bitstream.cpp", "source/ast/expressions/OperatorExpressions.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #177。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-17"
+commit = "10b2e5688d253b7137d7b12c271a13f3863a2dae"
+summary = "§3.12.1。ファイルの終わりで宣言が閉じていなければ、コンパイル単位は後のファイルへ続く。"
+files = ["source/driver/SourceLoader.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #124。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-18"
+commit = "178517bb0481c4b9359a9057036e55485523f14f"
+summary = "§30.4.4.3, 30.4.4.4。同じエッジと条件で再び宣言したエッジ感応パス、ポートを別の形で参照するもの、無条件のパスと並ぶ `ifnone` パスはエラー。"
+files = ["scripts/diagnostics.txt", "source/ast/symbols/SpecifySymbols.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #200。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-19"
+commit = "6919bca64881e9afc4a5b0ab2387fc4e1ff2f074"
+summary = "§31.4.4。通知子を持つ `$width` にはしきい値が要る。"
+files = ["scripts/diagnostics.txt", "source/ast/symbols/SpecifySymbols.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #200。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-20"
+commit = "aaaa2a32ee3a314138d02621cc88fd2226187d1d"
+summary = "§5.9.1。3 桁未満の 8 進エスケープや 1 桁の 16 進エスケープの直後の x や z の桁はエラー。"
+files = ["scripts/diagnostics.txt", "source/parsing/Lexer.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #82。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-21"
+commit = "39090a57b9d9e6c2c14640343f75483138c0f0b8"
+summary = "§25.3.3。総称インターフェースポートは暗黙の `.name` で接続しない。"
+files = ["scripts/diagnostics.txt", "source/ast/symbols/PortSymbols.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #80。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-22"
+commit = "34ac803b1d245a95acfc2269a52e135874c97c2e"
+summary = "§25.3。階層名のインターフェースポートの実引数は、generate ブロックやインスタンスの配列の要素から始まらない。"
+files = ["source/ast/Lookup.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #80。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-23"
+commit = "06572f40dde30daabf18c2efd28c90c82df494ab"
+summary = "§22.4。絶対パスの `` `include `` はダブルクォートの形を使う。"
+files = ["scripts/diagnostics.txt", "source/parsing/Preprocessor.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #79。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-24"
+commit = "ac11099fc6cacb89da747ccc0ca1f3d7cb3aa4ac"
+summary = "§22.4。`` `include `` の行には、その後に空白かコメントだけを置ける。"
+files = ["scripts/diagnostics.txt", "scripts/warning_docs.txt", "source/parsing/Preprocessor.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #79。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-25"
+commit = "9e94acda22cb169423d169ddf3f2ff3dd193b876"
+summary = "§22.12。`` `line `` 指令の行には、その後に空白だけを置ける。"
+files = ["scripts/diagnostics.txt", "scripts/warning_docs.txt", "source/parsing/Preprocessor.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #79。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-26"
+commit = "94887045fb6567906bac04552b30f28e23d7669a"
+summary = "§22.2。コンパイラ指令とその引数は、その節が許さない限り 1 行に書く。"
+files = ["scripts/diagnostics.txt", "source/parsing/Preprocessor.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #79。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-27"
+commit = "163b189371ca5fe3a5c1b315a6a7ce57cba88048"
+summary = "§23.9。generate ブロックでは、実体化されるかどうかによらず、名前を一度だけ宣言する。"
+files = ["source/ast/Compilation.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #79。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-28"
+commit = "820b01970f3d82e3bdf13e2e241496462570a894"
+summary = "§33.4.3。config のパラメータ値の階層名は値の全体で、generate ブロックやインスタンスの配列を通らず、添字は config の定数だけ。"
+files = ["scripts/diagnostics.txt", "source/ast/symbols/ParameterBuilder.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #79。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-29"
+commit = "3607aa5ead42bf38352a0eb28252ebcbd586d3ea"
+summary = "§25.7。modport を通して引数を名前で結ぶ呼び出しや既定値を使う呼び出しには、引数を名指して既定値を与える完全なプロトタイプが要る。"
+files = ["scripts/diagnostics.txt", "source/ast/Expression.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #80。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-30"
+commit = "930800bcecf5ddf63ad24ac45d983e3e2de94d3e"
+summary = "§33.4。config の `cell` 句はパッケージを名指さない。"
+files = ["scripts/diagnostics.txt", "source/ast/symbols/CompilationUnitSymbols.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #79。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-31"
+commit = "ddcbab802623b7dc37de5c974b50f35fddb705e1"
+summary = "§11.4.14.1, 11.4.14.3。構造体、配列、クラスの中のタグなし共用体も、オペランド全体である共用体と同じく最初のメンバーでストリームし、その定数評価は内部エラーで止まらない。"
+files = ["source/ast/Bitstream.cpp", "source/ast/expressions/OperatorExpressions.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #83。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-32"
+commit = "9731fde24f397d802ff1075a7bd386017e6b585f"
+summary = "§25.5, 25.7。モジュールの外から階層名で指すインターフェースポートを通した呼び出しも、そのポートの modport を通る。既定値はプロトタイプが与え、29 行の検査が掛かる。"
+files = ["source/ast/Expression.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #80, #120。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-33"
+commit = "6f9371184e708c30db2c611dd1d3d0b90280c8ad"
+summary = "§6.23, 8.19。`type` 演算子の式は動的オブジェクトの要素（動的配列、キュー、連想配列の要素や、static でないクラスのプロパティ）を参照しない。13 行と同じ関数を使う。"
+files = ["scripts/diagnostics.txt", "source/ast/DynamicElements.h", "source/ast/builtins/QueryFuncs.cpp", "source/ast/types/Type.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #82。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-34"
+commit = "43aa2979bdf992da6b7c6afebf550aa23fe7a206"
+summary = "§7.2.2。共用体のメンバーを持つアンパックドの構造体のメンバーは初期値を持たない。"
+files = ["scripts/diagnostics.txt", "source/ast/types/AllTypes.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #82。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-35"
+commit = "06f0b1f538d0dc3e875954570c9f30954bf05e63"
+summary = "§16.4。遅延アサーションのアクションは、動的配列の要素を `ref` や `const ref` の引数に渡さない。"
+files = ["scripts/diagnostics.txt", "source/ast/statements/MiscStatements.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #82。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-36"
+commit = "e6d20edc3a16e7f731b8cb6ad60a2416c26272c7"
+summary = "§16.8.1, 16.8.2, 16.12.18。シーケンスやプロパティの型付き仮引数は、アサーションで使える型を持つ。宣言で検査する。"
+files = ["source/ast/symbols/MemberSymbols.cpp", "source/ast/types/DeclaredType.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #195。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-37"
+commit = "be89fb1de77de0a8d667b77eebbec5c31334c29d"
+summary = "§16.8.1。シーケンスの `event` 型の仮引数は、イベント式の中でだけ参照する。宣言で検査する。"
+files = ["source/ast/expressions/MiscExpressions.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #195。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-38"
+commit = "b5ec7d607c32f59ab8710d18e2ac9bfdb39f0c39"
+summary = "§14.3。クロッキングのスキューは、時間リテラルか、負でない整数に評価される定数式なので、単位のない実数を報告する。"
+files = ["source/ast/SemanticFacts.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #195。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-39"
+commit = "2b690b397c14e5cd2a312bc8340d4e2a71392276"
+summary = "§16.12.22。決して一致しないシーケンスは、一致が要る場所（プロパティとして使うシーケンス、重なりのある含意や重なりのない含意、followed-by 演算子の前件）でエラー。"
+files = ["scripts/diagnostics.txt", "source/ast/expressions/AssertionExpr.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #195。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-40"
+commit = "54f003eedde9e48c6c7b59edb0c6e192005b11cd"
+summary = "§16.8。インスタンスの実引数を通して互いに依存する名前付きシーケンスは循環であり、エラー。"
+files = ["source/ast/expressions/MiscExpressions.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #195。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-41"
+commit = "b4e1d577604b05cc134f88fc3ae0a30708a90c41"
+summary = "§31.7。タイミングチェックのイベントの条件は、一つの信号だけを参照する。"
+files = ["scripts/diagnostics.txt", "source/ast/symbols/SpecifySymbols.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #200。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-42"
+commit = "d781c665296a1a0ff3443165c911035a1428d458"
+summary = "§14.16.2。出力のクロック変数が書く変数は、`assign` や `force` の対象にならない。"
+files = ["scripts/diagnostics.txt", "scripts/warning_docs.txt", "source/analysis/AnalysisManager.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #195。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-43"
+commit = "43299e38dd15499cf223bfb598c8604cce7b01ac"
+summary = "§6.20.5, 31.7。specify ブロックで宣言し、タイミングチェックのイベントの条件で名指す specparam は、暗黙のネットではなくその specparam を指す。"
+files = ["source/ast/symbols/SpecifySymbols.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-44"
+commit = "a6520205557f731f1ec63e683c8234e188a77d3d"
+summary = "§6.6.2, 23.3.3.6。uwire ネットは inout ポートにでき、inout ポートにつなげる。両側のネットは一つにまとまるので、そこへの二つのドライバやパススイッチの端子はエラー。"
+files = ["source/analysis/DriverTracker.cpp", "source/ast/expressions/MiscExpressions.cpp", "source/ast/symbols/PortSymbols.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #71。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-45"
+commit = "a8bf100bd3f886fc3e728fa77a62af9b592c292b"
+summary = "§23.3.1。すべてのモジュールがどこかで実体化される設計にはトップレベルのモジュールがなく、エラー。"
+files = ["scripts/diagnostics.txt", "source/ast/Compilation.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #79。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-46"
+commit = "0a95906083c37d4a04a6749750c496714681c9fa"
+summary = "§13.4.3。本体の中の定数式が要る場所で定数関数を呼ぶ関数は定数関数ではないので、それを定数として呼ぶことはエラー。"
+files = ["include/slang/ast/symbols/SubroutineSymbols.h", "scripts/diagnostics.txt", "source/ast/expressions/CallExpression.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #82。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-47"
+commit = "2a9685e7b8aba935c5af78caf54c5c6259fb6297"
+summary = "§10.6.2。連続代入と手続き代入の両方で書く変数には、`force` も `release` も適用しない。"
+files = ["include/slang/analysis/AnalyzedProcedure.h", "include/slang/analysis/DFAResults.h", "include/slang/analysis/DataFlowAnalysis.h", "include/slang/analysis/DriverTracker.h", "scripts/diagnostics.txt", "scripts/warning_docs.txt", "source/analysis/AnalyzedProcedure.cpp", "source/analysis/DriverTracker.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #82。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-48"
+commit = "25bd4104bb12d38d136db9de7f438cc538768ad1"
+summary = "§11.8.1, 11.8.2, 11.4.11。値が `real` に行く `shortreal` の式（代入先、被演算子、引数、キャスト、パラメータ）は、実行時と同じく定数でも `shortreal` で計算してから変換する（VALUE_SEMANTICS.md 1.5）。"
+files = ["source/ast/Expression.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #125。上流 slang #1976 は変更なしで終了。独自に維持（2026-12-16 決定）"
+
+[[patch]]
+id = "SLANG-93c005b9-49"
+commit = "e621df3315a6c557a06143b27f3cbbe460ac1e15"
+summary = "§25.9.1, 25.9.2。仮想インターフェース型の式からクロッキングブロックを経由して信号を参照する場合も、元のハンドルの modport 制約を適用する。"
+files = ["source/ast/expressions/SelectExpressions.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-16"
+notes = "kirimasim issue #131。上流 slang #2233 の修正（e078fb6d）は通常のメンバー選択を直したもの。このパッチはクロッキングブロック経由の参照に絞って残す"
+
+[[patch]]
+id = "SLANG-93c005b9-50"
+commit = "b380b4eca96360d083afb8f5de87c2fa5d8950d4"
+summary = "§6.4, 6.5, 10.6.1, 10.6.2。固定長のアンパック配列の要素と、アンパック構造体・共用体のメンバーは、それぞれが 1 つの変数なので、`assign`、`deassign`、`force`、`release` の対象にできる。47 番の検査も、その要素やメンバーだけを見る。"
+files = ["source/analysis/DriverTracker.cpp", "source/ast/statements/MiscStatements.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-19"
+notes = "kirimasim issue #286。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-51"
+commit = "5b6a6bafb4a6b158957ffd7728835980ce68100e"
+summary = "§11.4.6。クラスのハンドル、インターフェースクラスのハンドル、chandle、`null` に対する `==?` と `!=?` は、`==` と `!=` と同じ。"
+files = ["source/ast/expressions/Operator.cpp", "source/ast/expressions/OperatorExpressions.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-19"
+notes = "kirimasim issue #287。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-52"
+commit = "d59116b87a7a8c985b3ce529210c94533db8132a"
+summary = "§11.12, 16.8, 16.12。`let`・シーケンス・プロパティの呼び出しの実引数に、さらに別の呼び出しがあり、その実引数が外側の宣言の仮引数を指すとき、その宣言まで順にたどる。診断なしで式が無効になっていた。"
+files = ["source/ast/expressions/MiscExpressions.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-19"
+notes = "kirimasim issue #292。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-53"
+commit = "08d0afae90e8c0506d716fe7d4940af9701cb3c7"
+summary = "§11.12, 8.11。static でないクラスのメソッドの中の `let` は、メソッドと同じく、クラスのメンバーと `this` を参照できる。"
+files = ["source/ast/Lookup.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-19"
+notes = "kirimasim issue #293。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-54"
+commit = "c8486122aee7f421e72ccea39709f7ed3bf9851d"
+summary = "§11.12, 16.6。`let` の型付き仮引数の型は、`event` か、16.6 が許す型に限る。36 番がシーケンスとプロパティで行う検査と同じ。"
+files = ["source/ast/symbols/MemberSymbols.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-19"
+notes = "kirimasim issue #294。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-55"
+commit = "901477909749faebae3f72be769dc618ca106445"
+summary = "§7.10.5, 6.22.2, 6.24.1。定数の評価でも、キューの上限は、そのキューの型の上限である。上限の違うキューの間の代入とキャストに変換がなく、上限を超える要素が残り、代入元の上限が変数に移ることもあった。"
+files = ["source/ast/expressions/ConversionExpression.cpp", "source/ast/expressions/OperatorExpressions.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-20"
+notes = "kirimasim issue #305。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-56"
+commit = "79e5421f633587424fb6ffbb8ed55e30e28613a0"
+summary = "§6.24.1, 6.22.2。キャストのキャストでは、2 つの型が一致するときを除いて、内側のキャストを残す。上限の違うキューのように、型が等価なだけのときに、内側のキャストが失われていた。"
+files = ["source/ast/expressions/ConversionExpression.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-20"
+notes = "kirimasim issue #305。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-57"
+commit = "3bf0aa7d902b4401912b70979a22b17e8e1a3288"
+summary = "§11.4.2、13.4.3。定数関数の整数の後置演算で、更新前の値を返し、更新後の値を元の幅で格納する。"
+files = ["source/ast/expressions/OperatorExpressions.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-22"
+notes = "kirimasim issue #336。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-58"
+commit = "56f69139b47d1f5de7c266ef33d608c260361f57"
+summary = "§16.8.1、16.12.18、10.8。型付きのシーケンスとプロパティで、変数左辺でない整数の実引数に仮引数の型の幅を伝え、置換先の幅の伝播を止める。"
+files = ["source/ast/expressions/MiscExpressions.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-22"
+notes = "kirimasim issue #337。上流への報告は保留中"

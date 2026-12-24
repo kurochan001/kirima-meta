@@ -9,6 +9,8 @@
 #   各リポジトリの AGENTS.md に書いたビルド手順と違う場合は、build_commands で上書きする。
 #   使えるプレースホルダ: ${SRC} ${BUILD_DIR} ${PREFIX} ${PLATFORM} ${JOBS}
 #   例: build_commands = ["cmake --preset release -S ${SRC} -B ${BUILD_DIR}", "cmake --build ${BUILD_DIR} -j ${JOBS}"]
+# - depends_on: 実行やビルドで使うリポジトリ。各リポジトリが固定している版は SPEC.md 2.3 を参照。
+# - status: 各リポジトリの開発段階（表示用。2026-12-24 時点）
 # - provides / requires: I/F のバージョン（Phase 2 から結合スモークでも検査。今は meta.py status で静的に照合）
 
 [meta]
@@ -20,7 +22,7 @@ url = "https://github.com/kurochan001/slang.git"
 upstream_url = "https://github.com/MikePopoloski/slang.git"
 upstream_branch = "master"
 role = "frontend"
-branch = "kirimasim/8970e0b1"  # フォークで独自パッチを積むブランチ（kirimasim/<上流短 SHA>。2026-12-10 決定、SPEC.md 4.4）
+branch = "kirimasim/93c005b9"  # フォークで独自パッチを積むブランチ（kirimasim/<上流短 SHA>。2026-12-10 決定、SPEC.md 4.4）
 pin = "tag"                    # lock 時にタグとコミットの両方を記録する
 tag_pattern = "kirimasim-*"
 build = "cmake"
@@ -72,10 +74,10 @@ build = "python"
 [repos.kirimasim-unr]
 url = "https://github.com/kurochan001/kirimasim-unr.git"
 role = "tool"
-status = "U0"
+status = "U4a"
 branch = "main"
 pin = "commit"
-depends_on = ["kirimasim"]
+depends_on = ["kirimasim", "kirimasim-formal", "kirimasim-formal-native"]
 build = "python"
 
 [repos.kirimasim-tests]
@@ -111,3 +113,65 @@ branch = "main"
 pin = "commit"
 depends_on = ["kirimasim"]
 build = "none"
+
+[repos.kirimasim-formal]
+url = "https://github.com/kurochan001/kirimasim-formal.git"
+upstream_url = "https://github.com/mayurkubavat/informal.git"
+upstream_branch = "main"
+role = "formal-checker"
+status = "P1"
+branch = "main"
+pin = "commit"
+build = "none"               # Rust と単体の CaDiCaL が必要。ビルドは Phase 2 の formal_min で行う（SPEC.md 4.2）
+
+[repos.kirimasim-formal-native]
+url = "https://github.com/kurochan001/kirimasim-formal-native.git"
+role = "formal-checker"
+status = "P3"
+branch = "main"
+pin = "commit"
+depends_on = ["slang"]
+build = "cmake"              # slang と Z3 の固定版を CMake が取得してビルドする
+
+[repos.kirimasim-formal-tests]
+url = "https://github.com/kurochan001/kirimasim-formal-tests.git"
+role = "conformance-test"
+standard = "kirimasim-formal spec 0.2"
+branch = "main"
+pin = "commit"
+depends_on = ["kirimasim", "kirimasim-formal", "kirimasim-formal-native"]
+build = "python"
+
+[repos.kirima-uvm]
+url = "https://github.com/kurochan001/kirima-uvm.git"
+role = "uvm-library"
+standard = "IEEE 1800.2"
+status = "C0"
+branch = "main"
+pin = "commit"
+depends_on = ["kirimasim", "kirimasim-uvm-tests"]
+build = "none"
+
+[repos.kirimasim-uvm-template]
+url = "https://github.com/kurochan001/kirimasim-uvm-template.git"
+role = "template"
+status = "M9"
+branch = "main"
+pin = "commit"
+depends_on = [
+  "kirimasim", "kirimasim-regress", "kirimasim-unr",
+  "kirimasim-formal", "kirimasim-formal-native",
+]
+build = "python"
+
+[repos.kirimasim-vscode]
+url = "https://github.com/kurochan001/kirimasim-vscode.git"
+role = "editor"
+status = "V2"
+branch = "main"
+pin = "commit"
+depends_on = [
+  "kirimasim", "kirimasim-regress", "kirimasim-unr",
+  "kirimasim-formal", "kirimasim-formal-native", "kirimasim-uvm-template",
+]
+build = "none"               # npm ci は基準 clone に node_modules を作る。Phase 2 の vscode_check で確かめる
