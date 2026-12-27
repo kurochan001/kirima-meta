@@ -9,7 +9,7 @@
 | 項目 | 状況 | 参照先 |
 |---|---|---|
 | 管理対象 | 18 リポジトリ。kirima-meta を除く kurochan001 の公開リポジトリすべて。2026-12-24 にフォーマル検証、UVM、VS Code の 6 件を、2026-12-27 に kirimasim-uvm-builder を追加した | [リポジトリの一覧と連携](docs/repositories.md) |
-| 基準構成 | スイート `2026.12.1` の未検証 baseline。記録があるのは追加前の 11 リポジトリ。18 件の baseline は人が記録する | [manifest.lock.json](manifest.lock.json)、[手順](docs/roadmap.md#新しい-baseline-を記録する手順) |
+| 基準構成 | スイート `2026.12.2` の未検証 baseline。2026-12-27 に 18 リポジトリすべてを記録した。Known Good の確定は Phase 2a の結合検証の後 | [manifest.lock.json](manifest.lock.json)、[手順](docs/roadmap.md#新しい-baseline-を記録する手順) |
 | Phase 1 の運用 | `doctor`、`sync`、`status`、`build`、根拠データ採取、ローカルの読み取り専用レビューを実装済み。完了条件は、全対象のレビューを 1 回通し、公開可の記録を `reviews/logs/` に載せること | [Phase 1](SPEC.md#phase-1台帳診断ローカルでの読み取り専用レビュー) |
 | Phase 2 の先行実装 | Codex CLI の `review` / `docs-check` を local Transport で実行できる。ChatGPT ログインと実行ルールを起動前に点検し、テスト用 CLI で通し動作を確認済み | [利用手順](README.ja.md#codex-cli-を選ぶ) |
 | Phase 2 以降の開発 | 2a（中核の結合スモーク、`pins`、`verify`、検証済み lock）、2b（追加した領域のスモーク、週次 CI）、2c（`implement`、SSH 経由のタスク実行）の順に進める | [ロードマップ](docs/roadmap.md) |

@@ -107,26 +107,28 @@ kirimasim 0.7.2 は変更履歴に 2026-12-24 の日付で載っていますが�
 
 ## 現在の lock との差
 
-スイート `2026.12.1` は 11 リポジトリを記録した、未検証の baseline です。追加した 7 リポジトリの記録はまだありません。
+スイート `2026.12.2` は、18 リポジトリすべてを記録した未検証の baseline です（`baseline: true`）。2026-12-27 に各リポジトリの追従ブランチ（slang は `kirimasim/93c005b9`、ほかは `main`）を最新にして記録したので、記録した時点の差は 0 です。
 
-| リポジトリ | lock | 2026-12-24 の `main` | 差（コミット数） |
-|---|---|---|---:|
-| slang | `kirimasim-8970e0b1-1` | `kirimasim-93c005b9-5` | 基底が違う |
-| kirimasim | `2fc029a5` | `1a0fe8ab` | 835 |
-| kirimaspice | `7db2292d` | `da6d0feb` | 245 |
-| kirimasim-uvm-tests | `ba8736a2` | `8af47fc7` | 159 |
-| kirimasim-unr | `45876d97` | `d7987d87` | 109 |
-| kirimasim-tests | `c1bfecce` | `92f5cbe6` | 49 |
-| kirimasim-bench | `0ac85b59` | `972fc398` | 32 |
-| kirimasim-regress | `3d72b5d9` | `ee3f6afd` | 7 |
-| kirimasim-ams、kirimasim-fmi、lsi-verification-handbook | — | lock と同じ | 0 |
-| kirimasim-formal | 記録なし | `5cca4536` | — |
-| kirimasim-formal-native | 記録なし | `1746812b` | — |
-| kirimasim-formal-tests | 記録なし | `3ea7dbf6` | — |
-| kirima-uvm | 記録なし | `b690bd44` | — |
-| kirimasim-uvm-template | 記録なし | `1c39c8a3` | — |
-| kirimasim-vscode | 記録なし | `cbd4c20c` | — |
-| kirimasim-uvm-builder | 記録なし | `00df755e`（2026-12-27 に確認） | — |
+| リポジトリ | lock | 備考 |
+|---|---|---|
+| slang | `03ba7172` | タグ `kirimasim-93c005b9-14` |
+| kirimasim | `8b889348` |  |
+| kirimaspice | `80f78845` |  |
+| kirimasim-ams | `533031e3` | 2026.12.1 と同じ |
+| kirimasim-fmi | `d5ee92c9` | 2026.12.1 と同じ |
+| kirimasim-regress | `33024fa0` |  |
+| kirimasim-unr | `cf3d3e5e` |  |
+| kirimasim-formal | `7f1b31b3` |  |
+| kirimasim-formal-native | `138922bf` |  |
+| kirimasim-formal-tests | `c9e3f43b` |  |
+| kirimasim-tests | `376fa94f` |  |
+| kirimasim-uvm-tests | `d70d4cfe` |  |
+| kirima-uvm | `4ca20fd9` |  |
+| kirimasim-uvm-template | `fae6a85e` |  |
+| kirimasim-uvm-builder | `00df755e` |  |
+| kirimasim-vscode | `4330615b` |  |
+| kirimasim-bench | `4dcde25a` |  |
+| lsi-verification-handbook | `0461961b` |  |
 
 最新の差は `python3 scripts/meta.py status --fetch` で確かめられます。新しい baseline の作り方は[ロードマップ](roadmap.md#新しい-baseline-を記録する手順)にあります。
 

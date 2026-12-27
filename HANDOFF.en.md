@@ -9,7 +9,7 @@ The project rules are in `AGENTS.md`. The Japanese specification is the source o
 | Item | Status | Reference |
 |---|---|---|
 | Managed repositories | 18 repositories: every public repository of kurochan001 except kirima-meta. Six were added on 2026-12-24 for formal verification, UVM and VS Code, and kirimasim-uvm-builder on 2026-12-27 | [Managed repositories](docs/repositories.en.md) |
-| Baseline | Suite `2026.12.1` is an unverified baseline of the 11 repositories managed before the extension. A person records the baseline of all 18 | [Current lock](manifest.lock.json), [procedure](docs/roadmap.en.md#recording-a-new-baseline) |
+| Baseline | Suite `2026.12.2` is an unverified baseline of all 18 repositories, recorded on 2026-12-27. A Known Good configuration follows the integration verification of Phase 2a | [Current lock](manifest.lock.json), [procedure](docs/roadmap.en.md#recording-a-new-baseline) |
 | Phase 1 operations | `doctor`, `sync`, `status`, `build`, evidence collection, and local read-only reviews are implemented. The exit criterion is a read-only review of every managed repository, with the approved record in `reviews/logs/` | [Phase 1](SPEC.en.md#phase-1-inventory-diagnostics-and-local-read-only-reviews) |
 | Early Phase 2 work | Codex CLI can run `review` and `docs-check` through local transport. The worker checks ChatGPT sign-in and execution rules before launch. Both modes were tested end to end with a fixture CLI | [Selecting Codex CLI](README.md#selecting-codex-cli) |
 | Later development | Work proceeds through 2a (core smoke tests, `pins`, `verify`, verified locks), 2b (smoke tests for the added areas, weekly CI) and 2c (`implement`, SSH task execution) | [Roadmap](docs/roadmap.en.md) |

@@ -107,26 +107,28 @@ A difference is not an error by itself. A verified combination requires integrat
 
 ## Distance from the current lock
 
-Suite `2026.12.1` is an unverified baseline of 11 repositories. The seven added repositories are not recorded yet.
+Suite `2026.12.2` is an unverified baseline (`baseline: true`) of all 18 repositories. It was recorded on 2026-12-27 from the latest commit of each tracked branch (`kirimasim/93c005b9` for slang, `main` for the others), so there was no distance when it was recorded.
 
-| Repository | Lock | `main` on 2026-12-24 | Commits ahead |
-|---|---|---|---:|
-| slang | `kirimasim-8970e0b1-1` | `kirimasim-93c005b9-5` | Different base |
-| kirimasim | `2fc029a5` | `1a0fe8ab` | 835 |
-| kirimaspice | `7db2292d` | `da6d0feb` | 245 |
-| kirimasim-uvm-tests | `ba8736a2` | `8af47fc7` | 159 |
-| kirimasim-unr | `45876d97` | `d7987d87` | 109 |
-| kirimasim-tests | `c1bfecce` | `92f5cbe6` | 49 |
-| kirimasim-bench | `0ac85b59` | `972fc398` | 32 |
-| kirimasim-regress | `3d72b5d9` | `ee3f6afd` | 7 |
-| kirimasim-ams, kirimasim-fmi, lsi-verification-handbook | — | Same as the lock | 0 |
-| kirimasim-formal | Not recorded | `5cca4536` | — |
-| kirimasim-formal-native | Not recorded | `1746812b` | — |
-| kirimasim-formal-tests | Not recorded | `3ea7dbf6` | — |
-| kirima-uvm | Not recorded | `b690bd44` | — |
-| kirimasim-uvm-template | Not recorded | `1c39c8a3` | — |
-| kirimasim-vscode | Not recorded | `cbd4c20c` | — |
-| kirimasim-uvm-builder | Not recorded | `00df755e` (checked on 2026-12-27) | — |
+| Repository | Lock | Note |
+|---|---|---|
+| slang | `03ba7172` | Tag `kirimasim-93c005b9-14` |
+| kirimasim | `8b889348` |  |
+| kirimaspice | `80f78845` |  |
+| kirimasim-ams | `533031e3` | Same as 2026.12.1 |
+| kirimasim-fmi | `d5ee92c9` | Same as 2026.12.1 |
+| kirimasim-regress | `33024fa0` |  |
+| kirimasim-unr | `cf3d3e5e` |  |
+| kirimasim-formal | `7f1b31b3` |  |
+| kirimasim-formal-native | `138922bf` |  |
+| kirimasim-formal-tests | `c9e3f43b` |  |
+| kirimasim-tests | `376fa94f` |  |
+| kirimasim-uvm-tests | `d70d4cfe` |  |
+| kirima-uvm | `4ca20fd9` |  |
+| kirimasim-uvm-template | `fae6a85e` |  |
+| kirimasim-uvm-builder | `00df755e` |  |
+| kirimasim-vscode | `4330615b` |  |
+| kirimasim-bench | `4dcde25a` |  |
+| lsi-verification-handbook | `0461961b` |  |
 
 Run `python3 scripts/meta.py status --fetch` for the current differences. The roadmap explains how to record a new baseline. [Procedure](roadmap.en.md#recording-a-new-baseline)
 
