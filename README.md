@@ -7,14 +7,14 @@
 [![Python 3.11 or later](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](#requirements)
 [![Default node is macOS arm64](https://img.shields.io/badge/default%20node-macOS%20arm64-000000?logo=apple&logoColor=white)](nodes.toml)
 [![Read-only reviews with Claude Code and Codex CLI](https://img.shields.io/badge/review-Claude%20Code%20%2B%20Codex-0f766e)](#running-periodic-reviews)
-[![17 managed repositories](https://img.shields.io/badge/repositories-17-19564e)](docs/repositories.en.md)
+[![18 managed repositories](https://img.shields.io/badge/repositories-18-19564e)](docs/repositories.en.md)
 [![License: Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue)](LICENSE)
 
-kirima-meta manages revisions, builds, and cross-repository reviews for the 17 repositories of the kirima tool suite. The suite spans SystemVerilog and SPICE simulators, a mixed-signal bridge, formal verification, UVM, and a VS Code extension. You can reproduce a baseline and run read-only reviews locally. Integration verification and the creation of verified Known Good configurations are planned. [Roadmap](docs/roadmap.en.md)
+kirima-meta manages revisions, builds, and cross-repository reviews for the 18 repositories of the kirima tool suite. The suite spans SystemVerilog and SPICE simulators, a mixed-signal bridge, formal verification, UVM, a generator of UVM project kits, and a VS Code extension. You can reproduce a baseline and run read-only reviews locally. Integration verification and the creation of verified Known Good configurations are planned. [Roadmap](docs/roadmap.en.md)
 
 ## System overview
 
-![The 17 repositories managed by kirima-meta and their relationships with upstream slang and InFormal, the test suites, formal verification, VPI, the C API, and planned FMI integration](docs/diagrams/related-repositories.en.svg)
+![The 18 repositories managed by kirima-meta and their relationships with upstream slang and InFormal, the test suites, formal verification, VPI, the C API, and planned FMI integration](docs/diagrams/related-repositories.en.svg)
 
 The teal outline shows the repositories managed by kirima-meta.
 
@@ -24,7 +24,7 @@ The teal outline shows the repositories managed by kirima-meta.
 | Mixed-signal and co-simulation | [kirimasim-ams](https://github.com/kurochan001/kirimasim-ams), [kirimasim-fmi](https://github.com/kurochan001/kirimasim-fmi) | Connect digital and analog simulation, FMI 3 co-simulation |
 | Regression and coverage | [kirimasim-regress](https://github.com/kurochan001/kirimasim-regress), [kirimasim-unr](https://github.com/kurochan001/kirimasim-unr) | Run and report verification plans, sort missed coverage |
 | Formal verification | [kirimasim-formal](https://github.com/kurochan001/kirimasim-formal), [kirimasim-formal-native](https://github.com/kurochan001/kirimasim-formal-native), [kirimasim-formal-tests](https://github.com/kurochan001/kirimasim-formal-tests) | Two bounded model checkers with different engines and their shared tests |
-| UVM and editor | [kirima-uvm](https://github.com/kurochan001/kirima-uvm), [kirimasim-uvm-template](https://github.com/kurochan001/kirimasim-uvm-template), [kirimasim-vscode](https://github.com/kurochan001/kirimasim-vscode) | UVM library, verification environment template, and VS Code extension to run tools and compare results |
+| UVM and editor | [kirima-uvm](https://github.com/kurochan001/kirima-uvm), [kirimasim-uvm-template](https://github.com/kurochan001/kirimasim-uvm-template), [kirimasim-uvm-builder](https://github.com/kurochan001/kirimasim-uvm-builder), [kirimasim-vscode](https://github.com/kurochan001/kirimasim-vscode) | UVM library, verification environment template, UVM project kits made in the browser, and VS Code extension to run tools and compare results |
 | Tests, benchmarks and handbook | [kirimasim-tests](https://github.com/kurochan001/kirimasim-tests), [kirimasim-uvm-tests](https://github.com/kurochan001/kirimasim-uvm-tests), [kirimasim-bench](https://github.com/kurochan001/kirimasim-bench), [lsi-verification-handbook](https://github.com/kurochan001/lsi-verification-handbook) | Conformance tests, performance comparison, and runnable RTL examples |
 
 The stage of each project, the versions it pins, and the file formats it exchanges are on one page. [Managed repositories and how they connect](docs/repositories.en.md)
@@ -33,7 +33,7 @@ The stage of each project, the versions it pins, and the file formats it exchang
 
 ![Five stages from Phase 1 to Phase 3, with Phase 1 in progress](docs/diagrams/roadmap.en.svg)
 
-The next steps are a baseline of all 17 repositories and one review of each. Integration verification then starts with the core. [Order of work and exit criteria](docs/roadmap.en.md)
+The next steps are a baseline of all 18 repositories and one review of each. Integration verification then starts with the core. [Order of work and exit criteria](docs/roadmap.en.md)
 
 ## Public scope and security
 
@@ -51,7 +51,7 @@ Keep machine-specific settings, credentials, and run logs private. External agen
 | Record an unverified baseline | Confirm in a terminal and record the SHAs and required tags of the base clones | `meta.py lock --baseline` |
 | Automate integration verification and implementation | Phase 2 and later cover `pins`, `verify`, `cleanup`, SSH task execution, `implement`, and weekly CI | [Roadmap](docs/roadmap.en.md) |
 
-Suite `2026.12.1` is an unverified baseline (`baseline: true`) of the 11 repositories managed up to 2026-12-13. Use `sync --locked` to reproduce it. The six repositories added since then are reported as NG until the next baseline is recorded. Establishing a Known Good configuration requires post-merge integration verification. [Current lock](manifest.lock.json) · [Lock specification](SPEC.en.md#92-manifestlockjson)
+Suite `2026.12.1` is an unverified baseline (`baseline: true`) of the 11 repositories managed up to 2026-12-13. Use `sync --locked` to reproduce it. The seven repositories added since then are reported as NG until the next baseline is recorded. Establishing a Known Good configuration requires post-merge integration verification. [Current lock](manifest.lock.json) · [Lock specification](SPEC.en.md#92-manifestlockjson)
 
 ## Running periodic reviews
 

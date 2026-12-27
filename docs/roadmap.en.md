@@ -8,7 +8,7 @@ This is the plan as of 2026-12-24. [SPEC section 12](../SPEC.en.md#12-phased-roa
 
 ## Why the plan changed
 
-The plan of 2026-12-13 covered 11 repositories. Six more have since been added for formal verification, UVM and VS Code, which brings the total to 17.
+The plan of 2026-12-13 covered 11 repositories. Six more have since been added for formal verification, UVM and VS Code, which brings the total to 17. On 2026-12-27, kirimasim-uvm-builder, which generates UVM project kits, was added as well, so all 18 public repositories except kirima-meta are now managed.
 
 - Integration tests now have to cover checkers, coverage analysis, a UVM library and verification environments as well as simulators and mixed-signal tools. They also need Rust, CaDiCaL, Z3 and Node.js.
 - Doing all of this in a single Phase 2 would push the first verified lock far into the future. Phase 2 is therefore split into three stages, and the core of the original 11 repositories is verified first.
@@ -23,7 +23,8 @@ Status: in progress.
 | Inventory, sync, builds and baseline | Done | — |
 | Read-only reviews with Claude Code and Codex CLI | Done | — |
 | Protection of main in kirima-meta | Done | Settings of the other repositories and of release tags have not been checked |
-| Extension to 17 repositories | Done in this revision | Merge |
+| Extension to 17 repositories | Done | — |
+| Addition of kirimasim-uvm-builder (18 repositories) | Done in this revision | Merge |
 | New baseline | Not started | A person runs `lock --baseline` |
 | One review of every repository | Not started | Place the approved record in `reviews/logs/` |
 
@@ -40,18 +41,18 @@ python3 scripts/meta.py lock --baseline --suite-version 2026.12.2
 ```
 
 - On 2026-12-24 the head of the slang branch `kirimasim/93c005b9` in `manifest.toml` is the commit tagged `kirimasim-93c005b9-5`. If the branch has moved ahead, select a tag with `--ref slang=<tag>`.
-- Until the lock is updated, `sync --locked` reports NG for the six added repositories and returns exit code 10. The original 11 repositories are synchronized as recorded.
+- Until the lock is updated, `sync --locked` reports NG for the seven added repositories and returns exit code 10. The original 11 repositories are synchronized as recorded.
 
 ### First full review
 
-With 17 repositories, `--kind all` creates 34 tasks. Run them by area while watching usage.
+With 18 repositories, `--kind all` creates 36 tasks. Run them by area while watching usage.
 
 | Round | Repositories | Focus |
 |---:|---|---|
 | 1 | slang, kirimasim, kirimasim-formal-native | Front-end versions and patches |
 | 2 | kirimaspice, kirimasim-ams, kirimasim-fmi | C API, VPI and time synchronization |
 | 3 | kirimasim-formal, kirimasim-formal-tests, kirimasim-unr | Meaning of verdicts, exit codes and `kirimasim-formal/1` |
-| 4 | kirimasim-regress, kirimasim-uvm-template, kirimasim-vscode | Reading and writing result and coverage formats |
+| 4 | kirimasim-regress, kirimasim-uvm-template, kirimasim-uvm-builder, kirimasim-vscode | Reading and writing result and coverage formats and the `dv.py create` contract |
 | 5 | kirima-uvm, kirimasim-tests, kirimasim-uvm-tests, kirimasim-bench, lsi-verification-handbook | Basis of expected results, reported counts and reproducibility |
 
 ## Phase 2a: Core integration verification
@@ -67,7 +68,7 @@ This stage produces the first verified lock.
 | Verification and lock | `meta.py verify`, `lock --verified-run`, `cleanup`. Add a field to the lock that names the smoke tests that passed | Core smoke tests |
 | Locked CI | Integration build and smoke tests on PRs that change the manifest or lock | Verification and lock |
 
-Exit criterion: pass the core smoke tests on Linux and macOS and create one verified lock. For the six repositories in the added areas, this lock records only the SHA. The lock shows which smoke tests were run.
+Exit criterion: pass the core smoke tests on Linux and macOS and create one verified lock. For the seven repositories in the added areas, this lock records only the SHA. The lock shows which smoke tests were run.
 
 ## Phase 2b: Extension to the added areas
 
@@ -83,7 +84,7 @@ The smoke tests use the checks that already exist in each repository. kirima-met
 
 This stage also adds a weekly watch on upstream slang (`check-slang-upstream.py`) and a weekly integration run on the heads of `main`. kirimasim-formal checks InFormal updates in its own weekly workflow, so kirima-meta does not duplicate that watch.
 
-Exit criterion: create a verified lock that covers all 17 repositories.
+Exit criterion: create a verified lock that covers all 18 repositories.
 
 ## Phase 2c: Coordinated implementation
 
@@ -117,11 +118,13 @@ The statements that became outdated with 17 managed repositories were corrected 
 
 The baseline in kirimasim's `docs/COMPATIBILITY` remains. It will be updated after the new lock.
 
+With kirimasim-uvm-builder added on 2026-12-27, the number of managed repositories (17) and the diagram in the kirimasim README are out of date again. They are corrected in each repository. kirima-meta does not write to them.
+
 ## Decisions needed
 
 - Whether to align the slang versions: move kirimasim-formal-native to `kirimasim-93c005b9-5`, or keep two versions
 - Whether to add a version number to the kirimaspice C API. `transient.h` has no version macro or function today, and `capi = "1"` exists only as a declaration in `manifest.toml`
 - Whether CI should download Accellera UVM for `uvm_min` or use a local copy
-- Required platforms for the 17 repositories. The kirimasim-formal README confirms only Linux x86-64
+- Required platforms for the 18 repositories. The kirimasim-formal README confirms only Linux x86-64
 
 Other open decisions are in [SPEC section 14](../SPEC.en.md#14-open-decisions).

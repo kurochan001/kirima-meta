@@ -7,14 +7,14 @@
 [![Python 3.11 以上](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](#必要なもの)
 [![既定ノードは macOS arm64](https://img.shields.io/badge/default%20node-macOS%20arm64-000000?logo=apple&logoColor=white)](nodes.toml)
 [![読み取り専用レビューは Claude Code と Codex CLI に対応](https://img.shields.io/badge/review-Claude%20Code%20%2B%20Codex-0f766e)](#定期レビューの使い方)
-[![管理対象は 17 リポジトリ](https://img.shields.io/badge/repositories-17-19564e)](docs/repositories.md)
+[![管理対象は 18 リポジトリ](https://img.shields.io/badge/repositories-18-19564e)](docs/repositories.md)
 [![ライセンスは Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue)](LICENSE)
 
-kirima シリーズ 17 リポジトリのリビジョン、ビルド、横断レビューを管理するメタリポジトリです。SystemVerilog と SPICE のシミュレータ、ミックスドシグナルのブリッジ、フォーマル検証、UVM、VS Code 拡張までを扱います。現在はローカルで基準構成の再現と読み取り専用レビューができます。結合検証と Known Good の確定は今後の導入項目です。 [ロードマップ](docs/roadmap.md)
+kirima シリーズ 18 リポジトリのリビジョン、ビルド、横断レビューを管理するメタリポジトリです。SystemVerilog と SPICE のシミュレータ、ミックスドシグナルのブリッジ、フォーマル検証、UVM、UVM 案件キットの生成、VS Code 拡張までを扱います。現在はローカルで基準構成の再現と読み取り専用レビューができます。結合検証と Known Good の確定は今後の導入項目です。 [ロードマップ](docs/roadmap.md)
 
 ## 全体構成
 
-![kirima-meta が管理する 17 リポジトリと、上流の slang・InFormal、テスト、フォーマル検証、VPI、C API、計画中の FMI 連携の関係](docs/diagrams/related-repositories.svg)
+![kirima-meta が管理する 18 リポジトリと、上流の slang・InFormal、テスト、フォーマル検証、VPI、C API、計画中の FMI 連携の関係](docs/diagrams/related-repositories.svg)
 
 青緑の枠が `kirima-meta` の管理範囲です。
 
@@ -24,7 +24,7 @@ kirima シリーズ 17 リポジトリのリビジョン、ビルド、横断レ
 | 混在信号・協調 | [kirimasim-ams](https://github.com/kurochan001/kirimasim-ams)、[kirimasim-fmi](https://github.com/kurochan001/kirimasim-fmi) | デジタルとアナログの接続、FMI 3 の協調シミュレーション |
 | 回帰とカバレッジ | [kirimasim-regress](https://github.com/kurochan001/kirimasim-regress)、[kirimasim-unr](https://github.com/kurochan001/kirimasim-unr) | 検証計画の実行と報告、未達カバレッジの分類 |
 | フォーマル検証 | [kirimasim-formal](https://github.com/kurochan001/kirimasim-formal)、[kirimasim-formal-native](https://github.com/kurochan001/kirimasim-formal-native)、[kirimasim-formal-tests](https://github.com/kurochan001/kirimasim-formal-tests) | 方式の違う 2 つの有界モデル検査器と、共通の試験 |
-| UVM と操作画面 | [kirima-uvm](https://github.com/kurochan001/kirima-uvm)、[kirimasim-uvm-template](https://github.com/kurochan001/kirimasim-uvm-template)、[kirimasim-vscode](https://github.com/kurochan001/kirimasim-vscode) | UVM ライブラリ、検証環境のテンプレート、VS Code での実行と結果の比較 |
+| UVM と操作画面 | [kirima-uvm](https://github.com/kurochan001/kirima-uvm)、[kirimasim-uvm-template](https://github.com/kurochan001/kirimasim-uvm-template)、[kirimasim-uvm-builder](https://github.com/kurochan001/kirimasim-uvm-builder)、[kirimasim-vscode](https://github.com/kurochan001/kirimasim-vscode) | UVM ライブラリ、検証環境のテンプレート、ブラウザで作る UVM 案件キット、VS Code での実行と結果の比較 |
 | テスト・測定・手引き | [kirimasim-tests](https://github.com/kurochan001/kirimasim-tests)、[kirimasim-uvm-tests](https://github.com/kurochan001/kirimasim-uvm-tests)、[kirimasim-bench](https://github.com/kurochan001/kirimasim-bench)、[lsi-verification-handbook](https://github.com/kurochan001/lsi-verification-handbook) | 規格の適合テスト、性能の比較、動く RTL の例 |
 
 各リポジトリの段階、固定している版、受け渡すファイルの形式は [リポジトリの一覧と連携](docs/repositories.md) にあります。
@@ -33,7 +33,7 @@ kirima シリーズ 17 リポジトリのリビジョン、ビルド、横断レ
 
 ![Phase 1 から Phase 3 までの 5 段階。Phase 1 は進行中](docs/diagrams/roadmap.svg)
 
-次に行うのは、17 リポジトリの baseline の記録と、全リポジトリのレビューです。その後、中核から順に結合検証を入れます。 [作業の順序と完了条件](docs/roadmap.md)
+次に行うのは、18 リポジトリの baseline の記録と、全リポジトリのレビューです。その後、中核から順に結合検証を入れます。 [作業の順序と完了条件](docs/roadmap.md)
 
 ## 公開範囲と安全上の注意
 
@@ -51,7 +51,7 @@ kirima シリーズ 17 リポジトリのリビジョン、ビルド、横断レ
 | 未検証の基準を記録する | 人間が端末で確認し、基準 clone の SHA と必要なタグを記録 | `meta.py lock --baseline` |
 | 結合検証と実装を自動化する | Phase 2 以降で導入する `pins`、`verify`、`cleanup`、SSH 経由のタスク実行、`implement`、週次 CI | [ロードマップ](docs/roadmap.md) |
 
-現在のスイート `2026.12.1` は未検証 baseline（`baseline: true`）で、2026-12-13 までの 11 リポジトリを記録しています。`sync --locked` はこの組み合わせを再現します。後から追加した 6 リポジトリは、次の baseline を記録するまで NG と表示されます。Known Good の確定にはマージ後の結合検証が必要です。 [現在の lock](manifest.lock.json) · [lock の仕様](SPEC.md#92-manifestlockjson)
+現在のスイート `2026.12.1` は未検証 baseline（`baseline: true`）で、2026-12-13 までの 11 リポジトリを記録しています。`sync --locked` はこの組み合わせを再現します。後から追加した 7 リポジトリは、次の baseline を記録するまで NG と表示されます。Known Good の確定にはマージ後の結合検証が必要です。 [現在の lock](manifest.lock.json) · [lock の仕様](SPEC.md#92-manifestlockjson)
 
 ## 定期レビューの使い方
 

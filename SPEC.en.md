@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.12 |
+| Version | 1.13 |
 | Updated | 2026-12-27 |
 | Status | Draft |
 | Scope | kirima-meta and its managed repositories |
@@ -27,6 +27,7 @@ The Japanese specification is the source of record. The roadmap shows which feat
 | 1.10 | 2026-12-13 | Isolated read-only Claude Code reviews from the operator's user settings and MCP servers and checked the tools in `system/init`. Embedded the checklist, added `--add-dir` for evidence, and defined how read denials are handled (sections 5.3, 7.2, 9.4, and 13) |
 | 1.11 | 2026-12-24 | Extended the managed set to 17 repositories by adding six for formal verification, UVM, and VS Code. Defined nine interfaces to monitor and split Phase 2 into 2a–2c. Updated the tracked slang branch and patch register (sections 1, 2, 4.2, 4.4, 5.2, 5.6, 8, 9.1, 9.2, 9.4, 9.5, 10.1, 11, 12, and 14) |
 | 1.12 | 2026-12-27 | Required private vulnerability reporting, secret scanning with push protection, and Dependabot alerts in every repository, and recorded the status on 2026-12-27 (section 7.3) |
+| 1.13 | 2026-12-27 | Added kirimasim-uvm-builder, so all 18 public repositories except kirima-meta are now managed (sections 2.1, 5.2, 7.3, 9.1, 9.2, 12 and 14, the structure diagram and the build order diagram) |
 
 ### Main changes in 1.2
 
@@ -115,11 +116,12 @@ The project excludes the following responsibilities to keep the meta repository 
 | Conformance | kirimasim-uvm-tests | Test | IEEE 1800.2 UVM conformance tests | Tests run with kirimasim |
 | UVM | kirima-uvm | Library | UVM library based on Accellera UVM 2020.3.2, with compatible and fixed modes | Compared with the official library through kirimasim-uvm-tests |
 | UVM | kirimasim-uvm-template | Template | UVM verification environment template, at M9 | Runs kirimasim, regress, unr, and both checkers |
+| UVM | kirimasim-uvm-builder | Generator | Offline page that builds a UVM project kit (ZIP) in the browser alone (JavaScript and Python) | Creates projects with kirimasim-uvm-template and makes kits that run in kirimasim. Its integration test runs all three at pinned versions |
 | Editor | kirimasim-vscode | Editor | VS Code extension, at V2 | Runs the tools and shows their results. Creates projects with kirimasim-uvm-template |
 | Handbook | lsi-verification-handbook | Docs | Handbook and runnable RTL examples | Examples run with kirimasim |
 | Benchmarks | kirimasim-bench | Bench | Performance comparisons with other simulators | Runs kirimasim |
 
-![The 17 repositories managed by kirima-meta and their relationships with upstream slang and InFormal](docs/diagrams/related-repositories.en.svg)
+![The 18 repositories managed by kirima-meta and their relationships with upstream slang and InFormal](docs/diagrams/related-repositories.en.svg)
 
 The stage of each project, the versions it pins, and the file formats it exchanges are collected in one page. [Managed repositories and how they connect](docs/repositories.en.md)
 
@@ -349,7 +351,7 @@ Start the review locally. Keep drafts in `reviews/private/` and publish only rec
 
 - Use `AGENTS.md` as the canonical file for build and test commands, coding style, interface constraints, and prohibited actions. Codex CLI, OpenCode, and Antigravity CLI read it directly.
 - Use a thin `CLAUDE.md` wrapper with `@AGENTS.md` plus any Claude Code-specific instructions. The import is required where `CLAUDE.md` is present. Starting with Claude Code v2.1.277, it can read `AGENTS.md` directly when the wrapper is absent. Repositories that need no Claude-specific guidance can omit the wrapper.
-- On 2026-12-24, 7 of the 17 repositories have `AGENTS.md`. The others need it by Phase 2c, when agents start implementing changes. [Current status](docs/repositories.en.md#instruction-files-and-automated-checks)
+- On 2026-12-27, 8 of the 18 repositories have `AGENTS.md`. The others need it by Phase 2c, when agents start implementing changes. [Current status](docs/repositories.en.md#instruction-files-and-automated-checks)
 - Standardize on `AGENTS.md` for Antigravity. Its `GEMINI.md` support is for backwards compatibility.
 - Claude Code reads applicable files in parent directories. Antigravity also reads parent rules through its repository root. Put worktrees outside other repositories to avoid inheriting their instructions (6.2).
 
@@ -500,7 +502,7 @@ Also enable these security features in kirima-meta and each managed repository, 
 - Private vulnerability reporting gives reporters a channel for unfixed vulnerabilities outside public issues ([Security](SECURITY.en.md)).
 - Secret scanning with push protection detects credentials in the history and blocks pushes that contain credentials.
 - Dependabot alerts report known vulnerabilities in dependencies.
-- On 2026-12-27, all three features are enabled in kirima-meta and all 17 managed repositories. Dependabot security updates, which open fix PRs automatically, are not enabled.
+- On 2026-12-27, all three features are enabled in kirima-meta and all 18 managed repositories. Dependabot security updates, which open fix PRs automatically, are not enabled.
 - When adding a repository to the managed set, check these settings along with the rulesets. Use `security_and_analysis` from `gh api repos/<owner>/<repo>`, `gh api repos/<owner>/<repo>/private-vulnerability-reporting`, and `gh api repos/<owner>/<repo>/vulnerability-alerts`, which returns 204 when alerts are enabled.
 
 ### 7.4 Information in public repositories
@@ -611,7 +613,7 @@ The values below are examples.
 
 An optional `build_commands` array of command strings overrides a repository's default `build` procedure. Arguments can include `${SRC}`, `${BUILD_DIR}`, `${PREFIX}`, `${PLATFORM}`, and `${JOBS}`. `meta.py` splits strings into arguments before expanding placeholders, then executes them directly.
 
-The following excerpt shows the main patterns. `manifest.toml` holds the current definitions of all 17 repositories. [Current manifest](manifest.toml)
+The following excerpt shows the main patterns. `manifest.toml` holds the current definitions of all 18 repositories. [Current manifest](manifest.toml)
 
 ```toml
 [meta]
@@ -678,7 +680,7 @@ Keys outside this table are errors, which catches misspellings.
 | `verified_platforms` | `[]` | Platforms that passed integration verification |
 | `repos` | SHAs from the base clones and tags for tag-pinned repositories | Verified revisions in the same format |
 
-Use `sync --locked` to reproduce either configuration. The current `manifest.lock.json` is the baseline for suite `2026.12.1` and records the 11 repositories managed up to 2026-12-13. The six repositories added in version 1.11 will be recorded in the next lock. Until then, `sync --locked` reports NG for repositories without a record and returns exit code 10. [Current lock](manifest.lock.json) · [Recording a new baseline](docs/roadmap.en.md#recording-a-new-baseline)
+Use `sync --locked` to reproduce either configuration. The current `manifest.lock.json` is the baseline for suite `2026.12.1` and records the 11 repositories managed up to 2026-12-13. The seven repositories added in versions 1.11 and 1.13 will be recorded in the next lock. Until then, `sync --locked` reports NG for repositories without a record and returns exit code 10. [Current lock](manifest.lock.json) · [Recording a new baseline](docs/roadmap.en.md#recording-a-new-baseline)
 
 The example below shows a Phase 2 verified lock. `repos` contains every repository in the manifest and is shortened to four entries here.
 
@@ -1039,7 +1041,7 @@ The GitHub Actions entries below are planned. Use the local review procedure for
 
 | Feature | Status |
 |---|---|
-| Inventory of 17 repositories, local sync and build, baseline | Available. The six added repositories will be recorded in the next lock. Doctor can also send a probe to SSH nodes |
+| Inventory of 18 repositories, local sync and build, baseline | Available. The seven added repositories will be recorded in the next lock. Doctor can also send a probe to SSH nodes |
 | Claude Code `review` / `docs-check` | Available through local transport |
 | Codex CLI `review` / `docs-check` | Early Phase 2c feature. Tested end to end with local transport and a fixture CLI |
 | Core integration smoke tests, version pin check, verified lock, Locked CI | Phase 2a rollout |
@@ -1071,7 +1073,7 @@ The roadmap page covers the order of work, prerequisites, and the steps to take 
 
 - Add `formal_min`, `unr_min`, `uvm_min`, `template_smoke`, and `vscode_check` with the tools they need.
 - Add weekly CI for Bleeding-edge and upstream slang.
-- The exit criterion is a verified lock that covers all 17 repositories.
+- The exit criterion is a verified lock that covers all 18 repositories.
 
 ### Phase 2c: Coordinated implementation
 
@@ -1126,7 +1128,7 @@ This table records the checks against official documentation as of 2026-12-09. V
 
 - Decide whether the kirimaspice C API uses major-only or major-and-minor versions and whether to add a version macro or function. `transient.h` has neither on 2026-12-24.
 - Decide whether kirimasim and kirimasim-formal-native should pin the same slang version (2.3).
-- Choose the required platforms for the 17 repositories and whether they may differ by repository.
+- Choose the required platforms for the 18 repositories and whether they may differ by repository.
 - Decide whether CI downloads Accellera UVM for `uvm_min` or uses a local copy.
 - Decide whether to dedicate a measurement node or reserve `linux-build01` during benchmarks.
 - Choose a local LLM or other provider for OpenCode.
