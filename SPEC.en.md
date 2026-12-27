@@ -4,8 +4,8 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.11 |
-| Updated | 2026-12-24 |
+| Version | 1.12 |
+| Updated | 2026-12-27 |
 | Status | Draft |
 | Scope | kirima-meta and its managed repositories |
 
@@ -26,6 +26,7 @@ The Japanese specification is the source of record. The roadmap shows which feat
 | 1.9 | 2026-12-13 | Updated the current baseline to suite 2026.12.1, covering 11 repositories including kirimasim-unr (section 9.2) |
 | 1.10 | 2026-12-13 | Isolated read-only Claude Code reviews from the operator's user settings and MCP servers and checked the tools in `system/init`. Embedded the checklist, added `--add-dir` for evidence, and defined how read denials are handled (sections 5.3, 7.2, 9.4, and 13) |
 | 1.11 | 2026-12-24 | Extended the managed set to 17 repositories by adding six for formal verification, UVM, and VS Code. Defined nine interfaces to monitor and split Phase 2 into 2a–2c. Updated the tracked slang branch and patch register (sections 1, 2, 4.2, 4.4, 5.2, 5.6, 8, 9.1, 9.2, 9.4, 9.5, 10.1, 11, 12, and 14) |
+| 1.12 | 2026-12-27 | Required private vulnerability reporting, secret scanning with push protection, and Dependabot alerts in every repository, and recorded the status on 2026-12-27 (section 7.3) |
 
 ### Main changes in 1.2
 
@@ -484,7 +485,7 @@ An agent with filesystem access may be able to use an unencrypted SSH key on dis
 | Human gates | A person approves contracts before implementation, merges repository PRs, and locks configurations after post-merge verification. Contract approval and lock require terminal input |
 | Audit records | Keep contracts, approvals, Task Packets, agent logs, Result Reports, integration logs, and summaries in `runs/<run_id>/` outside Git, including redacted summaries. A person reviews separate public records |
 
-### 7.3 GitHub rulesets
+### 7.3 GitHub settings
 
 Configure these rulesets in kirima-meta and its managed repositories.
 
@@ -493,6 +494,14 @@ Configure these rulesets in kirima-meta and its managed repositories.
 - Allow creation and pushes under `agent/**`. The planned `meta.py cleanup` removes these branches periodically.
 - On 2026-12-24, main in kirima-meta has an active ruleset that requires PRs and blocks force pushes and deletion. The settings of the managed repositories are to be checked by Phase 2a.
 - Leave the bypass list empty so owner credentials also follow the protections.
+
+Also enable these security features in kirima-meta and each managed repository, including the forks slang and kirimasim-formal.
+
+- Private vulnerability reporting gives reporters a channel for unfixed vulnerabilities outside public issues ([Security](SECURITY.en.md)).
+- Secret scanning with push protection detects credentials in the history and blocks pushes that contain credentials.
+- Dependabot alerts report known vulnerabilities in dependencies.
+- On 2026-12-27, all three features are enabled in kirima-meta and all 17 managed repositories. Dependabot security updates, which open fix PRs automatically, are not enabled.
+- When adding a repository to the managed set, check these settings along with the rulesets. Use `security_and_analysis` from `gh api repos/<owner>/<repo>`, `gh api repos/<owner>/<repo>/private-vulnerability-reporting`, and `gh api repos/<owner>/<repo>/vulnerability-alerts`, which returns 204 when alerts are enabled.
 
 ### 7.4 Information in public repositories
 
