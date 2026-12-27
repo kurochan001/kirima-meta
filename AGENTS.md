@@ -4,11 +4,11 @@
 
 ## このリポジトリの役割
 
-- 次の 17 リポジトリを横断して管理するメタリポジトリです。正本は `manifest.toml`、段階や連携は [docs/repositories.md](docs/repositories.md) にあります。
+- 次の 18 リポジトリを横断して管理するメタリポジトリです。正本は `manifest.toml`、段階や連携は [docs/repositories.md](docs/repositories.md) にあります。
   - 中核とフロントエンド：kurochan001/slang フォーク、kirimasim、kirimaspice
   - ブリッジと検証ツール：kirimasim-ams、kirimasim-fmi、kirimasim-regress、kirimasim-unr
   - フォーマル検証：kirimasim-formal、kirimasim-formal-native、kirimasim-formal-tests
-  - UVM と操作画面：kirima-uvm、kirimasim-uvm-template、kirimasim-vscode
+  - UVM と操作画面：kirima-uvm、kirimasim-uvm-template、kirimasim-uvm-builder、kirimasim-vscode
   - テスト、測定、手引き：kirimasim-tests、kirimasim-uvm-tests、kirimasim-bench、lsi-verification-handbook
 - 各ツールのソースコードはここに置きません（SPEC.md 1.2）。
 

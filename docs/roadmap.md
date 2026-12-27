@@ -8,7 +8,7 @@
 
 ## 計画を見直した理由
 
-2026-12-13 の計画は 11 リポジトリが対象でした。その後、フォーマル検証、UVM、VS Code の 6 リポジトリが加わり、対象は 17 になりました。
+2026-12-13 の計画は 11 リポジトリが対象でした。その後、フォーマル検証、UVM、VS Code の 6 リポジトリが加わり、対象は 17 になりました。2026-12-27 には UVM 案件キットを作る kirimasim-uvm-builder を加え、kirima-meta を除く公開リポジトリ 18 件すべてが対象になりました。
 
 - 結合テストの対象が、シミュレータと混在信号に加えて、検査器、カバレッジ分析、UVM ライブラリ、検証環境に広がりました。必要なツールも Rust、CaDiCaL、Z3、Node.js が増えています。
 - Phase 2 に全部を入れると、最初の検証済み lock までが遠くなります。そこで Phase 2 を 3 つに分け、今ある 11 リポジトリの中核を先に検証します。
@@ -23,7 +23,8 @@
 | 台帳、同期、ビルド、baseline | 完了 | — |
 | Claude Code と Codex CLI の読み取り専用レビュー | 完了 | — |
 | kirima-meta の main の保護 | 完了 | 各リポジトリとリリースタグの設定は未確認 |
-| 17 リポジトリへの拡張 | この改訂で完了 | マージ |
+| 17 リポジトリへの拡張 | 完了 | — |
+| kirimasim-uvm-builder の追加（18 件） | この改訂で完了 | マージ |
 | 新しい baseline | 未着手 | 人が `lock --baseline` を実行する |
 | 全リポジトリのレビューを 1 回 | 未着手 | 公開してよい記録を `reviews/logs/` に載せる |
 
@@ -40,18 +41,18 @@ python3 scripts/meta.py lock --baseline --suite-version 2026.12.2
 ```
 
 - slang は `manifest.toml` のブランチ `kirimasim/93c005b9` の先頭が、タグ `kirimasim-93c005b9-5` と同じコミットです（2026-12-24）。先頭が進んでいたら、`--ref slang=<タグ>` でタグに合わせます。
-- lock を更新するまで、`sync --locked` は追加した 6 リポジトリを NG と表示し、終了コード 10 を返します。以前からの 11 リポジトリは記録どおりに同期されます。
+- lock を更新するまで、`sync --locked` は追加した 7 リポジトリを NG と表示し、終了コード 10 を返します。以前からの 11 リポジトリは記録どおりに同期されます。
 
 ### 最初の全件レビュー
 
-対象が 17 件になり、`--kind all` では 34 タスクになります。使用量を見ながら、分野ごとに分けて実行します。
+対象が 18 件になり、`--kind all` では 36 タスクになります。使用量を見ながら、分野ごとに分けて実行します。
 
 | 回 | 対象 | 主に見ること |
 |---:|---|---|
 | 1 | slang、kirimasim、kirimasim-formal-native | フロントエンドの版と差分 |
 | 2 | kirimaspice、kirimasim-ams、kirimasim-fmi | C API、VPI、時刻同期 |
 | 3 | kirimasim-formal、kirimasim-formal-tests、kirimasim-unr | 判定の意味と終了値、`kirimasim-formal/1` |
-| 4 | kirimasim-regress、kirimasim-uvm-template、kirimasim-vscode | 結果とカバレッジの形式の読み書き |
+| 4 | kirimasim-regress、kirimasim-uvm-template、kirimasim-uvm-builder、kirimasim-vscode | 結果とカバレッジの形式、`dv.py create` の契約の読み書き |
 | 5 | kirima-uvm、kirimasim-tests、kirimasim-uvm-tests、kirimasim-bench、lsi-verification-handbook | 期待値の根拠、件数の表記、手順の再現性 |
 
 ## Phase 2a：中核の結合検証
@@ -67,7 +68,7 @@ python3 scripts/meta.py lock --baseline --suite-version 2026.12.2
 | 検証と lock | `meta.py verify`、`lock --verified-run`、`cleanup`。lock に、通過したスモークの名前を記録する項目を加える | 中核のスモーク |
 | Locked の CI | manifest と lock を変える PR で結合ビルドとスモーク | 検証と lock |
 
-完了条件：Linux と macOS で中核のスモークを通し、検証済みの lock を 1 つ作ること。追加した領域の 6 リポジトリは SHA だけを記録し、どのスモークで確かめたかを lock から読めるようにします。
+完了条件：Linux と macOS で中核のスモークを通し、検証済みの lock を 1 つ作ること。追加した領域の 7 リポジトリは SHA だけを記録し、どのスモークで確かめたかを lock から読めるようにします。
 
 ## Phase 2b：追加した領域への拡大
 
@@ -83,7 +84,7 @@ python3 scripts/meta.py lock --baseline --suite-version 2026.12.2
 
 ほかに、slang 上流の週次監視（`check-slang-upstream.py`）と、`main` の先頭どうしの週次結合検証を入れます。kirimasim-formal は、自分の週次ワークフローで InFormal の更新を確認しているので、kirima-meta では重ねて監視しません。
 
-完了条件：17 リポジトリを含む検証済みの lock を作ること。
+完了条件：18 リポジトリを含む検証済みの lock を作ること。
 
 ## Phase 2c：実装の協調
 
@@ -117,11 +118,13 @@ python3 scripts/meta.py lock --baseline --suite-version 2026.12.2
 
 残りは、kirimasim の `docs/COMPATIBILITY` にある基準版です。新しい lock の後に直します。
 
+2026-12-27 に kirimasim-uvm-builder を加えたので、kirimasim の README にある管理対象の数（17）と構成図がまた古くなりました。各リポジトリで直します。kirima-meta からは書き込みません。
+
 ## 決めること
 
 - slang の版をそろえるか。kirimasim-formal-native を `kirimasim-93c005b9-5` へ移すか、2 つの版を続けるか
 - kirimaspice の C API に版の番号を置くか。今の `transient.h` には版を表すマクロも関数もなく、`capi = "1"` は `manifest.toml` の宣言だけです
 - `uvm_min` で使う Accellera UVM の取得を、CI で自動にするか、手元に置いたものを使うか
-- 17 リポジトリの必須プラットフォーム。kirimasim-formal の README が確認済みとしているのは Linux x86-64 だけです
+- 18 リポジトリの必須プラットフォーム。kirimasim-formal の README が確認済みとしているのは Linux x86-64 だけです
 
 ほかの未決事項は [SPEC 14 章](../SPEC.md#14-未決事項) にあります。

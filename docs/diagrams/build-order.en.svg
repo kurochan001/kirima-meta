@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1240" height="756" viewBox="0 0 1240 756" role="img" aria-labelledby="title description" xml:lang="en">
   <!-- Copyright (c) 2026 The kirimasim Authors -->
   <!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
-  <!-- Drawn from manifest.toml (17 repositories). -->
+  <!-- Drawn from manifest.toml (18 repositories). -->
   <title id="title">Dependencies and build order</title>
-  <desc id="description">Five build stages derived from depends_on in manifest.toml. Stage 1 has kirimasim-formal, kirimaspice and slang, which have no dependencies. Stage 2 has kirimasim and kirimasim-formal-native, which use slang. Stage 3 has the eight repositories that use kirimasim. Stage 4 has kirimasim-fmi, kirimasim-uvm-template and kirima-uvm. Stage 5 has kirimasim-vscode. Colors show the build kinds cmake, python and none.</desc>
+  <desc id="description">Five build stages derived from depends_on in manifest.toml. Stage 1 has kirimasim-formal, kirimaspice and slang, which have no dependencies. Stage 2 has kirimasim and kirimasim-formal-native, which use slang. Stage 3 has the eight repositories that use kirimasim. Stage 4 has kirimasim-fmi, kirimasim-uvm-template and kirima-uvm. Stage 5 has kirimasim-vscode and kirimasim-uvm-builder. Colors show the build kinds cmake, python and none.</desc>
   <style>
     text { font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans CJK JP", "Yu Gothic", sans-serif; fill: #152a37; }
     .heading { font-size: 26px; font-weight: 700; }
@@ -120,4 +120,8 @@
   <text x="1012" y="220" class="dep">   kirimasim-formal,</text>
   <text x="1012" y="236" class="dep">   kirimasim-formal-native,</text>
   <text x="1012" y="252" class="dep">   kirimasim-uvm-template</text>
+  <rect x="1002" y="280" width="204" height="74" rx="9" class="tool"/>
+  <text x="1012" y="302" class="small">kirimasim-uvm-builder</text>
+  <text x="1012" y="320" class="dep">← kirimasim,</text>
+  <text x="1012" y="336" class="dep">   kirimasim-uvm-template</text>
 </svg>

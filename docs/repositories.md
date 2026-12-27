@@ -2,13 +2,13 @@
 
 [English](repositories.en.md) · [README](../README.ja.md) · [ロードマップ](roadmap.md) · [統合仕様書](../SPEC.md)
 
-2026-12-24 に、各リポジトリの `main` を読んで書きました。段階や件数は各リポジトリの README と計画書によるもので、kirima-meta で実行して確かめた結果ではありません。正本は、対象の一覧が [manifest.toml](../manifest.toml)、各ツールの段階がそれぞれのリポジトリです。
+2026-12-24 に、各リポジトリの `main` を読んで書きました。kirimasim-uvm-builder は 2026-12-27 に読みました。段階や件数は各リポジトリの README と計画書によるもので、kirima-meta で実行して確かめた結果ではありません。正本は、対象の一覧が [manifest.toml](../manifest.toml)、各ツールの段階がそれぞれのリポジトリです。
 
 ## 全体構成
 
-![kirima-meta が管理する 17 リポジトリと、上流の slang・InFormal の関係](diagrams/related-repositories.svg)
+![kirima-meta が管理する 18 リポジトリと、上流の slang・InFormal の関係](diagrams/related-repositories.svg)
 
-`kirima` で始まる公開リポジトリのうち、kirima-meta 自身を除く 15 件と、`kurochan001/slang`、`lsi-verification-handbook` の計 17 件を管理します。
+kurochan001 の公開リポジトリのうち、kirima-meta 自身を除く 18 件すべてを管理します（2026-12-27 時点）。`kirima` で始まる 16 件と、`kurochan001/slang`、`lsi-verification-handbook` です。
 
 ## 一覧
 
@@ -28,6 +28,7 @@
 | 適合テスト | [kirimasim-uvm-tests](https://github.com/kurochan001/kirimasim-uvm-tests) | IEEE 1800.2-2020 の適合テスト | 2,829 件。M4 を進行中 | 範囲と分母の承認 |
 | UVM | [kirima-uvm](https://github.com/kurochan001/kirima-uvm) | Accellera UVM 2020.3.2 をもとにした UVM ライブラリ | C0（モードの切り替え）を完了。修正モードは M1 と、M2 の MASK・ABORT を修正 | 互換モードの高速化（C1〜C3）と M2 の残り |
 | UVM | [kirimasim-uvm-template](https://github.com/kurochan001/kirimasim-uvm-template) | UVM 検証環境のテンプレート | 0.0.0（プレリリース）。M0〜M8 は GitHub での試行 2 件を除いて終了 | M9 の終わりに 0.1.0 |
+| UVM | [kirimasim-uvm-builder](https://github.com/kurochan001/kirimasim-uvm-builder) | ブラウザだけで UVM 案件のキット（ZIP）を作るオフラインのページ | ブラウザでの生成、テンプレートとの連携、画面の自動試験を実装。タグはまだない | VS Code での通し試験（Linux、macOS、WSL2） |
 | 操作画面 | [kirimasim-vscode](https://github.com/kurochan001/kirimasim-vscode) | VS Code 拡張 | V0〜V2 を受け入れ | 統合デバッグ（kirimasim の P14） |
 | 測定 | [kirimasim-bench](https://github.com/kurochan001/kirimasim-bench) | シミュレータの速度とメモリの比較 | M1 の仕組みと 5 種のシミュレータ。公開した計測結果はまだない | 計測のやり直し |
 | 手引き | [lsi-verification-handbook](https://github.com/kurochan001/lsi-verification-handbook) | LSI 検証の手引きと動く RTL の例 | 公開中 | — |
@@ -43,16 +44,17 @@ kirimasim 0.7.2 は変更履歴に 2026-12-24 の日付で載っていますが�
 | `build` | `meta.py build` の動作 | 対象 |
 |---|---|---|
 | `cmake` | CMake で構成してビルドする | slang、kirimasim、kirimaspice、kirimasim-ams、kirimasim-formal-native |
-| `python` | `compileall` で構文だけ確かめる | kirimasim-fmi、kirimasim-regress、kirimasim-unr、kirimasim-formal-tests、kirimasim-uvm-template |
+| `python` | `compileall` で構文だけ確かめる | kirimasim-fmi、kirimasim-regress、kirimasim-unr、kirimasim-formal-tests、kirimasim-uvm-template、kirimasim-uvm-builder |
 | `none` | 何もしない | kirimasim-formal、kirima-uvm、kirimasim-vscode、kirimasim-tests、kirimasim-uvm-tests、kirimasim-bench、lsi-verification-handbook |
 
 - kirimasim-formal は Rust 1.100.0 と単体の CaDiCaL が必要です。CaDiCaL がなくてもコンパイルは通り、使えない検査器ができるため、既定のビルドには入れていません。Phase 2b の `formal_min` で環境ごと用意します。
 - kirimasim-vscode の `npm ci` は、基準 clone の中に `node_modules` を作ります。Phase 2b の `vscode_check` では、専用の worktree で実行します。
+- kirimasim-uvm-builder の `make standalone` は、リポジトリの中の `dist/standalone.html` を作り直します。基準 clone を書き換えないよう、`compileall` だけにしています。
 - kirimasim-formal-native の既定のビルドは、slang と Z3 をソースからビルドするので時間がかかります。
 
 ## 受け渡すファイルの形式
 
-リポジトリの間では、名前と版の付いた JSON を受け渡します。形式を変えると読む側が止まるので、横断レビューではこの表を基準にします。書く側と読む側は、各リポジトリのコードにある形式名を検索して調べました（テストを除く）。
+リポジトリの間では、名前と版の付いた JSON（一部は TOML）を受け渡します。形式を変えると読む側が止まるので、横断レビューではこの表を基準にします。書く側と読む側は、各リポジトリのコードにある形式名を検索して調べました（テストを除く）。
 
 | 形式 | 書く側 | 読む側 |
 |---|---|---|
@@ -64,7 +66,9 @@ kirimasim 0.7.2 は変更履歴に 2026-12-24 の日付で載っていますが�
 | `kirimasim-regress.formal/1` | unr、uvm-template | regress |
 | `kirimasim-regress.results/1`、`.regression/1` | regress | uvm-template、vscode |
 | `kirimasim-unr.report/1`、`.points/1`、`.manifest/1` | unr | vscode |
-| `kirimasim-uvm-template.create/1` | uvm-template | vscode |
+| `kirimasim-uvm-template.create/1` | uvm-template | vscode、uvm-builder |
+| `kirimasim-uvm-template.project/1`（TOML） | uvm-template | vscode、uvm-builder |
+| `kirimasim-uvm-template.sim/1`（TOML） | uvm-template、uvm-builder | uvm-template |
 
 形式のほかに、VPI、kirimaspice の C API、コマンドの引数と終了値も境界です。
 
@@ -89,7 +93,9 @@ kirimasim 0.7.2 は変更履歴に 2026-12-24 の日付で載っていますが�
 | kirimasim-uvm-template | kirimasim | `v0.7.1`（`e7a1e0c8`） | `tools.lock.json` |
 | kirimasim-uvm-template | formal、formal-native | `5cca4536`、`1cecfc14` | `tools.lock.json` |
 | kirimasim-uvm-template | regress、unr、vscode | `ee3f6afd`、`c29566a7`、`19292db8` | `tools.lock.json` |
-| kirimasim-uvm-tests、kirima-uvm、kirimasim-uvm-template | Accellera UVM | 2020.3.2 | `third_party/uvm.lock`、`tools.lock.json` など |
+| kirimasim-uvm-builder | kirimasim-uvm-template | `1f7377a7` | `.github/workflows/ci.yml` |
+| kirimasim-uvm-builder | kirimasim | `v0.7.1`（配布バイナリ） | 同上 |
+| kirimasim-uvm-tests、kirima-uvm、kirimasim-uvm-template、kirimasim-uvm-builder | Accellera UVM | 2020.3.2 | `third_party/uvm.lock`、`tools.lock.json` など |
 
 この表から、次の食い違いが分かります。
 
@@ -101,7 +107,7 @@ kirimasim 0.7.2 は変更履歴に 2026-12-24 の日付で載っていますが�
 
 ## 現在の lock との差
 
-スイート `2026.12.1` は 11 リポジトリを記録した、未検証の baseline です。追加した 6 リポジトリの記録はまだありません。
+スイート `2026.12.1` は 11 リポジトリを記録した、未検証の baseline です。追加した 7 リポジトリの記録はまだありません。
 
 | リポジトリ | lock | 2026-12-24 の `main` | 差（コミット数） |
 |---|---|---|---:|
@@ -120,6 +126,7 @@ kirimasim 0.7.2 は変更履歴に 2026-12-24 の日付で載っていますが�
 | kirima-uvm | 記録なし | `b690bd44` | — |
 | kirimasim-uvm-template | 記録なし | `1c39c8a3` | — |
 | kirimasim-vscode | 記録なし | `cbd4c20c` | — |
+| kirimasim-uvm-builder | 記録なし | `00df755e`（2026-12-27 に確認） | — |
 
 最新の差は `python3 scripts/meta.py status --fetch` で確かめられます。新しい baseline の作り方は[ロードマップ](roadmap.md#新しい-baseline-を記録する手順)にあります。
 
@@ -136,6 +143,7 @@ kirimasim 0.7.2 は変更履歴に 2026-12-24 の日付で載っていますが�
 | kirimasim-regress | ○ | ○ | ○ | — |
 | kirimasim-bench | ○ | ○ | ○ | — |
 | kirimasim-uvm-template | ○ | ○ | ○ | 毎日、週次（kirimasim の `main`） |
+| kirimasim-uvm-builder | ○ | — | ○ | — |
 | kirimasim-unr | — | ○ | — | — |
 | kirimasim-formal | — | — | ○ | 週次（上流の確認） |
 | kirimasim-formal-native | — | ○ | ○ | — |

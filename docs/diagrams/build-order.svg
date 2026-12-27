@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1240" height="756" viewBox="0 0 1240 756" role="img" aria-labelledby="title description" xml:lang="ja">
   <!-- Copyright (c) 2026 The kirimasim Authors -->
   <!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
-  <!-- Drawn from manifest.toml (17 repositories). -->
+  <!-- Drawn from manifest.toml (18 repositories). -->
   <title id="title">依存関係とビルド順</title>
-  <desc id="description">manifest.toml の depends_on から求めた 5 段のビルド順。段 1 は依存のない kirimasim-formal、kirimaspice、slang。段 2 は slang を使う kirimasim と kirimasim-formal-native。段 3 は kirimasim を使う 8 リポジトリ。段 4 は kirimasim-fmi、kirimasim-uvm-template、kirima-uvm。段 5 は kirimasim-vscode。cmake、python、none のビルド方法を色で分けている。</desc>
+  <desc id="description">manifest.toml の depends_on から求めた 5 段のビルド順。段 1 は依存のない kirimasim-formal、kirimaspice、slang。段 2 は slang を使う kirimasim と kirimasim-formal-native。段 3 は kirimasim を使う 8 リポジトリ。段 4 は kirimasim-fmi、kirimasim-uvm-template、kirima-uvm。段 5 は kirimasim-vscode と kirimasim-uvm-builder。cmake、python、none のビルド方法を色で分けている。</desc>
   <style>
     text { font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans CJK JP", "Yu Gothic", sans-serif; fill: #152a37; }
     .heading { font-size: 26px; font-weight: 700; }
@@ -120,4 +120,8 @@
   <text x="1012" y="220" class="dep">   kirimasim-formal,</text>
   <text x="1012" y="236" class="dep">   kirimasim-formal-native,</text>
   <text x="1012" y="252" class="dep">   kirimasim-uvm-template</text>
+  <rect x="1002" y="280" width="204" height="74" rx="9" class="tool"/>
+  <text x="1012" y="302" class="small">kirimasim-uvm-builder</text>
+  <text x="1012" y="320" class="dep">← kirimasim,</text>
+  <text x="1012" y="336" class="dep">   kirimasim-uvm-template</text>
 </svg>

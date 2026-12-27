@@ -175,3 +175,11 @@ depends_on = [
   "kirimasim-formal", "kirimasim-formal-native", "kirimasim-uvm-template",
 ]
 build = "none"               # npm ci は基準 clone に node_modules を作る。Phase 2 の vscode_check で確かめる
+
+[repos.kirimasim-uvm-builder]
+url = "https://github.com/kurochan001/kirimasim-uvm-builder.git"
+role = "kit-generator"
+branch = "main"
+pin = "commit"
+depends_on = ["kirimasim", "kirimasim-uvm-template"]  # make integration で使う。kirimasim-vscode は利用者が使う画面で、ビルドと試験には使わない
+build = "python"             # scripts/ と tests/ の Python を確かめる。make standalone は dist/ を書き換えるので使わない
