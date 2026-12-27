@@ -2,20 +2,38 @@
 
 [日本語](README.ja.md)
 
-[Integration specification](SPEC.en.md) · [Handoff](HANDOFF.en.md) · [Security](SECURITY.en.md)
+[Managed repositories](docs/repositories.en.md) · [Roadmap](docs/roadmap.en.md) · [Integration specification](SPEC.en.md) · [Handoff](HANDOFF.en.md) · [Security](SECURITY.en.md)
 
 [![Python 3.11 or later](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](#requirements)
 [![Default node is macOS arm64](https://img.shields.io/badge/default%20node-macOS%20arm64-000000?logo=apple&logoColor=white)](nodes.toml)
 [![Read-only reviews with Claude Code and Codex CLI](https://img.shields.io/badge/review-Claude%20Code%20%2B%20Codex-0f766e)](#running-periodic-reviews)
+[![17 managed repositories](https://img.shields.io/badge/repositories-17-19564e)](docs/repositories.en.md)
 [![License: Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue)](LICENSE)
 
-kirima-meta manages revisions, builds, and cross-repository reviews for the kirima tool suite, including kirimasim, kirimaspice, and kirimasim-ams. You can reproduce a baseline and run read-only reviews locally. Integration verification and the creation of verified Known Good configurations are planned. [Roadmap](SPEC.en.md#12-phased-roadmap)
+kirima-meta manages revisions, builds, and cross-repository reviews for the 17 repositories of the kirima tool suite. The suite spans SystemVerilog and SPICE simulators, a mixed-signal bridge, formal verification, UVM, and a VS Code extension. You can reproduce a baseline and run read-only reviews locally. Integration verification and the creation of verified Known Good configurations are planned. [Roadmap](docs/roadmap.en.md)
 
 ## System overview
 
-![The eleven repositories managed by kirima-meta and their relationships with upstream slang, the test suites, VPI, the C API, and planned FMI integration](docs/diagrams/related-repositories.en.svg)
+![The 17 repositories managed by kirima-meta and their relationships with upstream slang and InFormal, the test suites, formal verification, VPI, the C API, and planned FMI integration](docs/diagrams/related-repositories.en.svg)
 
-The teal outline shows the repositories managed by kirima-meta. The diagram is adapted from the kirimasim README. [Original diagram](https://github.com/kurochan001/kirimasim/blob/2fc029a533d976659e21723bc151cedffeb0163f/docs/diagrams/related-repositories.svg) · [Managed repositories](SPEC.en.md#21-managed-repositories)
+The teal outline shows the repositories managed by kirima-meta.
+
+| Area | Repositories | What they do |
+|---|---|---|
+| Core | [kirimasim](https://github.com/kurochan001/kirimasim), [kirimaspice](https://github.com/kurochan001/kirimaspice), [slang fork](https://github.com/kurochan001/slang) | SystemVerilog and SPICE simulation |
+| Mixed-signal and co-simulation | [kirimasim-ams](https://github.com/kurochan001/kirimasim-ams), [kirimasim-fmi](https://github.com/kurochan001/kirimasim-fmi) | Connect digital and analog simulation, FMI 3 co-simulation |
+| Regression and coverage | [kirimasim-regress](https://github.com/kurochan001/kirimasim-regress), [kirimasim-unr](https://github.com/kurochan001/kirimasim-unr) | Run and report verification plans, sort missed coverage |
+| Formal verification | [kirimasim-formal](https://github.com/kurochan001/kirimasim-formal), [kirimasim-formal-native](https://github.com/kurochan001/kirimasim-formal-native), [kirimasim-formal-tests](https://github.com/kurochan001/kirimasim-formal-tests) | Two bounded model checkers with different engines and their shared tests |
+| UVM and editor | [kirima-uvm](https://github.com/kurochan001/kirima-uvm), [kirimasim-uvm-template](https://github.com/kurochan001/kirimasim-uvm-template), [kirimasim-vscode](https://github.com/kurochan001/kirimasim-vscode) | UVM library, verification environment template, and VS Code extension to run tools and compare results |
+| Tests, benchmarks and handbook | [kirimasim-tests](https://github.com/kurochan001/kirimasim-tests), [kirimasim-uvm-tests](https://github.com/kurochan001/kirimasim-uvm-tests), [kirimasim-bench](https://github.com/kurochan001/kirimasim-bench), [lsi-verification-handbook](https://github.com/kurochan001/lsi-verification-handbook) | Conformance tests, performance comparison, and runnable RTL examples |
+
+The stage of each project, the versions it pins, and the file formats it exchanges are on one page. [Managed repositories and how they connect](docs/repositories.en.md)
+
+## Plan
+
+![Five stages from Phase 1 to Phase 3, with Phase 1 in progress](docs/diagrams/roadmap.en.svg)
+
+The next steps are a baseline of all 17 repositories and one review of each. Integration verification then starts with the core. [Order of work and exit criteria](docs/roadmap.en.md)
 
 ## Public scope and security
 
@@ -31,9 +49,9 @@ Keep machine-specific settings, credentials, and run logs private. External agen
 | Reproduce and build a baseline | Sync local clones, compare SHAs and interface declarations, and build in dependency order | `meta.py sync` / `status` / `build` |
 | Review code and documentation | Run local read-only reviews with Claude Code or Codex CLI | `dispatch.py review` / `run` |
 | Record an unverified baseline | Confirm in a terminal and record the SHAs and required tags of the base clones | `meta.py lock --baseline` |
-| Automate integration verification and implementation | Phase 2 and later cover `verify`, `cleanup`, SSH task execution, `implement`, and weekly CI | [Roadmap](SPEC.en.md#12-phased-roadmap) |
+| Automate integration verification and implementation | Phase 2 and later cover `pins`, `verify`, `cleanup`, SSH task execution, `implement`, and weekly CI | [Roadmap](docs/roadmap.en.md) |
 
-Suite `2026.12.1` is an unverified baseline (`baseline: true`). Use `sync --locked` to reproduce it. Establishing a Known Good configuration requires post-merge integration verification. [Current lock](manifest.lock.json) · [Lock specification](SPEC.en.md#92-manifestlockjson)
+Suite `2026.12.1` is an unverified baseline (`baseline: true`) of the 11 repositories managed up to 2026-12-13. Use `sync --locked` to reproduce it. The six repositories added since then are reported as NG until the next baseline is recorded. Establishing a Known Good configuration requires post-merge integration verification. [Current lock](manifest.lock.json) · [Lock specification](SPEC.en.md#92-manifestlockjson)
 
 ## Running periodic reviews
 
@@ -106,7 +124,7 @@ Codex CLI uses ChatGPT sign-in. If your regular Codex environment contains `rule
    Choose `--latest` to examine the latest tracked branches. This example selects a specific tag for slang.
 
    ```bash
-   python3 scripts/meta.py sync --latest --ref slang=kirimasim-8970e0b1-1
+   python3 scripts/meta.py sync --latest --ref slang=kirimasim-93c005b9-5
    ```
 
 4. Compare the current HEADs, the lock, and the locally available remote-tracking refs. The interface check compares the manifest's `provides` and `requires` declarations.
@@ -115,7 +133,7 @@ Codex CLI uses ChatGPT sign-in. If your regular Codex environment contains `rule
    python3 scripts/meta.py status
    ```
 
-5. Preview the build commands before starting the build.
+5. Preview the build commands before starting the build. The build order and the build kind of each repository are listed separately. [Dependencies and build order](docs/repositories.en.md#dependencies-and-build-order)
 
    ```bash
    python3 scripts/meta.py build --dry-run
@@ -161,7 +179,9 @@ Exit codes are 0 for success, 10 for a failed check or build, 20 for a policy vi
 | `agents/adapters/` | Backend-specific commands and outcome handling for Claude Code and Codex CLI, plus shared interfaces |
 | `agents/transports/` | Execution location abstraction. Local transport is available |
 | `agents/prompts/` | Prompts for the parent and worker agents |
-| `docs/diagrams/` | SVGs used by the README and specification |
+| `docs/repositories.en.md` | Stages, pinned versions, and file formats of the managed repositories |
+| `docs/roadmap.en.md` | Work in each phase, the baseline procedure, and open decisions |
+| `docs/diagrams/` | SVGs used by the README, specification, and docs in Japanese and English |
 | `reviews/` | Periodic review checklists ([code](reviews/code-checklist.en.md), [documentation](reviews/docs-checklist.en.md)) |
 | `reviews/logs/` | Review records approved for publication (`YYYY-MM.md`) |
 | `reviews/private/` / `runs/` | Draft reviews and run records, ignored by Git |

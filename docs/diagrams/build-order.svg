@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="756" viewBox="0 0 1240 756" role="img" aria-labelledby="title description" xml:lang="ja">
+  <!-- Copyright (c) 2026 The kirimasim Authors -->
+  <!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+  <!-- Drawn from manifest.toml (17 repositories). -->
+  <title id="title">依存関係とビルド順</title>
+  <desc id="description">manifest.toml の depends_on から求めた 5 段のビルド順。段 1 は依存のない kirimasim-formal、kirimaspice、slang。段 2 は slang を使う kirimasim と kirimasim-formal-native。段 3 は kirimasim を使う 8 リポジトリ。段 4 は kirimasim-fmi、kirimasim-uvm-template、kirima-uvm。段 5 は kirimasim-vscode。cmake、python、none のビルド方法を色で分けている。</desc>
+  <style>
+    text { font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans CJK JP", "Yu Gothic", sans-serif; fill: #152a37; }
+    .heading { font-size: 26px; font-weight: 700; }
+    .note { font-size: 14px; fill: #3d5361; }
+    .edge { font-size: 13px; fill: #3d5361; }
+    .label { font-size: 18px; font-weight: 650; }
+    .small { font-size: 15px; font-weight: 650; }
+    .main-label { font-size: 24px; font-weight: 700; }
+    .detail { font-size: 13.5px; fill: #3d5361; }
+    .group-label { font-size: 14px; font-weight: 650; fill: #3d5361; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .link { fill: none; stroke: #476274; stroke-width: 2.2; }
+    .fork { stroke-dasharray: 6 5; }
+    .planned { stroke-dasharray: 2 5; }
+    .head { fill: #476274; }
+    .group { fill: #fff; stroke: #cfdce2; stroke-width: 1.2; }
+    .front, .main, .tests, .tool, .sister, .formal, .env { stroke-width: 1.5; }
+    .front { fill: #f4f7f8; stroke: #b2c2ca; }
+    .main { fill: #e3eefb; stroke: #3f7cc4; stroke-width: 2.5; }
+    .tests { fill: #edf6ef; stroke: #5b9a6b; }
+    .tool { fill: #fdf3e6; stroke: #c58a2e; }
+    .sister { fill: #f6edf7; stroke: #9a5ba5; }
+    .formal { fill: #fdeeee; stroke: #c0605c; }
+    .env { fill: #eaf4f8; stroke: #3b8ba3; }
+    .management { fill: #19564e; }
+    .code { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; }
+    .main2 { fill: #e3eefb; stroke: #3f7cc4; stroke-width: 1.5; }
+    .dep { font-size: 12px; fill: #3d5361; }
+  </style>
+
+  <rect x="1" y="1" width="1238" height="754" rx="18" fill="#fff" stroke="#e0e8ec"/>
+  <text x="28" y="42" class="heading">依存関係とビルド順</text>
+  <text x="28" y="68" class="note">manifest.toml の depends_on から求めた段です。同じ段のリポジトリは互いに依存しません。</text>
+  <rect x="28" y="83" width="16" height="16" rx="4" class="main2"/>
+  <text x="51" y="96" class="edge">cmake：meta.py build がビルドする</text>
+  <rect x="318" y="83" width="16" height="16" rx="4" class="tool"/>
+  <text x="341" y="96" class="edge">python：構文だけ確かめる</text>
+  <rect x="608" y="83" width="16" height="16" rx="4" class="front"/>
+  <text x="631" y="96" class="edge">none：ビルドしない</text>
+
+  <rect x="26" y="112" width="220" height="628" rx="12" class="group"/>
+  <text x="136" y="135" class="group-label mid">段 1</text>
+  <path class="head" d="M251 124 V136 L263 130 Z"/>
+  <rect x="34" y="148" width="204" height="58" rx="9" class="front"/>
+  <text x="44" y="170" class="small">kirimasim-formal</text>
+  <text x="44" y="188" class="dep">依存なし</text>
+  <rect x="34" y="216" width="204" height="58" rx="9" class="main2"/>
+  <text x="44" y="238" class="small">kirimaspice</text>
+  <text x="44" y="256" class="dep">依存なし</text>
+  <rect x="34" y="284" width="204" height="58" rx="9" class="main2"/>
+  <text x="44" y="306" class="small">kurochan001/slang</text>
+  <text x="44" y="324" class="dep">依存なし</text>
+  <rect x="268" y="112" width="220" height="628" rx="12" class="group"/>
+  <text x="378" y="135" class="group-label mid">段 2</text>
+  <path class="head" d="M493 124 V136 L505 130 Z"/>
+  <rect x="276" y="148" width="204" height="58" rx="9" class="main2"/>
+  <text x="286" y="170" class="small">kirimasim</text>
+  <text x="286" y="188" class="dep">← slang</text>
+  <rect x="276" y="216" width="204" height="58" rx="9" class="main2"/>
+  <text x="286" y="238" class="small">kirimasim-formal-native</text>
+  <text x="286" y="256" class="dep">← slang</text>
+  <rect x="510" y="112" width="220" height="628" rx="12" class="group"/>
+  <text x="620" y="135" class="group-label mid">段 3</text>
+  <path class="head" d="M735 124 V136 L747 130 Z"/>
+  <rect x="518" y="148" width="204" height="58" rx="9" class="main2"/>
+  <text x="528" y="170" class="small">kirimasim-ams</text>
+  <text x="528" y="188" class="dep">← kirimasim, kirimaspice</text>
+  <rect x="518" y="216" width="204" height="58" rx="9" class="front"/>
+  <text x="528" y="238" class="small">kirimasim-bench</text>
+  <text x="528" y="256" class="dep">← kirimasim</text>
+  <rect x="518" y="284" width="204" height="74" rx="9" class="tool"/>
+  <text x="528" y="306" class="small">kirimasim-formal-tests</text>
+  <text x="528" y="324" class="dep">← kirimasim, kirimasim-formal,</text>
+  <text x="528" y="340" class="dep">   kirimasim-formal-native</text>
+  <rect x="518" y="368" width="204" height="58" rx="9" class="tool"/>
+  <text x="528" y="390" class="small">kirimasim-regress</text>
+  <text x="528" y="408" class="dep">← kirimasim</text>
+  <rect x="518" y="436" width="204" height="58" rx="9" class="front"/>
+  <text x="528" y="458" class="small">kirimasim-tests</text>
+  <text x="528" y="476" class="dep">← kirimasim</text>
+  <rect x="518" y="504" width="204" height="74" rx="9" class="tool"/>
+  <text x="528" y="526" class="small">kirimasim-unr</text>
+  <text x="528" y="544" class="dep">← kirimasim, kirimasim-formal,</text>
+  <text x="528" y="560" class="dep">   kirimasim-formal-native</text>
+  <rect x="518" y="588" width="204" height="58" rx="9" class="front"/>
+  <text x="528" y="610" class="small">kirimasim-uvm-tests</text>
+  <text x="528" y="628" class="dep">← kirimasim</text>
+  <rect x="518" y="656" width="204" height="58" rx="9" class="front"/>
+  <text x="528" y="678" class="small">lsi-verification-handbook</text>
+  <text x="528" y="696" class="dep">← kirimasim</text>
+  <rect x="752" y="112" width="220" height="628" rx="12" class="group"/>
+  <text x="862" y="135" class="group-label mid">段 4</text>
+  <path class="head" d="M977 124 V136 L989 130 Z"/>
+  <rect x="760" y="148" width="204" height="58" rx="9" class="tool"/>
+  <text x="770" y="170" class="small">kirimasim-fmi</text>
+  <text x="770" y="188" class="dep">← kirimasim-ams</text>
+  <rect x="760" y="216" width="204" height="106" rx="9" class="tool"/>
+  <text x="770" y="238" class="small">kirimasim-uvm-template</text>
+  <text x="770" y="256" class="dep">← kirimasim, kirimasim-regress,</text>
+  <text x="770" y="272" class="dep">   kirimasim-unr,</text>
+  <text x="770" y="288" class="dep">   kirimasim-formal,</text>
+  <text x="770" y="304" class="dep">   kirimasim-formal-native</text>
+  <rect x="760" y="332" width="204" height="74" rx="9" class="front"/>
+  <text x="770" y="354" class="small">kirima-uvm</text>
+  <text x="770" y="372" class="dep">← kirimasim,</text>
+  <text x="770" y="388" class="dep">   kirimasim-uvm-tests</text>
+  <rect x="994" y="112" width="220" height="628" rx="12" class="group"/>
+  <text x="1104" y="135" class="group-label mid">段 5</text>
+  <rect x="1002" y="148" width="204" height="122" rx="9" class="front"/>
+  <text x="1012" y="170" class="small">kirimasim-vscode</text>
+  <text x="1012" y="188" class="dep">← kirimasim, kirimasim-regress,</text>
+  <text x="1012" y="204" class="dep">   kirimasim-unr,</text>
+  <text x="1012" y="220" class="dep">   kirimasim-formal,</text>
+  <text x="1012" y="236" class="dep">   kirimasim-formal-native,</text>
+  <text x="1012" y="252" class="dep">   kirimasim-uvm-template</text>
+</svg>

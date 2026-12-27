@@ -1,0 +1,199 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="856" viewBox="0 0 1200 856" role="img" aria-labelledby="title description" xml:lang="en">
+  <!-- Copyright (c) 2026 The kirimasim Authors -->
+  <!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+  <title id="title">Nine interfaces to monitor</title>
+  <desc id="description">The nine interfaces. Smoke tests for 1 front end, 2 VPI, 3 C API and 4 execution arrive in Phase 2a, those for 5 formal, 6 coverage and evidence, 7 UVM library and 8 verification environment in Phase 2b, and that for 9 FMI in Phase 3. Each row shows the provider, what is exchanged, the user and the smoke tests.</desc>
+  <style>
+    text { font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans CJK JP", "Yu Gothic", sans-serif; fill: #152a37; }
+    .heading { font-size: 26px; font-weight: 700; }
+    .note { font-size: 14px; fill: #3d5361; }
+    .edge { font-size: 13px; fill: #3d5361; }
+    .label { font-size: 18px; font-weight: 650; }
+    .small { font-size: 15px; font-weight: 650; }
+    .main-label { font-size: 24px; font-weight: 700; }
+    .detail { font-size: 13.5px; fill: #3d5361; }
+    .group-label { font-size: 14px; font-weight: 650; fill: #3d5361; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .link { fill: none; stroke: #476274; stroke-width: 2.2; }
+    .fork { stroke-dasharray: 6 5; }
+    .planned { stroke-dasharray: 2 5; }
+    .head { fill: #476274; }
+    .group { fill: #fff; stroke: #cfdce2; stroke-width: 1.2; }
+    .front, .main, .tests, .tool, .sister, .formal, .env { stroke-width: 1.5; }
+    .front { fill: #f4f7f8; stroke: #b2c2ca; }
+    .main { fill: #e3eefb; stroke: #3f7cc4; stroke-width: 2.5; }
+    .tests { fill: #edf6ef; stroke: #5b9a6b; }
+    .tool { fill: #fdf3e6; stroke: #c58a2e; }
+    .sister { fill: #f6edf7; stroke: #9a5ba5; }
+    .formal { fill: #fdeeee; stroke: #c0605c; }
+    .env { fill: #eaf4f8; stroke: #3b8ba3; }
+    .management { fill: #19564e; }
+    .code { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; }
+    .line { font-size: 14px; }
+    .mono { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: 13px; }
+    .num { font-size: 14px; font-weight: 700; fill: #fff; text-anchor: middle; }
+    .p2a { fill: #dcebfb; } .p2b { fill: #e6e0f5; } .p3 { fill: #eceff1; }
+  </style>
+
+  <rect x="1" y="1" width="1198" height="854" rx="18" fill="#fff" stroke="#e0e8ec"/>
+  <text x="28" y="42" class="heading">Nine interfaces to monitor</text>
+  <text x="28" y="68" class="note">Providers are on the left and users on the right. Small integration tests (smoke tests) for each interface find mismatches that CI for a single repository would miss.</text>
+  <text x="28" y="104" class="group-label">Interface</text>
+  <text x="192" y="104" class="group-label">Provider</text>
+  <text x="520" y="104" class="group-label mid">What is exchanged</text>
+  <text x="660" y="104" class="group-label">User</text>
+  <text x="888" y="104" class="group-label">Smoke test (planned)</text>
+  <text x="1118" y="104" class="group-label">Phase</text>
+  <path d="M28 114 H1172" stroke="#cfdce2" stroke-width="1.2"/>
+
+  <circle cx="41" cy="156" r="12" fill="#476274"/>
+  <text x="41" y="161" class="num">1</text>
+  <text x="62" y="161" class="group-label">Front end</text>
+  <rect x="192" y="126" width="190" height="60" rx="9" class="front"/>
+  <text x="287" y="161" class="line mid">kurochan001/slang</text>
+  <rect x="660" y="126" width="200" height="60" rx="9" class="main"/>
+  <text x="760" y="151.5" class="line mid">kirimasim</text>
+  <text x="760" y="170.5" class="line mid">kirimasim-formal-native</text>
+  <path class="link" d="M382 156 L651 156"/>
+  <path class="head" d="M651 151 V161 L660 156 Z"/>
+  <rect x="408" y="133" width="226" height="46" fill="#fff"/>
+  <text x="520" y="151.5" class="edge mid">Pinned tag and SHA</text>
+  <text x="520" y="169.5" class="edge mid">Patch ledger</text>
+  <text x="888" y="151.5" class="edge">Integration build</text>
+  <text x="888" y="170.5" class="edge">Pin check</text>
+  <rect x="1118" y="143" width="54" height="26" rx="13" class="p2a"/>
+  <text x="1145" y="161" class="small mid">2a</text>
+  <circle cx="41" cy="230" r="12" fill="#476274"/>
+  <text x="41" y="235" class="num">2</text>
+  <text x="62" y="235" class="group-label">VPI</text>
+  <rect x="192" y="200" width="190" height="60" rx="9" class="main"/>
+  <text x="287" y="225.5" class="line mid">kirimasim</text>
+  <text x="287" y="244.5" class="line mid">Icarus Verilog</text>
+  <rect x="660" y="200" width="200" height="60" rx="9" class="tool"/>
+  <text x="760" y="235" class="line mid">kirimasim-ams</text>
+  <path class="link" d="M382 230 L651 230"/>
+  <path class="head" d="M651 225 V235 L660 230 Z"/>
+  <rect x="408" y="207" width="226" height="46" fill="#fff"/>
+  <text x="520" y="225.5" class="edge mid">Loading with --vpi</text>
+  <text x="520" y="243.5" class="edge mid">VPI callbacks</text>
+  <text x="888" y="225.5" class="mono">ams_kirimasim</text>
+  <text x="888" y="244.5" class="mono">ams_iverilog</text>
+  <rect x="1118" y="217" width="54" height="26" rx="13" class="p2a"/>
+  <text x="1145" y="235" class="small mid">2a</text>
+  <circle cx="41" cy="304" r="12" fill="#476274"/>
+  <text x="41" y="309" class="num">3</text>
+  <text x="62" y="309" class="group-label">C API</text>
+  <rect x="192" y="274" width="190" height="60" rx="9" class="sister"/>
+  <text x="287" y="309" class="line mid">kirimaspice</text>
+  <rect x="660" y="274" width="200" height="60" rx="9" class="tool"/>
+  <text x="760" y="309" class="line mid">kirimasim-ams</text>
+  <path class="link" d="M382 304 L651 304"/>
+  <path class="head" d="M651 299 V309 L660 304 Z"/>
+  <rect x="408" y="281" width="226" height="46" fill="#fff"/>
+  <text x="520" y="299.5" class="edge mid">transient.h and ABI</text>
+  <text x="520" y="317.5" class="edge mid">capi = 1, time sync</text>
+  <text x="888" y="299.5" class="mono">ams_kirimasim</text>
+  <text x="888" y="318.5" class="mono">ams_iverilog</text>
+  <rect x="1118" y="291" width="54" height="26" rx="13" class="p2a"/>
+  <text x="1145" y="309" class="small mid">2a</text>
+  <circle cx="41" cy="387.5" r="12" fill="#476274"/>
+  <text x="41" y="392.5" class="num">4</text>
+  <text x="62" y="392.5" class="group-label">Execution</text>
+  <rect x="192" y="348" width="190" height="79" rx="9" class="main"/>
+  <text x="287" y="392.5" class="line mid">kirimasim</text>
+  <rect x="660" y="348" width="200" height="79" rx="9" class="tests"/>
+  <text x="760" y="373.5" class="line mid">regress / bench</text>
+  <text x="760" y="392.5" class="line mid">tests / uvm-tests</text>
+  <text x="760" y="411.5" class="line mid">handbook</text>
+  <path class="link" d="M382 387.5 L651 387.5"/>
+  <path class="head" d="M651 382.5 V392.5 L660 387.5 Z"/>
+  <rect x="408" y="364.5" width="226" height="46" fill="#fff"/>
+  <text x="520" y="383" class="edge mid">CLI, exit codes, stdout</text>
+  <text x="520" y="401" class="mono mid">kirimasim.result/1</text>
+  <text x="888" y="383" class="mono">regress_min</text>
+  <text x="888" y="402" class="mono">handbook_all</text>
+  <rect x="1118" y="374.5" width="54" height="26" rx="13" class="p2a"/>
+  <text x="1145" y="392.5" class="small mid">2a</text>
+  <circle cx="41" cy="471" r="12" fill="#476274"/>
+  <text x="41" y="476" class="num">5</text>
+  <text x="62" y="476" class="group-label">Formal</text>
+  <rect x="192" y="441" width="190" height="60" rx="9" class="formal"/>
+  <text x="287" y="466.5" class="line mid">kirimasim-formal</text>
+  <text x="287" y="485.5" class="line mid">kirimasim-formal-native</text>
+  <rect x="660" y="441" width="200" height="60" rx="9" class="formal"/>
+  <text x="760" y="476" class="line mid">kirimasim-formal-tests</text>
+  <path class="link" d="M382 471 L651 471"/>
+  <path class="head" d="M651 466 V476 L660 471 Z"/>
+  <rect x="408" y="448" width="226" height="46" fill="#fff"/>
+  <text x="520" y="466.5" class="edge mid">CLI arguments, exit codes</text>
+  <text x="520" y="484.5" class="mono mid">kirimasim-formal/1</text>
+  <text x="888" y="476" class="mono">formal_min</text>
+  <rect x="1118" y="458" width="54" height="26" rx="13" class="p2b"/>
+  <text x="1145" y="476" class="small mid">2b</text>
+  <circle cx="41" cy="554.5" r="12" fill="#476274"/>
+  <text x="41" y="559.5" class="num">6</text>
+  <text x="62" y="559.5" class="group-label">Coverage</text>
+  <rect x="192" y="515" width="190" height="79" rx="9" class="main"/>
+  <text x="287" y="550" class="line mid">kirimasim</text>
+  <text x="287" y="569" class="line mid">Both checkers</text>
+  <rect x="660" y="515" width="200" height="79" rx="9" class="tool"/>
+  <text x="760" y="559.5" class="line mid">kirimasim-unr</text>
+  <path class="link" d="M382 554.5 L651 554.5"/>
+  <path class="head" d="M651 549.5 V559.5 L660 554.5 Z"/>
+  <rect x="408" y="522.5" width="226" height="64" fill="#fff"/>
+  <text x="520" y="541" class="mono mid">kirimasim.coverage/1</text>
+  <text x="520" y="559" class="mono mid">kirimasim-unr.targets/1</text>
+  <text x="520" y="577" class="mono mid">kirimasim-formal/1</text>
+  <text x="888" y="559.5" class="mono">unr_min</text>
+  <rect x="1118" y="541.5" width="54" height="26" rx="13" class="p2b"/>
+  <text x="1145" y="559.5" class="small mid">2b</text>
+  <circle cx="41" cy="638" r="12" fill="#476274"/>
+  <text x="41" y="643" class="num">7</text>
+  <text x="62" y="643" class="group-label">UVM library</text>
+  <rect x="192" y="608" width="190" height="60" rx="9" class="env"/>
+  <text x="287" y="633.5" class="line mid">Accellera UVM 2020.3.2</text>
+  <text x="287" y="652.5" class="line mid">kirima-uvm</text>
+  <rect x="660" y="608" width="200" height="60" rx="9" class="tests"/>
+  <text x="760" y="633.5" class="line mid">kirimasim-uvm-tests</text>
+  <text x="760" y="652.5" class="line mid">kirimasim-uvm-template</text>
+  <path class="link" d="M382 638 L651 638"/>
+  <path class="head" d="M651 633 V643 L660 638 Z"/>
+  <rect x="408" y="615" width="226" height="46" fill="#fff"/>
+  <text x="520" y="633.5" class="edge mid">UVM version and patches</text>
+  <text x="520" y="651.5" class="edge mid">Compatible-mode output</text>
+  <text x="888" y="643" class="mono">uvm_min</text>
+  <rect x="1118" y="625" width="54" height="26" rx="13" class="p2b"/>
+  <text x="1145" y="643" class="small mid">2b</text>
+  <circle cx="41" cy="721.5" r="12" fill="#476274"/>
+  <text x="41" y="726.5" class="num">8</text>
+  <text x="62" y="726.5" class="group-label">Environment</text>
+  <rect x="192" y="682" width="190" height="79" rx="9" class="env"/>
+  <text x="287" y="726.5" class="line mid">kirimasim-uvm-template</text>
+  <rect x="660" y="682" width="200" height="79" rx="9" class="env"/>
+  <text x="760" y="726.5" class="line mid">kirimasim-vscode</text>
+  <path class="link" d="M382 721.5 L651 721.5"/>
+  <path class="head" d="M651 716.5 V726.5 L660 721.5 Z"/>
+  <rect x="408" y="689.5" width="226" height="64" fill="#fff"/>
+  <text x="520" y="708" class="mono mid">tools.lock.json</text>
+  <text x="520" y="726" class="edge mid">JSON contract of dv.py create</text>
+  <text x="520" y="744" class="edge mid">Reading saved results</text>
+  <text x="888" y="717" class="mono">template_smoke</text>
+  <text x="888" y="736" class="mono">vscode_check</text>
+  <rect x="1118" y="708.5" width="54" height="26" rx="13" class="p2b"/>
+  <text x="1145" y="726.5" class="small mid">2b</text>
+  <circle cx="41" cy="795.5" r="12" fill="#476274"/>
+  <text x="41" y="800.5" class="num">9</text>
+  <text x="62" y="800.5" class="group-label">FMI (planned)</text>
+  <rect x="192" y="775" width="190" height="41" rx="9" class="tool"/>
+  <text x="287" y="800.5" class="line mid">kirimasim-ams</text>
+  <rect x="660" y="775" width="200" height="41" rx="9" class="tool"/>
+  <text x="760" y="800.5" class="line mid">kirimasim-fmi</text>
+  <path class="link planned" d="M382 795.5 L651 795.5"/>
+  <path class="head" d="M651 790.5 V800.5 L660 795.5 Z"/>
+  <rect x="408" y="781.5" width="226" height="28" fill="#fff"/>
+  <text x="520" y="800" class="edge mid">FMI 3 FMUs</text>
+  <text x="888" y="800.5" class="mono">fmi_min</text>
+  <rect x="1118" y="782.5" width="54" height="26" rx="13" class="p3"/>
+  <text x="1145" y="800.5" class="small mid">3</text>
+</svg>

@@ -7,6 +7,7 @@ Use this checklist for read-only documentation reviews with `mode = "docs-check"
 ## 1. Architecture diagrams and repository layout
 
 - Compare README and documentation diagrams and repository lists with `manifest.toml`.
+- Check that statements about other repositories, such as the number of managed repositories, pinned versions, and integrations, match the current state.
 - Check documented directory layouts against the files in the repository.
 
 ## 2. Development phases

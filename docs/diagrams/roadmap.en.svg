@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="452" viewBox="0 0 1300 452" role="img" aria-labelledby="title description" xml:lang="en">
+  <!-- Copyright (c) 2026 The kirimasim Authors -->
+  <!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
+  <title id="title">kirima-meta roadmap</title>
+  <desc id="description">The five stages of kirima-meta. Phase 1 is in progress. The inventory and builds, read-only reviews, main branch protection and the extension to 17 repositories are done, while a new baseline and one full review remain. Phase 2a adds integration verification for the core, 2b extends it to the added areas, 2c coordinates implementation, and Phase 3 covers quality trends, FMI and antigravity. The exit criterion is shown under each stage.</desc>
+  <style>
+    text { font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans CJK JP", "Yu Gothic", sans-serif; fill: #152a37; }
+    .heading { font-size: 26px; font-weight: 700; }
+    .note { font-size: 14px; fill: #3d5361; }
+    .edge { font-size: 13px; fill: #3d5361; }
+    .label { font-size: 18px; font-weight: 650; }
+    .small { font-size: 15px; font-weight: 650; }
+    .main-label { font-size: 24px; font-weight: 700; }
+    .detail { font-size: 13.5px; fill: #3d5361; }
+    .group-label { font-size: 14px; font-weight: 650; fill: #3d5361; }
+    .mid { text-anchor: middle; }
+    .end { text-anchor: end; }
+    .link { fill: none; stroke: #476274; stroke-width: 2.2; }
+    .fork { stroke-dasharray: 6 5; }
+    .planned { stroke-dasharray: 2 5; }
+    .head { fill: #476274; }
+    .group { fill: #fff; stroke: #cfdce2; stroke-width: 1.2; }
+    .front, .main, .tests, .tool, .sister, .formal, .env { stroke-width: 1.5; }
+    .front { fill: #f4f7f8; stroke: #b2c2ca; }
+    .main { fill: #e3eefb; stroke: #3f7cc4; stroke-width: 2.5; }
+    .tests { fill: #edf6ef; stroke: #5b9a6b; }
+    .tool { fill: #fdf3e6; stroke: #c58a2e; }
+    .sister { fill: #f6edf7; stroke: #9a5ba5; }
+    .formal { fill: #fdeeee; stroke: #c0605c; }
+    .env { fill: #eaf4f8; stroke: #3b8ba3; }
+    .management { fill: #19564e; }
+    .code { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; }
+    .item { font-size: 13px; }
+    .run { fill: #e1f2ee; stroke: #388475; stroke-width: 2; }
+    .next { fill: #e3eefb; stroke: #3f7cc4; stroke-width: 1.5; }
+    .plan { fill: #f7f9fa; stroke: #b2c2ca; stroke-width: 1.5; }
+    .chip { fill: #fff; stroke: #b2c2ca; }
+    .ok { fill: #388475; stroke: #388475; }
+    .open { fill: #fff; stroke: #7a8c97; stroke-width: 1.5; }
+    .goal { fill: #fff7e5; stroke: #bd8028; stroke-width: 1.3; }
+  </style>
+
+  <rect x="1" y="1" width="1298" height="450" rx="18" fill="#fff" stroke="#e0e8ec"/>
+  <text x="28" y="42" class="heading">kirima-meta roadmap</text>
+  <text x="28" y="68" class="note">As of 2026-12-24. Work proceeds from left to right. Filled marks are done and open marks remain.</text>
+
+  <rect x="28" y="90" width="236" height="338" rx="12" class="run"/>
+  <text x="42" y="118" class="label">Phase 1</text>
+  <rect x="168" y="101" width="86" height="24" rx="12" class="chip"/>
+  <text x="211" y="118" class="edge mid">In progress</text>
+  <text x="42" y="142" class="group-label">Inventory and reviews</text>
+  <path class="head" d="M267 252 V268 L277 260 Z"/>
+  <circle class="ok" cx="49" cy="165.5" r="6"/>
+  <path d="M46 165.5 l2.2 2.4 l4 -4.6" fill="none" stroke="#fff" stroke-width="1.7"/>
+  <text x="63" y="170" class="item">Inventory, sync, build, lock</text>
+  <circle class="ok" cx="49" cy="190.5" r="6"/>
+  <path d="M46 190.5 l2.2 2.4 l4 -4.6" fill="none" stroke="#fff" stroke-width="1.7"/>
+  <text x="63" y="195" class="item">Read-only reviews with</text>
+  <text x="63" y="212" class="item">Claude Code and Codex CLI</text>
+  <circle class="ok" cx="49" cy="232.5" r="6"/>
+  <path d="M46 232.5 l2.2 2.4 l4 -4.6" fill="none" stroke="#fff" stroke-width="1.7"/>
+  <text x="63" y="237" class="item">Protection of main here</text>
+  <circle class="ok" cx="49" cy="257.5" r="6"/>
+  <path d="M46 257.5 l2.2 2.4 l4 -4.6" fill="none" stroke="#fff" stroke-width="1.7"/>
+  <text x="63" y="262" class="item">Extension to 17 repositories</text>
+  <circle class="open" cx="49" cy="282.5" r="6"/>
+  <text x="63" y="287" class="item">New baseline (by a person)</text>
+  <circle class="open" cx="49" cy="307.5" r="6"/>
+  <text x="63" y="312" class="item">One review of every repository</text>
+  <rect x="38" y="352" width="216" height="66" rx="9" class="goal"/>
+  <text x="48" y="371" class="group-label">Exit criterion</text>
+  <text x="48" y="390" class="item">Approved review record</text>
+  <text x="48" y="407" class="item">in reviews/logs/</text>
+  <rect x="280" y="90" width="236" height="338" rx="12" class="next"/>
+  <text x="294" y="118" class="label">Phase 2a</text>
+  <rect x="420" y="101" width="86" height="24" rx="12" class="chip"/>
+  <text x="463" y="118" class="edge mid">Next</text>
+  <text x="294" y="142" class="group-label">Core integration</text>
+  <path class="head" d="M519 252 V268 L529 260 Z"/>
+  <circle class="open" cx="301" cy="165.5" r="6"/>
+  <text x="315" y="170" class="item">Standard Linux image</text>
+  <circle class="open" cx="301" cy="190.5" r="6"/>
+  <text x="315" y="195" class="item">Four core smoke tests</text>
+  <circle class="open" cx="301" cy="215.5" r="6"/>
+  <text x="315" y="220" class="item">meta.py verify / cleanup</text>
+  <circle class="open" cx="301" cy="240.5" r="6"/>
+  <text x="315" y="245" class="item">Version pin check</text>
+  <circle class="open" cx="301" cy="265.5" r="6"/>
+  <text x="315" y="270" class="item">CI for unit tests and Locked</text>
+  <rect x="290" y="352" width="216" height="66" rx="9" class="goal"/>
+  <text x="300" y="371" class="group-label">Exit criterion</text>
+  <text x="300" y="390" class="item">One verified lock</text>
+  <rect x="532" y="90" width="236" height="338" rx="12" class="plan"/>
+  <text x="546" y="118" class="label">Phase 2b</text>
+  <rect x="672" y="101" width="86" height="24" rx="12" class="chip"/>
+  <text x="715" y="118" class="edge mid">Planned</text>
+  <text x="546" y="142" class="group-label">Added areas</text>
+  <path class="head" d="M771 252 V268 L781 260 Z"/>
+  <circle class="open" cx="553" cy="165.5" r="6"/>
+  <text x="567" y="170" class="item">formal_min, unr_min</text>
+  <circle class="open" cx="553" cy="190.5" r="6"/>
+  <text x="567" y="195" class="item">uvm_min</text>
+  <circle class="open" cx="553" cy="215.5" r="6"/>
+  <text x="567" y="220" class="item">template_smoke</text>
+  <circle class="open" cx="553" cy="240.5" r="6"/>
+  <text x="567" y="245" class="item">vscode_check</text>
+  <circle class="open" cx="553" cy="265.5" r="6"/>
+  <text x="567" y="270" class="item">Rust, CaDiCaL, Node.js setup</text>
+  <circle class="open" cx="553" cy="290.5" r="6"/>
+  <text x="567" y="295" class="item">Weekly slang upstream watch</text>
+  <rect x="542" y="352" width="216" height="66" rx="9" class="goal"/>
+  <text x="552" y="371" class="group-label">Exit criterion</text>
+  <text x="552" y="390" class="item">A verified lock covering</text>
+  <text x="552" y="407" class="item">all 17 repositories</text>
+  <rect x="784" y="90" width="236" height="338" rx="12" class="plan"/>
+  <text x="798" y="118" class="label">Phase 2c</text>
+  <rect x="924" y="101" width="86" height="24" rx="12" class="chip"/>
+  <text x="967" y="118" class="edge mid">Planned</text>
+  <text x="798" y="142" class="group-label">Implementation</text>
+  <path class="head" d="M1023 252 V268 L1033 260 Z"/>
+  <circle class="open" cx="805" cy="165.5" r="6"/>
+  <text x="819" y="170" class="item">Task execution over SSH</text>
+  <circle class="open" cx="805" cy="190.5" r="6"/>
+  <text x="819" y="195" class="item">implement and auto-repair</text>
+  <circle class="open" cx="805" cy="215.5" r="6"/>
+  <text x="819" y="220" class="item">OpenCode adapter</text>
+  <circle class="open" cx="805" cy="240.5" r="6"/>
+  <text x="819" y="245" class="item">Multi-repository DAG runs</text>
+  <circle class="open" cx="805" cy="265.5" r="6"/>
+  <text x="819" y="270" class="item">Issues for periodic reviews</text>
+  <rect x="794" y="352" width="216" height="66" rx="9" class="goal"/>
+  <text x="804" y="371" class="group-label">Exit criterion</text>
+  <text x="804" y="390" class="item">One cycle from kirimaspice to</text>
+  <text x="804" y="407" class="item">kirimasim-ams, up to a lock</text>
+  <rect x="1036" y="90" width="236" height="338" rx="12" class="plan"/>
+  <text x="1050" y="118" class="label">Phase 3</text>
+  <rect x="1176" y="101" width="86" height="24" rx="12" class="chip"/>
+  <text x="1219" y="118" class="edge mid">Planned</text>
+  <text x="1050" y="142" class="group-label">Trends and FMI</text>
+  <circle class="open" cx="1057" cy="165.5" r="6"/>
+  <text x="1071" y="170" class="item">Conformance, speed data</text>
+  <circle class="open" cx="1057" cy="190.5" r="6"/>
+  <text x="1071" y="195" class="item">fmi_min</text>
+  <circle class="open" cx="1057" cy="215.5" r="6"/>
+  <text x="1071" y="220" class="item">Antigravity adapter</text>
+  <circle class="open" cx="1057" cy="240.5" r="6"/>
+  <text x="1071" y="245" class="item">patch-relay</text>
+  <circle class="open" cx="1057" cy="265.5" r="6"/>
+  <text x="1071" y="270" class="item">Shared ADRs</text>
+  <rect x="1046" y="352" width="216" height="66" rx="9" class="goal"/>
+  <text x="1056" y="371" class="group-label">Exit criterion</text>
+  <text x="1056" y="390" class="item">Monthly regression checks</text>
+  <text x="1056" y="407" class="item">without false alarms</text>
+</svg>

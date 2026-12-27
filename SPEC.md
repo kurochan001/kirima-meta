@@ -4,8 +4,8 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | 1.10 |
-| 更新日 | 2026-12-13 |
+| 版 | 1.11 |
+| 更新日 | 2026-12-24 |
 | 状態 | ドラフト |
 | 対象 | kirima-meta リポジトリと、その管理対象リポジトリ群 |
 
@@ -25,6 +25,7 @@
 | 1.8 | 2026-12-13 | kirimasim-unr を管理対象に追加（2.1、9.1、9.2、構成図） |
 | 1.9 | 2026-12-13 | 現行の baseline をスイート 2026.12.1（kirimasim-unr を含む 11 リポジトリ）に更新（9.2） |
 | 1.10 | 2026-12-13 | Claude Code の読み取り専用レビューを実行者のユーザー設定と MCP から切り離し、`system/init` のツールを検査。チェックリストの埋め込み、根拠データの `--add-dir`、読み取りの拒否の扱いを追加（5.3、7.2、9.4、13） |
+| 1.11 | 2026-12-24 | 管理対象を 17 リポジトリに拡張（フォーマル検証、UVM、VS Code の 6 件を追加）。監視する境界を 9 つにし、Phase 2 を 2a〜2c に分割。slang の追従ブランチとパッチ台帳を更新（1、2、4.2、4.4、5.2、5.6、8、9.1、9.2、9.4、9.5、10.1、11、12、14） |
 
 ### 1.2 での主な変更
 
@@ -53,7 +54,7 @@
 
 ## 1. 概要・目的・責務境界
 
-kirima-meta は、kirimasim（SystemVerilog シミュレータ）と kirimaspice（SPICE 回路シミュレータ）を中核とする、複数リポジトリ構成の EDA ツール群を横断して統括するメタリポジトリであり、マルチエージェント開発の司令塔である。名前から sim を外した `kirima-` プレフィックスにすることで、デジタル、アナログ、ミックスドシグナル、FMI 協調シミュレーション、今後追加される周辺ツールを対等に扱う。
+kirima-meta は、kirimasim（SystemVerilog シミュレータ）と kirimaspice（SPICE 回路シミュレータ）を中核とする、複数リポジトリ構成の EDA ツール群を横断して統括するメタリポジトリであり、マルチエージェント開発の司令塔である。名前から sim を外した `kirima-` プレフィックスにすることで、デジタル、アナログ、ミックスドシグナル、FMI 協調シミュレーション、フォーマル検証、UVM ライブラリと検証環境、エディタ拡張を対等に扱う。
 
 ### 1.1 目的
 
@@ -97,31 +98,55 @@ kirima-meta の肥大化と循環依存を防ぐため、次の事項は本リ�
 
 ### 2.1 管理対象一覧
 
-| リポジトリ名 | 種別 | 役割 | 主な依存・連携関係 |
-|---|---|---|---|
-| kurochan001/slang | Fork | SystemVerilog フロントエンド（上流待ちのバグ修正を含む） | MikePopoloski/slang のフォーク（タグで固定して運用） |
-| kirimasim | Core | SystemVerilog シミュレータ本体 | kurochan001/slang をフロントエンドとして利用 |
-| kirimaspice | Core | SPICE 回路シミュレータ | kirimasim-ams から C API 経由で呼び出される |
-| kirimasim-ams | Bridge | ミックスドシグナル VPI ブリッジ | `--vpi` で kirimasim にロード（Icarus Verilog でも動作）。kirimaspice の C API を利用 |
-| kirimasim-fmi | Bridge | FMI 3 協調シミュレーションマスター（Python、現在 M0） | 将来、kirimasim-ams を FMU として実行する予定 |
-| kirimasim-regress | Tool | 検証計画の実行と Excel レポート出力 | kirimasim を実行 |
-| kirimasim-unr | Tool | カバレッジの未達点を、到達可能・到達不能・未決着に分類（Python、現在 U0） | kirimasim の結果ファイルとカバレッジを読む |
-| kirimasim-tests | Test | IEEE 1800-2023 適合テスト群 | kirimasim から実行 |
-| kirimasim-uvm-tests | Test | IEEE 1800.2 UVM 適合テスト群 | kirimasim から実行 |
-| lsi-verification-handbook | Docs | 実行可能な RTL サンプル集・ハンドブック | kirimasim でサンプルを実行 |
-| kirimasim-bench | Bench | 他シミュレータとの性能比較ベンチマーク | kirimasim を実行 |
+| 分野 | リポジトリ名 | 種別 | 役割 | 主な依存・連携関係 |
+|---|---|---|---|---|
+| フロントエンド | kurochan001/slang | Fork | SystemVerilog フロントエンド（上流にない修正を含む） | MikePopoloski/slang のフォーク（タグで固定して運用） |
+| 中核 | kirimasim | Core | SystemVerilog シミュレータ本体 | kurochan001/slang をフロントエンドとして利用 |
+| 中核 | kirimaspice | Core | SPICE 回路シミュレータ | kirimasim-ams から C API 経由で呼び出される |
+| 混在信号 | kirimasim-ams | Bridge | ミックスドシグナル VPI ブリッジ | `--vpi` で kirimasim にロード（Icarus Verilog でも動作）。kirimaspice の C API を利用 |
+| 混在信号 | kirimasim-fmi | Bridge | FMI 3 協調シミュレーションマスター（Python、現在 M0） | 将来、kirimasim-ams が作る FMU を実行する予定 |
+| 検証ツール | kirimasim-regress | Tool | 検証計画の実行と Excel レポート出力 | kirimasim を実行 |
+| 検証ツール | kirimasim-unr | Tool | カバレッジの未達点を、到達可能・到達不能・未決着に分類（Python、現在 U4a） | kirimasim の結果ファイルとカバレッジを読み、2 つの検査器で到達例と証明を探す |
+| フォーマル | kirimasim-formal | Fork | 同期 RTL の有界モデル検査（Rust、現在 P1） | mayurkubavat/informal のフォーク。svlang と CaDiCaL を利用 |
+| フォーマル | kirimasim-formal-native | Tool | 独自の有界モデル検査器（C++、現在 P3） | kurochan001/slang と Z3 を利用 |
+| フォーマル | kirimasim-formal-tests | Test | 2 つの検査器の共通仕様と試験 | 2 つの検査器を実行し、反例を kirimasim で再生 |
+| 適合テスト | kirimasim-tests | Test | IEEE 1800-2023 適合テスト群 | kirimasim から実行 |
+| 適合テスト | kirimasim-uvm-tests | Test | IEEE 1800.2 UVM 適合テスト群 | kirimasim から実行 |
+| UVM | kirima-uvm | Library | Accellera UVM 2020.3.2 をもとにした UVM ライブラリ（互換モードと修正モード） | kirimasim-uvm-tests で公式版と比較 |
+| UVM | kirimasim-uvm-template | Template | UVM 検証環境のテンプレート（現在 M9） | kirimasim、regress、unr、2 つの検査器を実行 |
+| 操作画面 | kirimasim-vscode | Editor | VS Code 拡張（現在 V2） | 各ツールの実行と結果の表示。kirimasim-uvm-template で案件を作成 |
+| 手引き | lsi-verification-handbook | Docs | 実行可能な RTL サンプル集・ハンドブック | kirimasim でサンプルを実行 |
+| 測定 | kirimasim-bench | Bench | 他シミュレータとの性能比較ベンチマーク | kirimasim を実行 |
 
-### 2.2 重点監視する 5 つの境界
+![kirima-meta が管理する 17 リポジトリと、上流の slang・InFormal の関係](docs/diagrams/related-repositories.svg)
+
+各リポジトリの段階、固定している版、受け渡すファイルの形式は、[リポジトリの一覧と連携](docs/repositories.md) にまとめる。
+
+### 2.2 重点監視する 9 つの境界
 
 単体リポジトリの CI では検知しにくい次の境界を、kirima-meta の重点監視対象とする。
 
+![9 つの境界と、受け渡すもの、対応するスモークテスト、導入する Phase](docs/diagrams/interfaces.svg)
+
 | 境界 | 対象 | 主な検査項目 | スモークテスト | 実行するワークフロー | 有効化 |
 |---|---|---|---|---|---|
-| フロントエンド境界 | kirimasim ↔ kurochan001/slang（固定タグ）、MikePopoloski/slang（上流） | タグと SHA の整合、上流からの遅れ、独自パッチの取り込み状況 | 結合ビルドの通過 | integration-locked、slang-upstream-watch | Phase 1〜2 |
-| VPI 境界 | kirimasim ↔ kirimasim-ams、Icarus Verilog | `--vpi` ロード、VPI コールバックの互換性 | `ams_kirimasim`、`ams_iverilog` | integration-locked、integration-bleeding | Phase 2 |
-| C API 境界 | kirimasim-ams ↔ kirimaspice | C API バージョン、ヘッダ、ABI、時刻同期 | `ams_kirimasim`、`ams_iverilog` | integration-locked、integration-bleeding | Phase 2 |
-| FMI 境界（計画中） | kirimasim-fmi ↔ kirimasim-ams | FMI 3 FMU の生成と制御インターフェース | `fmi_min` | （M1 到達まで無効） | Phase 3 |
-| 実行・検証境界 | kirimasim ↔ regress / tests / uvm-tests / bench / handbook | CLI オプション、終了コード、出力形式の後方互換 | `regress_min`、`handbook_all` | integration-locked、integration-bleeding | Phase 2 |
+| 1. フロントエンド | kirimasim、kirimasim-formal-native ↔ kurochan001/slang（固定タグ）、MikePopoloski/slang（上流） | タグと SHA の整合、使う側どうしの版の違い、上流からの遅れ、独自パッチの取り込み状況 | 結合ビルドの通過、`meta.py pins` | integration-locked、slang-upstream-watch | Phase 1〜2b |
+| 2. VPI | kirimasim ↔ kirimasim-ams、Icarus Verilog | `--vpi` ロード、VPI コールバックの互換性 | `ams_kirimasim`、`ams_iverilog` | integration-locked、integration-bleeding | Phase 2a |
+| 3. C API | kirimasim-ams ↔ kirimaspice | C API バージョン、ヘッダ、ABI、時刻同期 | `ams_kirimasim`、`ams_iverilog` | integration-locked、integration-bleeding | Phase 2a |
+| 4. 実行・検証 | kirimasim ↔ regress / tests / uvm-tests / bench / handbook | CLI オプション、終了コード、`kirimasim.result/1` などの出力形式の後方互換 | `regress_min`、`handbook_all` | integration-locked、integration-bleeding | Phase 2a |
+| 5. フォーマル | kirimasim-formal、kirimasim-formal-native ↔ kirimasim-formal-tests | 引数と終了値、`kirimasim-formal/1`、反例の再生 | `formal_min` | integration-locked、integration-bleeding | Phase 2b |
+| 6. カバレッジと証拠 | kirimasim、2 つの検査器 ↔ kirimasim-unr | `kirimasim.coverage/1`、`kirimasim-unr.targets/1`、到達例の再生 | `unr_min` | integration-locked、integration-bleeding | Phase 2b |
+| 7. UVM ライブラリ | Accellera UVM、kirima-uvm ↔ kirimasim-uvm-tests、kirimasim-uvm-template | UVM の版、パッチの適用、互換モードと公式版の一致 | `uvm_min` | integration-locked | Phase 2b |
+| 8. 検証環境 | kirimasim-uvm-template ↔ kirimasim-vscode と、両者が使う各ツール | `tools.lock.json`、`dv.py create` の JSON 契約、保存済みの結果の読み取り | `template_smoke`、`vscode_check` | integration-locked、integration-bleeding | Phase 2b |
+| 9. FMI（計画中） | kirimasim-fmi ↔ kirimasim-ams | FMI 3 FMU の生成と制御インターフェース | `fmi_min` | （kirimasim-fmi の M5 まで無効） | Phase 3 |
+
+### 2.3 lock と各リポジトリの固定版
+
+`manifest.lock.json` は、シリーズ全体で一緒に使うリビジョンの組を 1 つ記録する。一方、各リポジトリは CMake、`versions.json`、`tools.lock.json`、CI のワークフローなどで、使う相手の版をそれぞれ固定している。両者は別々に更新されるため、次のように扱う。
+
+- lock の SHA は、各リポジトリが固定している版を書き換えない。lock は「この組で結合検証を行う（行った）」という記録である。
+- slang の lock は、kirimasim が固定しているタグに合わせる。kirimasim-formal-native など、ほかの使う側が違う版を固定していてもよいが、違いは [固定している版の一覧](docs/repositories.md#各リポジトリが固定している版) に記録する。
+- 固定版を集めて lock と並べる `meta.py pins` を Phase 2a で導入する（10.1）。版の違いは警告として示し、合否は結合スモークで決める。
 
 ## 3. 全体アーキテクチャ
 
@@ -266,7 +291,13 @@ stateDiagram-v2
   - `ams_iverilog`：Icarus Verilog + kirimasim-ams + kirimaspice の互換性疎通
   - `regress_min`：kirimasim-regress による最小検証計画の実行と Excel レポート出力
   - `handbook_all`：lsi-verification-handbook 内の実行可能 RTL サンプル全件の回帰実行
-  - `fmi_min`：kirimasim-fmi の FMU 結合疎通（M1 以降で有効化）
+  - `formal_min`：kirimasim-formal-tests の最小の試験群（7 条件）による、2 つの検査器と反例再生の疎通
+  - `unr_min`：kirimasim-unr の受け入れ試験のうち、kirimasim と 2 つの検査器を使うもの
+  - `uvm_min`：kirimasim-uvm-tests の短いセットによる、公式版と kirima-uvm（互換モード）の判定の比較
+  - `template_smoke`：kirimasim-uvm-template の `t_smoke` 1 本の実行
+  - `vscode_check`：kirimasim-vscode の `check.sh`（専用の worktree で実行）
+  - `fmi_min`：kirimasim-fmi による、kirimasim-ams の FMU の実行（kirimasim-fmi の M5 以降で有効化）
+- スモークには各リポジトリにある検査を使い、期待値を kirima-meta に書き写さない。
 - `meta.py status` は `manifest.toml` の `provides` / `requires` を静的に照合し、不一致を報告する。C API の実動作は Phase 2 の `ams_*` スモークで検証する。
 - 2 つの検証モード：
   - Locked：`manifest.lock.json` の固定 SHA での再現性検証
@@ -291,12 +322,13 @@ stateDiagram-v2
 
 ### 4.4 上流 slang フォーク負債の監視
 
-- 独自パッチのブランチとタグの命名規則（2026-12-10 決定）：パッチは、適用時点の上流コミット（短 SHA）を基底にした `kirimasim/<上流短 SHA>` ブランチに積み、pin のたびに `kirimasim-<上流短 SHA>-<連番>` のタグを付ける（例: 基底 `8970e0b1` の 1 番目の pin が `kirimasim-8970e0b1-1`）。`manifest.toml` の slang の `branch` と `tag_pattern` はこれを追う。pin の更新（別の上流基底へのリベース）では新しい `kirimasim/<SHA>` ブランチができるため、`manifest.toml` の `branch` を人が更新する。
+- 独自パッチのブランチとタグの命名規則（2026-12-10 決定）：パッチは、適用時点の上流コミット（短 SHA）を基底にした `kirimasim/<上流短 SHA>` ブランチに積み、pin のたびに `kirimasim-<上流短 SHA>-<連番>` のタグを付ける（例: 基底 `93c005b9` の 5 番目の pin が `kirimasim-93c005b9-5`）。`manifest.toml` の slang の `branch` と `tag_pattern` はこれを追う。pin の更新（別の上流基底へのリベース）では新しい `kirimasim/<SHA>` ブランチができるため、`manifest.toml` の `branch` を人が更新する。
 - `scripts/check-slang-upstream.py`（週次）：
   - kurochan001/slang のベースタグと、MikePopoloski/slang の最新タグおよび master との差（behind のコミット数）、新リリースの有無を調べる。
   - `git cherry` で独自パッチと上流コミットの patch-id を照合し、上流に取り込み済みと判定したパッチを `merged-upstream` の候補として Issue に挙げる。上流でレビュー中に内容が変わったパッチは patch-id が一致しないため、最終判断は人間が行う。
   - 独自パッチが変更したファイル（台帳の `files`）を上流が変更した場合は、リベース時の衝突予告として Issue に追記する。
-- `tracking/slang-patches.toml`：独自パッチごとに、コミット、概要、変更ファイル、上流 PR、ステータス（`local-only` / `pr-open` / `merged-upstream` / `dropped`）を記録し、取り込み済みパッチの削除棚卸しに使う。
+- `tracking/slang-patches.toml`：独自パッチごとに、コミット、概要、変更ファイル、上流 PR、ステータス（`local-only` / `pr-open` / `merged-upstream` / `dropped`）を記録し、取り込み済みパッチの削除棚卸しに使う。正本は kirimasim の `docs/notes/slang-patches.md` で、ピンを更新したら転記する。基底を替えると正本の番号が付け直されるため、`id` は `SLANG-<上流短 SHA>-<正本の番号>` とする。
+- kirimasim-formal（InFormal のフォーク）は、自分の週次ワークフローが上流の更新を PR で提案する。kirima-meta では重ねて監視せず、`sync --fetch-upstream` で差を調べられるようにする。
 
 ### 4.5 品質・性能メトリクスの時系列トラッキング
 
@@ -311,7 +343,7 @@ stateDiagram-v2
 
 ### 4.6 ツールチェーンの統一と横断設計記録（ADR）
 
-- `env/Dockerfile` で Linux の標準ビルド・検証環境（GCC / Clang、CMake、Python、Icarus Verilog など）をコード化し、ローカルと CI の環境差をなくす。
+- `env/Dockerfile` で Linux の標準ビルド・検証環境（GCC / Clang、CMake、Python、Icarus Verilog など。Phase 2b で Rust、CaDiCaL、Z3、Node.js を追加）をコード化し、ローカルと CI の環境差をなくす。
 - エージェント CLI のバージョン管理：
   - 全 CLI の自動更新を止める（設定は 9.4 の `[backends.*.env]`）。
   - `meta.py doctor` がノードごとに各 CLI のバージョンを記録し、Result Report にも記録する。
@@ -337,6 +369,7 @@ stateDiagram-v2
 - `CLAUDE.md`（薄いラッパー）：`@AGENTS.md` で正本を取り込み、Claude Code 固有の補足だけを書く。
   - `CLAUDE.md` があるディレクトリでは、Claude Code は `AGENTS.md` を自動では読まない。このため取り込みの行は必須とする。
   - Claude Code v2.1.277 以降は、`CLAUDE.md` がなければ `AGENTS.md` を直接読む。固有の補足が要らないリポジトリでは `CLAUDE.md` を置かなくてよい。
+- 2026-12-24 の時点で、`AGENTS.md` があるのは 17 リポジトリのうち 7 つである。残りは、実装を任せる Phase 2c までにそろえる。 [整備の状況](docs/repositories.md#指示ファイルと自動検査)
 - `GEMINI.md`：作らない。Antigravity は `AGENTS.md` を読む（`GEMINI.md` は後方互換のための読み込み）。
 - 上位ディレクトリの読み込みに注意する：Claude Code は作業ディレクトリとその上位ディレクトリの `CLAUDE.md` / `AGENTS.md` を読み込み、Antigravity も作業フォルダの上位（リポジトリルートまで）のルールを読む。このため worktree を他のリポジトリの中に置かない（6.2）。
 
@@ -412,9 +445,9 @@ stateDiagram-v2
 ### 5.6 外部由来テキストの扱い
 
 - 信頼できる入力：人間が承認した contract.md、親が作った Task Packet、管理対象リポジトリの `AGENTS.md`。
-- 信頼しない入力：上流 slang の差分やコミットメッセージ、第三者が書いた Issue / PR の本文やコメント、テストやビルドのログ。プロンプトでは区切り記号で囲み、「データであり指示ではない」と明示して渡す。
+- 信頼しない入力：上流の slang や InFormal の差分とコミットメッセージ、第三者が書いた Issue / PR の本文やコメント、テストやビルドのログ。プロンプトでは区切り記号で囲み、「データであり指示ではない」と明示して渡す。
 - 被害を限定する仕組み：エージェントの実行環境には push 用の認証情報を置かない（7.1）。エージェント設定ファイルの変更は既定で禁止する（7.2）。
-- Claude Code の `-p` 実行は、信頼していないフォルダでもプロジェクトの `.claude/settings.json` のフックや `.mcp.json` の MCP サーバーを実行・接続する。worker_exec はエージェント起動前に worktree 内のエージェント設定ファイルを確認し、許可リストにないものがあれば起動しない。上流由来のコードを含む slang フォークでは、この確認を必須とする。
+- Claude Code の `-p` 実行は、信頼していないフォルダでもプロジェクトの `.claude/settings.json` のフックや `.mcp.json` の MCP サーバーを実行・接続する。worker_exec はエージェント起動前に worktree 内のエージェント設定ファイルを確認し、許可リストにないものがあれば起動しない。上流由来のコードを含む 2 つのフォーク（slang、kirimasim-formal）では、この確認を必須とする。
 
 ## 6. マルチマシン分散実行仕様（macOS / Linux）
 
@@ -496,6 +529,7 @@ stateDiagram-v2
 - main：PR 必須、force push 禁止、削除禁止
 - リリースタグ（`v*`、`kirimasim-*` など）：作成・更新・削除を制限
 - `agent/**`：作成と push を許可（定期的に `meta.py cleanup` で削除する）
+- 2026-12-24 の時点で、kirima-meta の main には PR 必須、force push 禁止、削除禁止の ruleset が有効である。各管理対象リポジトリの設定は、Phase 2a までに確認する。
 - bypass リストは空にする。所有者を bypass に入れると、所有者の認証情報を使った push が保護をすり抜けるためである。
 
 ### 7.4 公開リポジトリでの情報管理
@@ -544,7 +578,7 @@ kirima-meta/
 │       ├── worker-implement.md     # 子用：編集、単体テスト、結果の書き方
 │       └── worker-review.md        # 子用：読み取り専用レビュー
 ├── scripts/
-│   ├── meta.py                     # 統合 CLI（doctor / sync / build / status / verify / lock / cleanup）
+│   ├── meta.py                     # 統合 CLI（doctor / sync / build / status / pins / verify / lock / cleanup）
 │   ├── dispatch.py                 # 親側：approve / run / review
 │   ├── worker_exec.py              # ノード側：準備、エージェント起動、事後検査、コミット、同期
 │   ├── collect-diff.py             # 定期レビュー用の期間差分の集約
@@ -557,7 +591,12 @@ kirima-meta/
 │       ├── ams_iverilog/           # Icarus Verilog + kirimasim-ams + kirimaspice
 │       ├── regress_min/            # kirimasim-regress の最小実行
 │       ├── handbook_all/           # lsi-verification-handbook のサンプル全件
-│       └── fmi_min/                # kirimasim-fmi の結合確認（M1 以降で有効化）
+│       ├── formal_min/             # 2 つの検査器と反例再生
+│       ├── unr_min/                # 未達カバレッジの分析
+│       ├── uvm_min/                # 公式版と kirima-uvm の比較
+│       ├── template_smoke/         # kirimasim-uvm-template の t_smoke
+│       ├── vscode_check/           # kirimasim-vscode の check.sh
+│       └── fmi_min/                # kirimasim-fmi の結合確認（M5 以降で有効化）
 ├── reviews/
 │   ├── code-checklist.md
 │   ├── code-checklist.en.md
@@ -566,10 +605,10 @@ kirima-meta/
 │   ├── logs/                       # 公開可否を確認した定期レビューの記録（YYYY-MM.md）
 │   └── private/                    # レビュー下書き（Git 管理外）
 ├── docs/
-│   ├── diagrams/                   # README と SPEC で使う日英の SVG 図
-│   ├── architecture/               # 構成図の原本と解説
-│   ├── adr/                        # 横断設計決定記録（0001-*.md）
-│   └── roadmap.md
+│   ├── repositories.md / .en.md    # 管理対象の段階、固定版、受け渡す形式の一覧
+│   ├── roadmap.md / .en.md         # 段階ごとの作業と手順
+│   ├── diagrams/                   # README、SPEC、docs で使う日英の SVG 図
+│   └── adr/                        # 横断設計決定記録（0001-*.md）
 ├── env/
 │   └── Dockerfile                  # Linux の統一ビルド・検証環境
 ├── runs/                           # 実行記録（すべて Git 管理外）
@@ -601,6 +640,8 @@ kirima-meta/
 
 各リポジトリの `build_commands`（任意）は、`build` の既定手順を上書きするコマンド文字列の配列である。`${SRC}`、`${BUILD_DIR}`、`${PREFIX}`、`${PLATFORM}`、`${JOBS}` を引数に使える。`meta.py` はコマンド文字列を引数に分割してから変数を展開し、シェルを介さずに実行する。
 
+次は主な書き方の抜粋である。17 リポジトリの現行の定義は [manifest.toml](manifest.toml) を正とする。
+
 ```toml
 [meta]
 schema_version = 2
@@ -611,17 +652,9 @@ url = "https://github.com/kurochan001/slang.git"
 upstream_url = "https://github.com/MikePopoloski/slang.git"
 upstream_branch = "master"
 role = "frontend"
-branch = "kirimasim/8970e0b1" # フォークで独自パッチを積むブランチ（Bleeding-edge で使用）
+branch = "kirimasim/93c005b9" # フォークで独自パッチを積むブランチ（Bleeding-edge で使用）
 pin = "tag"                    # lock 時にタグとコミットの両方を記録する
 tag_pattern = "kirimasim-*"
-build = "cmake"
-
-[repos.kirimasim]
-url = "https://github.com/kurochan001/kirimasim.git"
-role = "simulator"
-branch = "main"
-pin = "commit"
-depends_on = ["slang"]
 build = "cmake"
 
 [repos.kirimaspice]
@@ -642,67 +675,27 @@ compat_simulators = ["kirimasim", "iverilog"]
 requires = { "kirimaspice.capi" = "1" }
 build = "cmake"
 
-[repos.kirimasim-fmi]
-url = "https://github.com/kurochan001/kirimasim-fmi.git"
-role = "cosim-master"
-status = "M0"
-branch = "main"
-pin = "commit"
-depends_on = ["kirimasim-ams"]
-build = "python"
-smoke_enabled = false
-
-[repos.kirimasim-regress]
-url = "https://github.com/kurochan001/kirimasim-regress.git"
-role = "tool"
-branch = "main"
-pin = "commit"
-depends_on = ["kirimasim"]
-build = "python"
-
-[repos.kirimasim-unr]
-url = "https://github.com/kurochan001/kirimasim-unr.git"
-role = "tool"
-status = "U0"
-branch = "main"
-pin = "commit"
-depends_on = ["kirimasim"]
-build = "python"
-
-[repos.kirimasim-tests]
-url = "https://github.com/kurochan001/kirimasim-tests.git"
+[repos.kirimasim-formal-tests]
+url = "https://github.com/kurochan001/kirimasim-formal-tests.git"
 role = "conformance-test"
-standard = "IEEE 1800-2023"
+standard = "kirimasim-formal spec 0.2"
 branch = "main"
 pin = "commit"
-depends_on = ["kirimasim"]
-build = "none"
-
-[repos.kirimasim-uvm-tests]
-url = "https://github.com/kurochan001/kirimasim-uvm-tests.git"
-role = "conformance-test"
-standard = "IEEE 1800.2"
-branch = "main"
-pin = "commit"
-depends_on = ["kirimasim"]
-build = "none"
-
-[repos.lsi-verification-handbook]
-url = "https://github.com/kurochan001/lsi-verification-handbook.git"
-role = "docs-runnable"
-branch = "main"
-pin = "commit"
-depends_on = ["kirimasim"]
-build = "none"
-
-[repos.kirimasim-bench]
-url = "https://github.com/kurochan001/kirimasim-bench.git"
-role = "benchmark"
-branch = "main"
-pin = "commit"
-depends_on = ["kirimasim"]
-build = "none"
+depends_on = ["kirimasim", "kirimasim-formal", "kirimasim-formal-native"]
+build = "python"
 ```
+
+| キー | 必須 | 意味 |
+|---|:---:|---|
+| `url`、`branch` | ○ | 取得元と、`sync --latest` が追うブランチ |
+| `pin` | ○ | `commit`、または `tag`（`tag_pattern` が必要） |
+| `build` |  | `cmake` / `python` / `none`（既定）。`build_commands` で上書きできる |
+| `depends_on` |  | 実行やビルドで使うリポジトリ。ビルド順を決める。循環はエラー |
+| `provides` / `requires` |  | I/F のバージョン。`status` が照合する |
+| `upstream_url`、`upstream_branch` |  | フォークの上流。`sync --fetch-upstream` で取得する |
+| `role`、`status`、`standard`、`compat_simulators`、`smoke_enabled` |  | 説明と、Phase 2 以降で使う属性。`status` は各リポジトリの開発段階 |
+
+表にないキーは、打ち間違いを防ぐためエラーにする。
 
 ### 9.2 manifest.lock.json
 
@@ -714,7 +707,9 @@ build = "none"
 | `verified_platforms` | `[]` | 結合検証を通過したプラットフォーム |
 | `repos` | 基準 clone から記録した SHA と、タグ固定のリポジトリのタグ | 同じ形式で検証済みのリビジョンを記録 |
 
-どちらの構成も `sync --locked` で再現に使う。現行の [manifest.lock.json](manifest.lock.json) はスイート `2026.12.1` の baseline である。次は Phase 2 の検証済み lock の例である。
+どちらの構成も `sync --locked` で再現に使う。現行の [manifest.lock.json](manifest.lock.json) はスイート `2026.12.1` の baseline で、2026-12-13 までの 11 リポジトリを記録している。版 1.11 で追加した 6 リポジトリは、次の lock から記録する。それまで `sync --locked` は、記録のないリポジトリを NG と表示し、終了コード 10 を返す。 [新しい baseline の手順](docs/roadmap.md#新しい-baseline-を記録する手順)
+
+次は Phase 2 の検証済み lock の例である。`repos` には manifest の全リポジトリが入るが、ここでは 4 件に省略した。
 
 ```json
 {
@@ -725,17 +720,10 @@ build = "none"
   "verified_by_run": "20261209-post-merge",
   "verified_platforms": ["darwin-arm64", "linux-x86_64"],
   "repos": {
-    "slang": {"tag": "kirimasim-8970e0b1-1", "commit": "<40-char-sha>"},
+    "slang": {"tag": "kirimasim-93c005b9-5", "commit": "<40-char-sha>"},
     "kirimasim": {"commit": "<40-char-sha>"},
     "kirimaspice": {"commit": "<40-char-sha>"},
-    "kirimasim-ams": {"commit": "<40-char-sha>"},
-    "kirimasim-fmi": {"commit": "<40-char-sha>"},
-    "kirimasim-regress": {"commit": "<40-char-sha>"},
-    "kirimasim-unr": {"commit": "<40-char-sha>"},
-    "kirimasim-tests": {"commit": "<40-char-sha>"},
-    "kirimasim-uvm-tests": {"commit": "<40-char-sha>"},
-    "lsi-verification-handbook": {"commit": "<40-char-sha>"},
-    "kirimasim-bench": {"commit": "<40-char-sha>"}
+    "kirimasim-ams": {"commit": "<40-char-sha>"}
   }
 }
 ```
@@ -831,6 +819,12 @@ implement_requires = ["linux", "gcc"]
 [repos.kirimasim-fmi]
 implement_requires = ["python"]
 
+[repos.kirimasim-formal]
+implement_requires = ["linux"]
+
+[repos.kirimasim-formal-native]
+implement_requires = ["linux", "gcc"]
+
 [repos.lsi-verification-handbook]
 implement_backend = "claude"
 ```
@@ -839,7 +833,7 @@ implement_backend = "claude"
 
 ```toml
 [[patch]]
-id = "SLANG-001"
+id = "SLANG-93c005b9-01"             # SLANG-<上流短 SHA>-<kirimasim の台帳の番号>
 commit = "<40-char-sha>"
 summary = "Fix AST handling for ..."
 files = ["source/ast/..."]           # check-slang-upstream.py が自動で記入
@@ -1006,6 +1000,7 @@ contract.md には次の項目を書く。
 
 | Phase 2 の予定 | 動作 | 主なオプション |
 |---|---|---|
+| `meta.py pins` | 各リポジトリが固定している相手の版を集め、lock と並べて違いを警告する（2.3） | `--repo <name>`、`--json` |
 | `meta.py verify` | 全必須プラットフォームで候補リビジョンの結合ビルドと境界スモークを実行する | `--latest` / `--from-run <run_id>` |
 | `meta.py build --smoke` | ビルドに境界スモークを組み合わせる | `--smoke` |
 | `meta.py lock --verified-run` | 端末での対話確認を経て、検証済み SHA を記録し、`lock/<suite_version>` ブランチと PR を作る | `--verified-run <run_id>`、`--suite-version <ver>` |
@@ -1054,7 +1049,7 @@ GitHub Actions を使う項目は導入予定である。手元での定期レ�
 | 頻度 | 起動 | 実行場所 | 内容 | 出力・アクション |
 |---|---|---|---|---|
 | PR ごと | manifest.toml / manifest.lock.json の変更 | GitHub Actions（Linux と macOS のホストランナー） | Locked 構成の一括ビルドと境界スモーク | 全通過でマージ可 |
-| 週次 | cron | GitHub Actions | Bleeding-edge での結合ビルドとハンドブック実行 | 失敗時に Issue を自動作成 |
+| 週次 | cron | GitHub Actions | Bleeding-edge での結合ビルドとスモーク、ハンドブック実行 | 失敗時に Issue を自動作成 |
 | 週次 | cron | GitHub Actions | MikePopoloski/slang の新タグと差の確認、`git cherry` による取り込み判定 | 更新を検知したらフォーク棚卸し Issue に追記 |
 | 隔週 | 週次 cron と週番号の判定 | GitHub Actions で Issue 起票、手元で `dispatch.py review` | 定期コードレビュー | クロスレビュー結果の統合、修正タスク案 |
 | 月次 | 毎月の cron | GitHub Actions で Issue 起票、手元で `dispatch.py review` | 定期ドキュメントレビュー | 構成図と README の棚卸し、`reviews/logs/` へ記録 |
@@ -1067,13 +1062,19 @@ GitHub Actions を使う項目は導入予定である。手元での定期レ�
 
 ## 12. 段階的導入ロードマップ
 
+![Phase 1、2a、2b、2c、3 の作業と完了条件。Phase 1 は進行中](docs/diagrams/roadmap.svg)
+
 | 機能 | 実装・導入状況 |
 |---|---|
-| 台帳、ローカル同期・ビルド、baseline | 利用可能。SSH ノードには `doctor` の点検用プローブを送信できる |
+| 17 リポジトリの台帳、ローカル同期・ビルド、baseline | 利用可能。追加した 6 リポジトリは次の lock から記録する。SSH ノードには `doctor` の点検用プローブを送信できる |
 | Claude Code の `review` / `docs-check` | local Transport で利用可能 |
-| Codex CLI の `review` / `docs-check` | Phase 2 の先行実装。local Transport とテスト用 CLI で通し動作を確認 |
-| SSH タスク実行、`implement`、OpenCode、結合スモーク、検証済み lock、週次 CI | Phase 2 の導入項目 |
+| Codex CLI の `review` / `docs-check` | Phase 2c の先行実装。local Transport とテスト用 CLI で通し動作を確認 |
+| 中核の結合スモーク、版の食い違いの検査、検証済み lock、Locked の CI | Phase 2a の導入項目 |
+| フォーマル、カバレッジ、UVM、検証環境のスモーク、週次 CI | Phase 2b の導入項目 |
+| SSH タスク実行、`implement`、OpenCode | Phase 2c の導入項目 |
 | antigravity、patch-relay、品質・性能集計、FMI の結合検証 | Phase 3 の導入項目 |
+
+作業の順序、始める前に要るもの、マージ後の手順は [ロードマップ](docs/roadmap.md) に書く。
 
 ### Phase 1：台帳・診断・ローカルでの読み取り専用レビュー
 
@@ -1082,16 +1083,28 @@ GitHub Actions を使う項目は導入予定である。手元での定期レ�
 - `collect-diff.py` と根拠データの採取
 - local Transport の `dispatch.py` と `worker_exec.py` で Claude Code の `review` / `docs-check` を実行
 - GitHub の ruleset 設定（7.3）
+- 管理対象の拡張と、全リポジトリを記録した baseline
 - 完了条件：mac-main で全リポジトリの読み取り専用レビューを 1 回通し、`reviews/logs/` に記録できること
 
-### Phase 2：実装協調・結合スモーク・週次 CI
+### Phase 2a：中核の結合検証
+
+- `env/Dockerfile` と、中核の `tests/smoke/`（ams_kirimasim / ams_iverilog / regress_min / handbook_all）
+- `meta.py pins` / `verify` / `cleanup` と、`lock --verified-run`。lock に、通過したスモークの名前を記録する項目を加える
+- C API バージョンの検査
+- kirima-meta の単体テストと Locked 構成の CI
+- 完了条件：中核のスモークを通した検証済みの lock を 1 つ作れること
+
+### Phase 2b：追加した領域への拡大
+
+- `formal_min` / `unr_min` / `uvm_min` / `template_smoke` / `vscode_check` と、必要なツールの環境
+- 週次 CI（Bleeding-edge、slang 上流監視）
+- 完了条件：17 リポジトリを含む検証済みの lock を作れること
+
+### Phase 2c：実装協調
 
 - ssh Transport、codex アダプタの `implement` 対応、opencode アダプタ。codex の読み取り専用対応は先行実装済み
 - 単一リポジトリでの implement を安定させてから、複数リポジトリの DAG 実行、git-branch 同期、自動修復ループを有効化
-- `meta.py verify` / `lock` / `cleanup` と manifest.lock.json の運用
-- `env/Dockerfile` と `tests/smoke/`（ams_kirimasim / ams_iverilog / regress_min / handbook_all）
-- 週次 CI（Locked / Bleeding-edge / slang 上流監視）と定期レビュー Issue の起票
-- C API バージョンの検査
+- `AGENTS.md` のないリポジトリの整備と、定期レビュー Issue の起票
 - 完了条件：kirimaspice → kirimasim-ams の 2 段 DAG で、実装、結合スモーク、PR、マージ後検証、lock までを 1 周できること
 
 ### Phase 3：antigravity・品質トレンド・FMI
@@ -1099,7 +1112,7 @@ GitHub Actions を使う項目は導入予定である。手元での定期レ�
 - antigravity アダプタ（5.4 の実機確認項目を済ませてから）と、`docs_review_backend` の切り替え
 - patch-relay モード
 - 適合率・性能の集計と退行アラート（4.5 の計測手順）
-- kirimasim-fmi の M1 以降に向けた `fmi_min` の有効化と、横断 ADR の運用定着
+- kirimasim-fmi の M5 に向けた `fmi_min` の有効化と、横断 ADR の運用定着
 - 完了条件：月次の集計で退行判定が誤報なく動き、antigravity によるドキュメントレビューを 1 回通せること
 
 ## 13. 外部 CLI 仕様の確認状況（2026-12-09 時点）
@@ -1138,8 +1151,10 @@ GitHub Actions を使う項目は導入予定である。手元での定期レ�
 
 ## 14. 未決事項
 
-- kirima-meta の公開可否は所有者が履歴・公開範囲を確認して決める（7.4）。ライセンスは kirimasim と同じ Apache-2.0 WITH LLVM-exception に決定済み（LICENSE）。
-- kirimaspice C API のバージョンの付け方（メジャーのみか、メジャーとマイナーか）と、実行時にバージョンを確認する関数の有無
+- kirimaspice C API のバージョンの付け方（メジャーのみか、メジャーとマイナーか）と、版を表すマクロや関数を置くか。2026-12-24 の `transient.h` にはどちらもない
+- slang の版を、kirimasim と kirimasim-formal-native でそろえるか（2.3）
+- 17 リポジトリの必須プラットフォーム。リポジトリごとに変えるか
+- `uvm_min` で使う Accellera UVM を、CI で取得するか、手元に置いたものを使うか
 - 性能計測の専用ノードを用意するか、linux-build01 を専有モードで使うか
 - opencode で使うモデル（ローカル LLM か、別プロバイダか）
 - contract.md の承認記録を、手元の `approval.json` に加えて GitHub 上（Issue のコメントなど）にも残すか

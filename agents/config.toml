@@ -71,5 +71,11 @@ implement_requires = ["linux", "gcc"]
 [repos.kirimasim-fmi]
 implement_requires = ["python"]
 
+[repos.kirimasim-formal]
+implement_requires = ["linux"]       # README が確認済みとしているのは Linux x86-64
+
+[repos.kirimasim-formal-native]
+implement_requires = ["linux", "gcc"]
+
 [repos.lsi-verification-handbook]
 implement_backend = "claude"

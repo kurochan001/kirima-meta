@@ -16,6 +16,8 @@ Use this checklist for read-only code reviews with `mode = "review"`. Cite the r
 - Struct layout changes that affect ABI compatibility.
 - Changes to VPI callback registration and removal.
 - Agreement with the kirimaspice C API version in `provides` and `requires`.
+- Changes to fields or meanings in JSON exchanged between repositories, such as `kirimasim.result/1`, `kirimasim.coverage/1`, and `kirimasim-formal/1`, without a version increase. [Formats](../docs/repositories.en.md#file-formats-exchanged-between-repositories)
+- Readers that could mistake a checker's exit code or verdict, such as `BOUNDED_SAFE` or `INCONCLUSIVE`, for a proof.
 
 ## 3. Error handling conventions
 
