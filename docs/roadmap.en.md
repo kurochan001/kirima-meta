@@ -24,24 +24,23 @@ Status: in progress.
 | Read-only reviews with Claude Code and Codex CLI | Done | — |
 | Protection of main in kirima-meta | Done | Settings of the other repositories and of release tags have not been checked |
 | Extension to 17 repositories | Done | — |
-| Addition of kirimasim-uvm-builder (18 repositories) | Done in this revision | Merge |
-| New baseline | Not started | A person runs `lock --baseline` |
+| Addition of kirimasim-uvm-builder (18 repositories) | Done | — |
+| New baseline | Done (suite `2026.12.2`, 2026-12-27, 18 repositories) | — |
 | One review of every repository | Not started | Place the approved record in `reviews/logs/` |
 
 ### Recording a new baseline
 
-A person runs these commands locally after the extension is merged. Agents do not run `lock`.
+A person runs these commands locally whenever a new baseline is needed, for example after the managed repositories change. Agents do not run `lock`. Suite `2026.12.2` was recorded this way on 2026-12-27.
 
 ```bash
 python3 scripts/meta.py doctor
 python3 scripts/meta.py sync --latest
 python3 scripts/meta.py status
 python3 scripts/meta.py build --dry-run
-python3 scripts/meta.py lock --baseline --suite-version 2026.12.2
+python3 scripts/meta.py lock --baseline --suite-version <next-version>
 ```
 
-- On 2026-12-24 the head of the slang branch `kirimasim/93c005b9` in `manifest.toml` is the commit tagged `kirimasim-93c005b9-5`. If the branch has moved ahead, select a tag with `--ref slang=<tag>`.
-- Until the lock is updated, `sync --locked` reports NG for the seven added repositories and returns exit code 10. The original 11 repositories are synchronized as recorded.
+- For slang, check that the head of the branch `kirimasim/93c005b9` in `manifest.toml` is a tagged commit. On 2026-12-27 it was the commit tagged `kirimasim-93c005b9-14`. If the branch has moved ahead, select a tag with `--ref slang=<tag>`.
 
 ### First full review
 

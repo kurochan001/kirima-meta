@@ -51,7 +51,7 @@ Keep machine-specific settings, credentials, and run logs private. External agen
 | Record an unverified baseline | Confirm in a terminal and record the SHAs and required tags of the base clones | `meta.py lock --baseline` |
 | Automate integration verification and implementation | Phase 2 and later cover `pins`, `verify`, `cleanup`, SSH task execution, `implement`, and weekly CI | [Roadmap](docs/roadmap.en.md) |
 
-Suite `2026.12.1` is an unverified baseline (`baseline: true`) of the 11 repositories managed up to 2026-12-13. Use `sync --locked` to reproduce it. The seven repositories added since then are reported as NG until the next baseline is recorded. Establishing a Known Good configuration requires post-merge integration verification. [Current lock](manifest.lock.json) · [Lock specification](SPEC.en.md#92-manifestlockjson)
+Suite `2026.12.2` is an unverified baseline (`baseline: true`) of all 18 repositories as of 2026-12-27. Use `sync --locked` to reproduce it. Establishing a Known Good configuration requires post-merge integration verification. [Current lock](manifest.lock.json) · [Lock specification](SPEC.en.md#92-manifestlockjson)
 
 ## Running periodic reviews
 

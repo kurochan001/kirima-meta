@@ -24,24 +24,23 @@
 | Claude Code と Codex CLI の読み取り専用レビュー | 完了 | — |
 | kirima-meta の main の保護 | 完了 | 各リポジトリとリリースタグの設定は未確認 |
 | 17 リポジトリへの拡張 | 完了 | — |
-| kirimasim-uvm-builder の追加（18 件） | この改訂で完了 | マージ |
-| 新しい baseline | 未着手 | 人が `lock --baseline` を実行する |
+| kirimasim-uvm-builder の追加（18 件） | 完了 | — |
+| 新しい baseline | 完了（スイート `2026.12.2`、2026-12-27、18 件） | — |
 | 全リポジトリのレビューを 1 回 | 未着手 | 公開してよい記録を `reviews/logs/` に載せる |
 
 ### 新しい baseline を記録する手順
 
-この拡張をマージした後、人が手元で実行します。エージェントは `lock` を実行しません。
+管理対象を変えたときなど、新しい baseline が必要になったら人が手元で実行します。エージェントは `lock` を実行しません。2026-12-27 にこの手順でスイート `2026.12.2` を記録しました。
 
 ```bash
 python3 scripts/meta.py doctor
 python3 scripts/meta.py sync --latest
 python3 scripts/meta.py status
 python3 scripts/meta.py build --dry-run
-python3 scripts/meta.py lock --baseline --suite-version 2026.12.2
+python3 scripts/meta.py lock --baseline --suite-version <次の版>
 ```
 
-- slang は `manifest.toml` のブランチ `kirimasim/93c005b9` の先頭が、タグ `kirimasim-93c005b9-5` と同じコミットです（2026-12-24）。先頭が進んでいたら、`--ref slang=<タグ>` でタグに合わせます。
-- lock を更新するまで、`sync --locked` は追加した 7 リポジトリを NG と表示し、終了コード 10 を返します。以前からの 11 リポジトリは記録どおりに同期されます。
+- slang は、`manifest.toml` のブランチ `kirimasim/93c005b9` の先頭がタグの付いたコミットであることを確かめます。2026-12-27 は、先頭がタグ `kirimasim-93c005b9-14` と同じでした。先頭が進んでいたら、`--ref slang=<タグ>` でタグに合わせます。
 
 ### 最初の全件レビュー
 

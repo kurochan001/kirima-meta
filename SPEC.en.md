@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.13 |
+| Version | 1.14 |
 | Updated | 2026-12-27 |
 | Status | Draft |
 | Scope | kirima-meta and its managed repositories |
@@ -28,6 +28,7 @@ The Japanese specification is the source of record. The roadmap shows which feat
 | 1.11 | 2026-12-24 | Extended the managed set to 17 repositories by adding six for formal verification, UVM, and VS Code. Defined nine interfaces to monitor and split Phase 2 into 2a–2c. Updated the tracked slang branch and patch register (sections 1, 2, 4.2, 4.4, 5.2, 5.6, 8, 9.1, 9.2, 9.4, 9.5, 10.1, 11, 12, and 14) |
 | 1.12 | 2026-12-27 | Required private vulnerability reporting, secret scanning with push protection, and Dependabot alerts in every repository, and recorded the status on 2026-12-27 (section 7.3) |
 | 1.13 | 2026-12-27 | Added kirimasim-uvm-builder, so all 18 public repositories except kirima-meta are now managed (sections 2.1, 5.2, 7.3, 9.1, 9.2, 12 and 14, the structure diagram and the build order diagram) |
+| 1.14 | 2026-12-27 | Updated the current baseline to suite 2026.12.2, covering all 18 repositories (sections 9.2 and 12) |
 
 ### Main changes in 1.2
 
@@ -680,7 +681,7 @@ Keys outside this table are errors, which catches misspellings.
 | `verified_platforms` | `[]` | Platforms that passed integration verification |
 | `repos` | SHAs from the base clones and tags for tag-pinned repositories | Verified revisions in the same format |
 
-Use `sync --locked` to reproduce either configuration. The current `manifest.lock.json` is the baseline for suite `2026.12.1` and records the 11 repositories managed up to 2026-12-13. The seven repositories added in versions 1.11 and 1.13 will be recorded in the next lock. Until then, `sync --locked` reports NG for repositories without a record and returns exit code 10. [Current lock](manifest.lock.json) · [Recording a new baseline](docs/roadmap.en.md#recording-a-new-baseline)
+Use `sync --locked` to reproduce either configuration. The current `manifest.lock.json` is the baseline for suite `2026.12.2` and records all 18 repositories as of 2026-12-27. [Current lock](manifest.lock.json) · [Recording a new baseline](docs/roadmap.en.md#recording-a-new-baseline)
 
 The example below shows a Phase 2 verified lock. `repos` contains every repository in the manifest and is shortened to four entries here.
 
@@ -1041,7 +1042,7 @@ The GitHub Actions entries below are planned. Use the local review procedure for
 
 | Feature | Status |
 |---|---|
-| Inventory of 18 repositories, local sync and build, baseline | Available. The seven added repositories will be recorded in the next lock. Doctor can also send a probe to SSH nodes |
+| Inventory of 18 repositories, local sync and build, baseline | Available. Suite 2026.12.2 records all 18 repositories as a baseline. Doctor can also send a probe to SSH nodes |
 | Claude Code `review` / `docs-check` | Available through local transport |
 | Codex CLI `review` / `docs-check` | Early Phase 2c feature. Tested end to end with local transport and a fixture CLI |
 | Core integration smoke tests, version pin check, verified lock, Locked CI | Phase 2a rollout |
