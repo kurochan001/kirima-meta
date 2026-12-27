@@ -4,8 +4,8 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | 1.11 |
-| 更新日 | 2026-12-24 |
+| 版 | 1.12 |
+| 更新日 | 2026-12-27 |
 | 状態 | ドラフト |
 | 対象 | kirima-meta リポジトリと、その管理対象リポジトリ群 |
 
@@ -26,6 +26,7 @@
 | 1.9 | 2026-12-13 | 現行の baseline をスイート 2026.12.1（kirimasim-unr を含む 11 リポジトリ）に更新（9.2） |
 | 1.10 | 2026-12-13 | Claude Code の読み取り専用レビューを実行者のユーザー設定と MCP から切り離し、`system/init` のツールを検査。チェックリストの埋め込み、根拠データの `--add-dir`、読み取りの拒否の扱いを追加（5.3、7.2、9.4、13） |
 | 1.11 | 2026-12-24 | 管理対象を 17 リポジトリに拡張（フォーマル検証、UVM、VS Code の 6 件を追加）。監視する境界を 9 つにし、Phase 2 を 2a〜2c に分割。slang の追従ブランチとパッチ台帳を更新（1、2、4.2、4.4、5.2、5.6、8、9.1、9.2、9.4、9.5、10.1、11、12、14） |
+| 1.12 | 2026-12-27 | GitHub のセキュリティ機能（非公開の脆弱性報告、秘密情報のスキャンと push protection、Dependabot alerts）を全リポジトリで有効にする方針と、2026-12-27 時点の状況を追加（7.3） |
 
 ### 1.2 での主な変更
 
@@ -531,6 +532,14 @@ stateDiagram-v2
 - `agent/**`：作成と push を許可（定期的に `meta.py cleanup` で削除する）
 - 2026-12-24 の時点で、kirima-meta の main には PR 必須、force push 禁止、削除禁止の ruleset が有効である。各管理対象リポジトリの設定は、Phase 2a までに確認する。
 - bypass リストは空にする。所有者を bypass に入れると、所有者の認証情報を使った push が保護をすり抜けるためである。
+
+各管理対象リポジトリと kirima-meta で、次のセキュリティ機能も有効にする。フォーク（slang、kirimasim-formal）も対象とする。
+
+- 非公開の脆弱性報告（private vulnerability reporting）：未修正の脆弱性を公開 Issue に書かずに報告してもらう窓口にする（[SECURITY.md](SECURITY.md)）
+- 秘密情報のスキャン（secret scanning）と push protection：履歴に残った認証情報を検出し、認証情報を含む push を止める
+- Dependabot alerts：依存パッケージの既知の脆弱性を通知する
+- 2026-12-27 の時点で、kirima-meta と 17 の管理対象リポジトリのすべてで、上の 3 つが有効である。修正 PR を自動で作る Dependabot security updates は有効にしていない。
+- 管理対象にリポジトリを加えるときは、ruleset と合わせてこれらの設定も確認する。確認には `gh api repos/<owner>/<repo>` の `security_and_analysis`、`gh api repos/<owner>/<repo>/private-vulnerability-reporting`、`gh api repos/<owner>/<repo>/vulnerability-alerts`（有効なら 204）を使う。
 
 ### 7.4 公開リポジトリでの情報管理
 
