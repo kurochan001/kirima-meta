@@ -2,7 +2,7 @@
   <!-- Copyright (c) 2026 The kirimasim Authors -->
   <!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
   <title id="title">kirima-meta roadmap</title>
-  <desc id="description">The five stages of kirima-meta. Phase 1 is in progress. The inventory and builds, read-only reviews, main branch protection and the extension to 17 repositories are done, while a new baseline and one full review remain. Phase 2a adds integration verification for the core, 2b extends it to the added areas, 2c coordinates implementation, and Phase 3 covers quality trends, FMI and antigravity. The exit criterion is shown under each stage.</desc>
+  <desc id="description">The five stages of kirima-meta. Phase 1 is in progress. The inventory and builds, read-only reviews, main branch protection and the extension to 19 repositories are done, while a new baseline and one full review remain. Phase 2a adds integration verification for the core, 2b extends it to the added areas, 2c coordinates implementation, and Phase 3 covers quality trends, FMI and antigravity. The exit criterion is shown under each stage.</desc>
   <style>
     text { font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans CJK JP", "Yu Gothic", sans-serif; fill: #152a37; }
     .heading { font-size: 26px; font-weight: 700; }
@@ -42,7 +42,7 @@
 
   <rect x="1" y="1" width="1298" height="450" rx="18" fill="#fff" stroke="#e0e8ec"/>
   <text x="28" y="42" class="heading">kirima-meta roadmap</text>
-  <text x="28" y="68" class="note">As of 2026-12-24. Work proceeds from left to right. Filled marks are done and open marks remain.</text>
+  <text x="28" y="68" class="note">As of 2026-12-30. Work proceeds from left to right. Filled marks are done and open marks remain.</text>
 
   <rect x="28" y="90" width="236" height="338" rx="12" class="run"/>
   <text x="42" y="118" class="label">Phase 1</text>
@@ -62,7 +62,7 @@
   <text x="63" y="237" class="item">Protection of main here</text>
   <circle class="ok" cx="49" cy="257.5" r="6"/>
   <path d="M46 257.5 l2.2 2.4 l4 -4.6" fill="none" stroke="#fff" stroke-width="1.7"/>
-  <text x="63" y="262" class="item">Extension to 17 repositories</text>
+  <text x="63" y="262" class="item">Extension to 19 repositories</text>
   <circle class="open" cx="49" cy="282.5" r="6"/>
   <text x="63" y="287" class="item">New baseline (by a person)</text>
   <circle class="open" cx="49" cy="307.5" r="6"/>
@@ -111,7 +111,7 @@
   <rect x="542" y="352" width="216" height="66" rx="9" class="goal"/>
   <text x="552" y="371" class="group-label">Exit criterion</text>
   <text x="552" y="390" class="item">A verified lock covering</text>
-  <text x="552" y="407" class="item">all 17 repositories</text>
+  <text x="552" y="407" class="item">all 19 repositories</text>
   <rect x="784" y="90" width="236" height="338" rx="12" class="plan"/>
   <text x="798" y="118" class="label">Phase 2c</text>
   <rect x="924" y="101" width="86" height="24" rx="12" class="chip"/>

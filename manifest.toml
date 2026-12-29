@@ -10,7 +10,7 @@
 #   使えるプレースホルダ: ${SRC} ${BUILD_DIR} ${PREFIX} ${PLATFORM} ${JOBS}
 #   例: build_commands = ["cmake --preset release -S ${SRC} -B ${BUILD_DIR}", "cmake --build ${BUILD_DIR} -j ${JOBS}"]
 # - depends_on: 実行やビルドで使うリポジトリ。各リポジトリが固定している版は SPEC.md 2.3 を参照。
-# - status: 各リポジトリの開発段階（表示用。2026-12-24 時点）
+# - status: 各リポジトリの開発段階（表示用。確認日は docs/repositories.md を参照）
 # - provides / requires: I/F のバージョン（Phase 2 から結合スモークでも検査。今は meta.py status で静的に照合）
 
 [meta]
@@ -183,3 +183,16 @@ branch = "main"
 pin = "commit"
 depends_on = ["kirimasim", "kirimasim-uvm-template"]  # make integration で使う。kirimasim-vscode は利用者が使う画面で、ビルドと試験には使わない
 build = "python"             # scripts/ と tests/ の Python を確かめる。make standalone は dist/ を書き換えるので使わない
+
+# DDR4 コントローラの UVM 検証でシリーズの実用性を評価する。テンプレートは作成元。
+[repos.kirimasim-uvm-ddr]
+url = "https://github.com/kurochan001/kirimasim-uvm-ddr.git"
+role = "example"
+status = "D6"
+branch = "main"
+pin = "commit"
+depends_on = [
+  "kirimasim", "kirimasim-regress", "kirimasim-unr",
+  "kirimasim-formal", "kirimasim-formal-native",
+]
+build = "python"             # Python の構文だけを確認する。DDR4 の検証は案件側で実行する
