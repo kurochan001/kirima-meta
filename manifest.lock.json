@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "suite_version": "2026.12.2",
-  "locked_at": "2026-12-27T13:44:45+09:00",
+  "suite_version": "2026.12.3",
+  "locked_at": "2026-12-30T00:29:52+09:00",
   "baseline": true,
   "verified_by_run": null,
   "verified_platforms": [],
@@ -10,14 +10,14 @@
       "commit": "7f1b31b311b6d61b5505e2781ed36eab21701e78"
     },
     "kirimaspice": {
-      "commit": "80f788453ed29997790c3e73ac60ac1ac8e16bfa"
+      "commit": "f8c608d74a9828580958896321e1cd4126d04933"
     },
     "slang": {
-      "commit": "03ba71723e28c2addb445f2fe2e202a8455275a1",
-      "tag": "kirimasim-93c005b9-14"
+      "commit": "9ab65473c609d8795d266ed3d085b7756dca42c5",
+      "tag": "kirimasim-93c005b9-15"
     },
     "kirimasim": {
-      "commit": "8b88934888ecbbfa5dbd49eefc22ad0f48f3e01e"
+      "commit": "7bcf3120fba1a56af7074f81d958527b20958a60"
     },
     "kirimasim-ams": {
       "commit": "533031e3006de679ade18dd5bfd6e4dc80c1927e"
@@ -29,7 +29,7 @@
       "commit": "d5ee92c97ff485f94c7f5a209ece2ae0ce122bc5"
     },
     "kirimasim-formal-native": {
-      "commit": "138922bf16fd1c1a1e0103477d4eccd61b467290"
+      "commit": "ea9a90ea11b7446ada427099ba522d399289fb69"
     },
     "kirimasim-formal-tests": {
       "commit": "c9e3f43bf2352bf721c2f16d36f7e3c64b63e2db"
@@ -38,28 +38,31 @@
       "commit": "33024fa04ebf0701766971a996782804075c6a15"
     },
     "kirimasim-tests": {
-      "commit": "376fa94f77a033ad331fe6b0a9d21a9719ea9ff7"
+      "commit": "6b2105298d294ccf01641e5559e5010bf74393ce"
     },
     "kirimasim-unr": {
       "commit": "cf3d3e5efe5621d264d07d0b3efbf0c80fad0c7b"
     },
+    "kirimasim-uvm-ddr": {
+      "commit": "3f59f81e57b59e90ce920d151a672fa1df61d7bb"
+    },
     "kirimasim-uvm-template": {
-      "commit": "fae6a85e4fe20187de8c3440301fa32ed024003c"
+      "commit": "acbef59ddd4769abb7bdedf8687a0715ff66a409"
     },
     "kirimasim-uvm-builder": {
       "commit": "00df755e2bbf2437ab4219f5974b42d1837896ac"
     },
     "kirimasim-uvm-tests": {
-      "commit": "d70d4cfe68618c05d96972d7f46de205747e0682"
+      "commit": "d0658e663c7a9997c33f264c0ce0c84c7df4a4b8"
     },
     "kirima-uvm": {
       "commit": "4ca20fd91d565395c747197e09e8ef04e6a2c479"
     },
     "kirimasim-vscode": {
-      "commit": "4330615b9feba48fc662d059e9035d82dbac4cfb"
+      "commit": "b90b03bb928c083525f82abb595570416c47c4bf"
     },
     "lsi-verification-handbook": {
-      "commit": "0461961b9b6ce4992b67b3dc4f09487ca0378eee"
+      "commit": "affc0b2ef950b20a3215d2fd6978d7621a86fd2d"
     }
   }
 }

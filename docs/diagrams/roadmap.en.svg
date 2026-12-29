@@ -2,7 +2,7 @@
   <!-- Copyright (c) 2026 The kirimasim Authors -->
   <!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
   <title id="title">kirima-meta roadmap</title>
-  <desc id="description">The five stages of kirima-meta. Phase 1 is in progress. The inventory and builds, read-only reviews, main branch protection and the extension to 19 repositories are done, while a new baseline and one full review remain. Phase 2a adds integration verification for the core, 2b extends it to the added areas, 2c coordinates implementation, and Phase 3 covers quality trends, FMI and antigravity. The exit criterion is shown under each stage.</desc>
+  <desc id="description">The five stages of kirima-meta. Phase 1 is in progress. The inventory and builds, read-only reviews, main branch protection, the extension to 19 repositories, and the new baseline are complete. One full review remains. Phase 2a adds integration verification for the core, 2b extends it to the added areas, 2c coordinates implementation, and Phase 3 covers quality trends, FMI and antigravity. The exit criterion is shown under each stage.</desc>
   <style>
     text { font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans CJK JP", "Yu Gothic", sans-serif; fill: #152a37; }
     .heading { font-size: 26px; font-weight: 700; }
@@ -63,8 +63,9 @@
   <circle class="ok" cx="49" cy="257.5" r="6"/>
   <path d="M46 257.5 l2.2 2.4 l4 -4.6" fill="none" stroke="#fff" stroke-width="1.7"/>
   <text x="63" y="262" class="item">Extension to 19 repositories</text>
-  <circle class="open" cx="49" cy="282.5" r="6"/>
-  <text x="63" y="287" class="item">New baseline (by a person)</text>
+  <circle class="ok" cx="49" cy="282.5" r="6"/>
+  <path d="M46 282.5 l2.2 2.4 l4 -4.6" fill="none" stroke="#fff" stroke-width="1.7"/>
+  <text x="63" y="287" class="item">Baseline 2026.12.3</text>
   <circle class="open" cx="49" cy="307.5" r="6"/>
   <text x="63" y="312" class="item">One review of every repository</text>
   <rect x="38" y="352" width="216" height="66" rx="9" class="goal"/>

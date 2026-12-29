@@ -12,7 +12,7 @@
 
 ## 一覧
 
-| 分野 | リポジトリ | 役割 | 現在の段階 | 次の段階 |
+| 分野 | リポジトリ | 役割 | 調査時点の段階 | 次の段階 |
 |---|---|---|---|---|
 | フロントエンド | [slang](https://github.com/kurochan001/slang) | 上流 slang のフォーク | 上流 `93c005b9` に独自パッチ 58 件（タグ `kirimasim-93c005b9-5`） | 上流への報告（55 件を保留中） |
 | 中核 | [kirimasim](https://github.com/kurochan001/kirimasim) | SystemVerilog シミュレータ | P0〜P7 を完了。README の最新版は 0.7.2 | P15（同期 RTL の高速化）と P16（アサーションと言語の残り）が進行中 |
@@ -84,19 +84,19 @@ kirimasim-uvm-ddr では、AXI4 ポートを持つ `ddr_mc` を題材に、実�
 
 ## 各リポジトリが固定している版
 
-各リポジトリは、使う相手の版をそれぞれ決めています。kirima-meta の lock とは別に決まるので、食い違いが起こります。
+スイート `2026.12.3` のソースで、各リポジトリが指定する依存先の版を確認しました。これらの版は kirima-meta の lock と異なる場合があります。
 
 | 固定する側 | 相手 | 版 | 決めている場所 |
 |---|---|---|---|
-| kirimasim | slang | `kirimasim-93c005b9-5`（`56f69139`） | `cmake/Dependencies.cmake` |
+| kirimasim | slang | `kirimasim-93c005b9-15`（`9ab65473`） | `cmake/Dependencies.cmake` |
 | kirimasim-formal-native | slang | `kirimasim-8970e0b1-1`（`1340a98f`） | `CMakeLists.txt` |
 | kirimasim-formal-native | formal-tests | `43058a89` | `.github/workflows/native.yml` |
 | kirimasim-formal-tests | kirimasim | `2772e55f` | `versions.json` |
 | kirimasim-formal-tests | formal、formal-native | `97fcdeb5`、`2d85e596` | `versions.json` |
 | kirimasim-ams | kirimasim | `v0.5.0`（`ec31382c`）。Nightly は `main` | `.github/workflows/ci.yml`、`nightly.yml` |
 | kirimasim-ams | kirimaspice | `60c52d5b`。Nightly は `main` | 同上 |
-| kirimasim-bench | kirimasim | `v0.6.1`（`fe2d808d`） | `simulators/lock.toml` |
-| kirimasim-uvm-template | kirimasim | `v0.7.1`（`e7a1e0c8`） | `tools.lock.json` |
+| kirimasim-bench | kirimasim | `v0.7.1`（`e7a1e0c8`） | `simulators/lock.toml` |
+| kirimasim-uvm-template | kirimasim | `v0.7.4`（`52b90da9`） | `tools.lock.json` |
 | kirimasim-uvm-template | formal、formal-native | `5cca4536`、`1cecfc14` | `tools.lock.json` |
 | kirimasim-uvm-template | regress、unr、vscode | `ee3f6afd`、`c29566a7`、`19292db8` | `tools.lock.json` |
 | kirimasim-uvm-builder | kirimasim-uvm-template | `1f7377a7` | `.github/workflows/ci.yml` |
@@ -109,36 +109,38 @@ kirimasim-uvm-ddr では、AXI4 ポートを持つ `ddr_mc` を題材に、実�
 この表から、次の食い違いが分かります。
 
 - slang が 2 つの版に分かれています。 kirimasim は 2026-12-17 の上流を基底にした版へ移りましたが、kirimasim-formal-native は前の版のままです。既存の kirimasim のビルドを使う手順（`KIRIMASIM_BUILD`）は、slang の SHA が一致しないと設定時に止まります。
-- 表には kirimasim の固定版が 5 つあります。`v0.5.0`、`v0.6.1`、`2772e55f`、`v0.7.1` と、DDR が使う `v0.7.5` です。
+- 表には kirimasim の固定版が 5 つあります。`v0.5.0`、`2772e55f`、`v0.7.1`、`v0.7.4` と、DDR が使う `v0.7.5` です。
 - 2 つの検査器の版が、formal-tests と uvm-template で違います。 共通試験に合格した版と、テンプレートが使う版が同じではありません。
 
 版の違いは、それだけでは誤りではありません。検証済みの組み合わせを決めるには、同じ版の組で結合テストを通す必要があります。版を集めて並べる検査は、Phase 2a の `meta.py pins` として計画しています。[ロードマップ](roadmap.md#phase-2a中核の結合検証)
 
 ## 現在の lock との差
 
-スイート `2026.12.2` は、2026-12-27 時点の 18 リポジトリを記録した未検証の baseline です（`baseline: true`）。次の baseline までは、[同期手順](../README.ja.md#はじめかた)のように DDR の参照先を別途指定します。
+スイート `2026.12.3` は、2026-12-30 に 19 件すべての追従ブランチ（slang は `kirimasim/93c005b9`、ほかは `main`）から記録した未検証の baseline です（`baseline: true`）。前回の `2026.12.2` と比べて DDR が加わり、既存の 9 件の版が進み、9 件は同じです。
 
-| リポジトリ | lock | 備考 |
+`sync --locked` は 19 件のソースを同期します。各リポジトリが指定する依存ツールの版はそのままです。たとえば、DDR の `tools.lock.json` は kirimasim `v0.7.5`（`632a8c0b`）を指定しています。今回の baseline は、それより 125 コミット先の `7bcf3120` を記録しています。
+
+| リポジトリ | 今回の SHA | 前回の SHA |
 |---|---|---|
-| slang | `03ba7172` | タグ `kirimasim-93c005b9-14` |
-| kirimasim | `8b889348` |  |
-| kirimaspice | `80f78845` |  |
-| kirimasim-ams | `533031e3` | 2026.12.1 と同じ |
-| kirimasim-fmi | `d5ee92c9` | 2026.12.1 と同じ |
-| kirimasim-regress | `33024fa0` |  |
-| kirimasim-unr | `cf3d3e5e` |  |
-| kirimasim-formal | `7f1b31b3` |  |
-| kirimasim-formal-native | `138922bf` |  |
-| kirimasim-formal-tests | `c9e3f43b` |  |
-| kirimasim-tests | `376fa94f` |  |
-| kirimasim-uvm-tests | `d70d4cfe` |  |
-| kirima-uvm | `4ca20fd9` |  |
-| kirimasim-uvm-template | `fae6a85e` |  |
-| kirimasim-uvm-builder | `00df755e` |  |
-| kirimasim-uvm-ddr | — | 次の baseline で追加 |
-| kirimasim-vscode | `4330615b` |  |
-| kirimasim-bench | `4dcde25a` |  |
-| lsi-verification-handbook | `0461961b` |  |
+| slang | `9ab65473` (`kirimasim-93c005b9-15`) | `03ba7172` (`kirimasim-93c005b9-14`) |
+| kirimasim | `7bcf3120` | `8b889348` |
+| kirimaspice | `f8c608d7` | `80f78845` |
+| kirimasim-ams | `533031e3` | 変更なし |
+| kirimasim-fmi | `d5ee92c9` | 変更なし |
+| kirimasim-regress | `33024fa0` | 変更なし |
+| kirimasim-unr | `cf3d3e5e` | 変更なし |
+| kirimasim-formal | `7f1b31b3` | 変更なし |
+| kirimasim-formal-native | `ea9a90ea` | `138922bf` |
+| kirimasim-formal-tests | `c9e3f43b` | 変更なし |
+| kirimasim-tests | `6b210529` | `376fa94f` |
+| kirimasim-uvm-tests | `d0658e66` | `d70d4cfe` |
+| kirima-uvm | `4ca20fd9` | 変更なし |
+| kirimasim-uvm-template | `acbef59d` | `fae6a85e` |
+| kirimasim-uvm-builder | `00df755e` | 変更なし |
+| kirimasim-uvm-ddr | `3f59f81e` | 新規 |
+| kirimasim-vscode | `b90b03bb` | `4330615b` |
+| kirimasim-bench | `4dcde25a` | 変更なし |
+| lsi-verification-handbook | `affc0b2e` | `0461961b` |
 
 最新の差は `python3 scripts/meta.py status --fetch` で確かめられます。新しい baseline の作り方は[ロードマップ](roadmap.md#新しい-baseline-を記録する手順)にあります。
 

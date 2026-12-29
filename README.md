@@ -34,7 +34,7 @@ The stage of each project, the versions it pins, and the file formats it exchang
 
 ![Five stages from Phase 1 to Phase 3, with Phase 1 in progress](docs/diagrams/roadmap.en.svg)
 
-The next steps are a baseline of all 19 repositories and one review of each. Integration verification then starts with the core. [Order of work and exit criteria](docs/roadmap.en.md)
+The next step is a first read-only review of all 19 repositories. Integration verification then starts with the core. [Order of work and exit criteria](docs/roadmap.en.md)
 
 ## Public scope and security
 
@@ -52,7 +52,7 @@ Keep machine-specific settings, credentials, and run logs private. External agen
 | Record an unverified baseline | Confirm in a terminal and record the SHAs and required tags of the base clones | `meta.py lock --baseline` |
 | Automate integration verification and implementation | Phase 2 and later cover `pins`, `verify`, `cleanup`, SSH task execution, `implement`, and weekly CI | [Roadmap](docs/roadmap.en.md) |
 
-Suite `2026.12.2` is an unverified baseline (`baseline: true`) of the 18 repositories managed on 2026-12-27. The next baseline will include `kirimasim-uvm-ddr`. Establishing a Known Good configuration requires post-merge integration verification. [Current lock](manifest.lock.json) · [Lock specification](SPEC.en.md#92-manifestlockjson)
+Suite `2026.12.3` is an unverified baseline (`baseline: true`) recorded on 2026-12-30 for all 19 repositories, including `kirimasim-uvm-ddr`. Use `sync --locked` to reproduce the full set. Establishing a Known Good configuration requires post-merge integration verification. [Current lock](manifest.lock.json) · [Lock specification](SPEC.en.md#92-manifestlockjson)
 
 ## Running periodic reviews
 
@@ -116,16 +116,16 @@ Codex CLI uses ChatGPT sign-in. If your regular Codex environment contains `rule
    python3 scripts/meta.py doctor
    ```
 
-3. A person synchronizes the base clones. With suite `2026.12.2`, a full sync with `--locked` alone fails because the lock has no DDR entry. This example keeps the 18 recorded revisions and fetches the latest `main` for DDR only. Omit `--ref` once the baseline includes DDR.
+3. A person synchronizes the base clones. The following command checks out the recorded revisions of all 19 repositories, including DDR.
 
    ```bash
-   python3 scripts/meta.py sync --locked --ref kirimasim-uvm-ddr=origin/main
+   python3 scripts/meta.py sync --locked
    ```
 
    Choose `--latest` to examine the latest tracked branches. This example selects a specific tag for slang.
 
    ```bash
-   python3 scripts/meta.py sync --latest --ref slang=kirimasim-93c005b9-5
+   python3 scripts/meta.py sync --latest --ref slang=kirimasim-93c005b9-15
    ```
 
 4. Compare the current HEADs, the lock, and the locally available remote-tracking refs. The interface check compares the manifest's `provides` and `requires` declarations.

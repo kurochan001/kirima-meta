@@ -26,12 +26,12 @@
 | 17 リポジトリへの拡張 | 完了 | — |
 | kirimasim-uvm-builder の追加（18 件） | 完了 | — |
 | 18 件の baseline | 完了（スイート `2026.12.2`、2026-12-27、18 件） | — |
-| kirimasim-uvm-ddr の追加（19 件） | 台帳に登録 | マージ後に人が 19 件の baseline を記録する |
+| kirimasim-uvm-ddr の追加と 19 件の baseline | 完了（スイート `2026.12.3`、2026-12-30） | — |
 | 全リポジトリのレビューを 1 回 | 未着手 | 公開してよい記録を `reviews/logs/` に載せる |
 
 ### 新しい baseline を記録する手順
 
-管理対象を変えたときなど、新しい baseline が必要になったら人が手元で実行します。エージェントは `lock` を実行しません。2026-12-27 にこの手順でスイート `2026.12.2` を記録しました。
+管理対象を変えたときなど、新しい baseline が必要になったら人が手元で実行します。エージェントは `lock` を実行しません。2026-12-30 にスイート `2026.12.3` を記録しました。
 
 ```bash
 python3 scripts/meta.py doctor
@@ -41,7 +41,7 @@ python3 scripts/meta.py build --dry-run
 python3 scripts/meta.py lock --baseline --suite-version <次の版>
 ```
 
-- slang は、`manifest.toml` のブランチ `kirimasim/93c005b9` の先頭がタグの付いたコミットであることを確かめます。2026-12-27 は、先頭がタグ `kirimasim-93c005b9-14` と同じでした。先頭が進んでいたら、`--ref slang=<タグ>` でタグに合わせます。
+- slang は、`manifest.toml` のブランチ `kirimasim/93c005b9` の先頭がタグの付いたコミットであることを確かめます。2026-12-30 は、先頭がタグ `kirimasim-93c005b9-15` と同じでした。先頭が進んでいたら、`--ref slang=<タグ>` でタグに合わせます。
 
 ### 最初の全件レビュー
 
@@ -123,7 +123,7 @@ kirimasim の README と構成図は、kirimasim-uvm-builder と kirimasim-uvm-d
 
 ## 決めること
 
-- slang の版をそろえるか。kirimasim-formal-native を `kirimasim-93c005b9-5` へ移すか、2 つの版を続けるか
+- slang の版をそろえるか。kirimasim-formal-native を `kirimasim-93c005b9-15` へ移すか、2 つの版を続けるか
 - kirimaspice の C API に版の番号を置くか。今の `transient.h` には版を表すマクロも関数もなく、`capi = "1"` は `manifest.toml` の宣言だけです
 - `uvm_min` で使う Accellera UVM の取得を、CI で自動にするか、手元に置いたものを使うか
 - 19 リポジトリの必須プラットフォーム。kirimasim-formal の README が確認済みとしているのは Linux x86-64 だけです

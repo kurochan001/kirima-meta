@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.15 |
+| Version | 1.16 |
 | Updated | 2026-12-30 |
 | Status | Draft |
 | Scope | kirima-meta and its managed repositories |
@@ -30,6 +30,7 @@ The Japanese specification is the source of record. The roadmap shows which feat
 | 1.13 | 2026-12-27 | Added kirimasim-uvm-builder, so all 18 public repositories except kirima-meta are now managed (sections 2.1, 5.2, 7.3, 9.1, 9.2, 12 and 14, the structure diagram and the build order diagram) |
 | 1.14 | 2026-12-27 | Updated the current baseline to suite 2026.12.2, covering all 18 repositories (sections 9.2 and 12) |
 | 1.15 | 2026-12-30 | Added kirimasim-uvm-ddr to assess the tools in practice. Distinguished the 19 managed repositories from the 18 in the current baseline (sections 2.1, 5.2, 7.3, 9.1, 9.2, 12 and 14) |
+| 1.16 | 2026-12-30 | Recorded baseline 2026.12.3 for all 19 repositories including kirimasim-uvm-ddr (sections 9.2 and 12) |
 
 ### Main changes in 1.2
 
@@ -683,7 +684,7 @@ Keys outside this table are errors, which catches misspellings.
 | `verified_platforms` | `[]` | Platforms that passed integration verification |
 | `repos` | SHAs from the base clones and tags for tag-pinned repositories | Verified revisions in the same format |
 
-`sync --locked` requires a lock entry for each selected repository unless its revision is supplied with `--ref`. The current `manifest.lock.json` is the baseline for suite `2026.12.2` and records the 18 repositories managed on 2026-12-27. Until the next baseline, a full sync needs an explicit ref for DDR, such as `--ref kirimasim-uvm-ddr=origin/main`. [Current lock](manifest.lock.json) · [Recording a new baseline](docs/roadmap.en.md#recording-a-new-baseline)
+The current `manifest.lock.json` records all 19 repositories as of 2026-12-30 in the baseline for suite `2026.12.3`. Run `sync --locked` to reproduce the full set, including DDR. [Current lock](manifest.lock.json) · [Recording a new baseline](docs/roadmap.en.md#recording-a-new-baseline)
 
 The example below shows a Phase 2 verified lock. `repos` contains every repository in the manifest and is shortened to four entries here.
 
@@ -1044,7 +1045,7 @@ The GitHub Actions entries below are planned. Use the local review procedure for
 
 | Feature | Status |
 |---|---|
-| Inventory of 19 repositories, local sync and build, baseline | Available. Suite 2026.12.2 records the 18 repositories managed before DDR was added. Doctor can also send a probe to SSH nodes |
+| Inventory of 19 repositories, local sync and build, baseline | Available. Suite 2026.12.3 records all 19 repositories as an unverified baseline. Doctor can also send a probe to SSH nodes |
 | Claude Code `review` / `docs-check` | Available through local transport |
 | Codex CLI `review` / `docs-check` | Early Phase 2c feature. Tested end to end with local transport and a fixture CLI |
 | Core integration smoke tests, version pin check, verified lock, Locked CI | Phase 2a rollout |

@@ -2,7 +2,7 @@
   <!-- Copyright (c) 2026 The kirimasim Authors -->
   <!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
   <title id="title">kirima-meta のロードマップ</title>
-  <desc id="description">kirima-meta の 5 つの段階。Phase 1 は進行中で、台帳とビルド、読み取り専用レビュー、main の保護、19 リポジトリへの拡張が済み、新しい baseline と全件レビューが残る。Phase 2a は中核の結合検証、2b は追加した領域への拡大、2c は実装の協調、Phase 3 は品質の推移、FMI、antigravity を予定する。各段階の下に完了条件を示す。</desc>
+  <desc id="description">kirima-meta の 5 つの段階。Phase 1 は進行中で、台帳とビルド、読み取り専用レビュー、main の保護、19 リポジトリへの拡張と基準版の記録が済み、全件レビューが残る。Phase 2a は中核の結合検証、2b は追加した領域への拡大、2c は実装の協調、Phase 3 は品質の推移、FMI、antigravity を予定する。各段階の下に完了条件を示す。</desc>
   <style>
     text { font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans CJK JP", "Yu Gothic", sans-serif; fill: #152a37; }
     .heading { font-size: 26px; font-weight: 700; }
@@ -63,8 +63,9 @@
   <circle class="ok" cx="49" cy="257.5" r="6"/>
   <path d="M46 257.5 l2.2 2.4 l4 -4.6" fill="none" stroke="#fff" stroke-width="1.7"/>
   <text x="63" y="262" class="item">19 リポジトリへの拡張</text>
-  <circle class="open" cx="49" cy="282.5" r="6"/>
-  <text x="63" y="287" class="item">新しい baseline の記録（人）</text>
+  <circle class="ok" cx="49" cy="282.5" r="6"/>
+  <path d="M46 282.5 l2.2 2.4 l4 -4.6" fill="none" stroke="#fff" stroke-width="1.7"/>
+  <text x="63" y="287" class="item">基準版 2026.12.3 の記録</text>
   <circle class="open" cx="49" cy="307.5" r="6"/>
   <text x="63" y="312" class="item">全リポジトリのレビューを 1 回</text>
   <rect x="38" y="352" width="216" height="66" rx="9" class="goal"/>

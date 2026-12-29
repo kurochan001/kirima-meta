@@ -34,7 +34,7 @@ kirima シリーズ 19 リポジトリのリビジョン、ビルド、横断レ
 
 ![Phase 1 から Phase 3 までの 5 段階。Phase 1 は進行中](docs/diagrams/roadmap.svg)
 
-次に行うのは、19 リポジトリの baseline の記録と、全リポジトリのレビューです。その後、中核から順に結合検証を入れます。 [作業の順序と完了条件](docs/roadmap.md)
+次は 19 リポジトリすべてを対象に、最初の読み取り専用レビューを行います。その後、中核から順に結合検証を入れます。 [作業の順序と完了条件](docs/roadmap.md)
 
 ## 公開範囲と安全上の注意
 
@@ -52,7 +52,7 @@ kirima シリーズ 19 リポジトリのリビジョン、ビルド、横断レ
 | 未検証の基準を記録する | 人間が端末で確認し、基準 clone の SHA と必要なタグを記録 | `meta.py lock --baseline` |
 | 結合検証と実装を自動化する | Phase 2 以降で導入する `pins`、`verify`、`cleanup`、SSH 経由のタスク実行、`implement`、週次 CI | [ロードマップ](docs/roadmap.md) |
 
-現在のスイート `2026.12.2` は未検証 baseline（`baseline: true`）で、2026-12-27 時点の 18 リポジトリを記録しています。`kirimasim-uvm-ddr` は次の baseline で追加します。Known Good の確定にはマージ後の結合検証が必要です。 [現在の lock](manifest.lock.json) · [lock の仕様](SPEC.md#92-manifestlockjson)
+スイート `2026.12.3` は、2026-12-30 に `kirimasim-uvm-ddr` を含む 19 リポジトリの版を記録した未検証の baseline です（`baseline: true`）。`sync --locked` で全件を再現できます。Known Good の確定にはマージ後の結合検証が必要です。 [現在の lock](manifest.lock.json) · [lock の仕様](SPEC.md#92-manifestlockjson)
 
 ## 定期レビューの使い方
 
@@ -116,16 +116,16 @@ Codex CLI は ChatGPT ログインを使います。通常の Codex 環境に `r
    python3 scripts/meta.py doctor
    ```
 
-3. 人間が基準 clone を同期します。スイート `2026.12.2` では、`--locked` だけで全件を同期すると DDR の記録がないため失敗します。次の例では、既存の 18 件は記録済みの版に合わせ、DDR だけは `main` の最新版を取得します。DDR を含む baseline の記録後は `--ref` を外します。
+3. 人間が基準 clone を同期します。次のコマンドで、DDR を含む 19 件を記録済みの版に合わせます。
 
    ```bash
-   python3 scripts/meta.py sync --locked --ref kirimasim-uvm-ddr=origin/main
+   python3 scripts/meta.py sync --locked
    ```
 
    追従先ブランチの最新構成を調べるときは `--latest` を選びます。次の例では slang を指定タグに合わせます。
 
    ```bash
-   python3 scripts/meta.py sync --latest --ref slang=kirimasim-93c005b9-5
+   python3 scripts/meta.py sync --latest --ref slang=kirimasim-93c005b9-15
    ```
 
 4. 現在の HEAD、lock、ローカルにあるリモート追跡 ref を比較します。I/F の表示では manifest の `provides` / `requires` 宣言を照合します。

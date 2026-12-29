@@ -4,7 +4,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | 1.15 |
+| 版 | 1.16 |
 | 更新日 | 2026-12-30 |
 | 状態 | ドラフト |
 | 対象 | kirima-meta リポジトリと、その管理対象リポジトリ群 |
@@ -30,6 +30,7 @@
 | 1.13 | 2026-12-27 | kirimasim-uvm-builder を管理対象に追加し、kirima-meta を除く公開リポジトリ 18 件をすべて管理対象にした（2.1、5.2、7.3、9.1、9.2、12、14、構成図、ビルド順の図） |
 | 1.14 | 2026-12-27 | 現行の baseline をスイート 2026.12.2（18 リポジトリすべて）に更新（9.2、12） |
 | 1.15 | 2026-12-30 | kirimasim シリーズの実用性を評価するサンプル kirimasim-uvm-ddr を管理対象に追加。管理対象 19 件と現行 baseline 18 件を区別（2.1、5.2、7.3、9.1、9.2、12、14） |
+| 1.16 | 2026-12-30 | kirimasim-uvm-ddr を含む 19 件の baseline をスイート 2026.12.3 として記録（9.2、12） |
 
 ### 1.2 での主な変更
 
@@ -721,7 +722,7 @@ build = "python"
 | `verified_platforms` | `[]` | 結合検証を通過したプラットフォーム |
 | `repos` | 基準 clone から記録した SHA と、タグ固定のリポジトリのタグ | 同じ形式で検証済みのリビジョンを記録 |
 
-`sync --locked` は、`--ref` で版を指定したリポジトリを除き、対象ごとに lock 内の記録を必要とする。現行の [manifest.lock.json](manifest.lock.json) はスイート `2026.12.2` の baseline で、2026-12-27 の 18 リポジトリを記録している。全件を同期するには、次の baseline まで `--ref kirimasim-uvm-ddr=origin/main` などで DDR の版を明示する。 [新しい baseline の手順](docs/roadmap.md#新しい-baseline-を記録する手順)
+現行の [manifest.lock.json](manifest.lock.json) はスイート `2026.12.3` の baseline で、2026-12-30 時点の 19 リポジトリをすべて記録している。`sync --locked` で DDR を含む全件の版を再現できる。 [新しい baseline の手順](docs/roadmap.md#新しい-baseline-を記録する手順)
 
 次は Phase 2 の検証済み lock の例である。`repos` には manifest の全リポジトリが入るが、ここでは 4 件に省略した。
 
@@ -1080,7 +1081,7 @@ GitHub Actions を使う項目は導入予定である。手元での定期レ�
 
 | 機能 | 実装・導入状況 |
 |---|---|
-| 19 リポジトリの台帳、ローカル同期・ビルド、baseline | 利用可能。スイート 2026.12.2 は DDR 追加前の 18 件を記録した baseline。SSH ノードには `doctor` の点検用プローブを送信できる |
+| 19 リポジトリの台帳、ローカル同期・ビルド、baseline | 利用可能。スイート 2026.12.3 に 19 件すべてを未検証の baseline として記録した。SSH ノードには `doctor` の点検用プローブを送信できる |
 | Claude Code の `review` / `docs-check` | local Transport で利用可能 |
 | Codex CLI の `review` / `docs-check` | Phase 2c の先行実装。local Transport とテスト用 CLI で通し動作を確認 |
 | 中核の結合スモーク、版の食い違いの検査、検証済み lock、Locked の CI | Phase 2a の導入項目 |
