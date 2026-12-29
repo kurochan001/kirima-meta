@@ -2,13 +2,13 @@
 
 [English](repositories.en.md) · [README](../README.ja.md) · [ロードマップ](roadmap.md) · [統合仕様書](../SPEC.md)
 
-2026-12-24 に、各リポジトリの `main` を読んで書きました。kirimasim-uvm-builder は 2026-12-27 に読みました。段階や件数は各リポジトリの README と計画書によるもので、kirima-meta で実行して確かめた結果ではありません。正本は、対象の一覧が [manifest.toml](../manifest.toml)、各ツールの段階がそれぞれのリポジトリです。
+2026-12-24 に、各リポジトリの `main` を読んで書きました。kirimasim-uvm-builder は 2026-12-27、kirimasim-uvm-ddr は 2026-12-30 に確認しました。段階や件数は各リポジトリの README と計画書によるもので、kirima-meta で実行して確かめた結果ではありません。正本は、対象の一覧が [manifest.toml](../manifest.toml)、各ツールの段階がそれぞれのリポジトリです。
 
 ## 全体構成
 
-![kirima-meta が管理する 18 リポジトリと、上流の slang・InFormal の関係](diagrams/related-repositories.svg)
+![kirima-meta が管理する 19 リポジトリと、上流の slang・InFormal の関係](diagrams/related-repositories.svg)
 
-kurochan001 の公開リポジトリのうち、kirima-meta 自身を除く 18 件すべてを管理します（2026-12-27 時点）。`kirima` で始まる 16 件と、`kurochan001/slang`、`lsi-verification-handbook` です。
+管理対象は `kirima` で始まる 17 件と、`kurochan001/slang`、`lsi-verification-handbook` の計 19 件です。
 
 ## 一覧
 
@@ -29,11 +29,16 @@ kurochan001 の公開リポジトリのうち、kirima-meta 自身を除く 18 �
 | UVM | [kirima-uvm](https://github.com/kurochan001/kirima-uvm) | Accellera UVM 2020.3.2 をもとにした UVM ライブラリ | C0（モードの切り替え）を完了。修正モードは M1 と、M2 の MASK・ABORT を修正 | 互換モードの高速化（C1〜C3）と M2 の残り |
 | UVM | [kirimasim-uvm-template](https://github.com/kurochan001/kirimasim-uvm-template) | UVM 検証環境のテンプレート | 0.0.0（プレリリース）。M0〜M8 は GitHub での試行 2 件を除いて終了 | M9 の終わりに 0.1.0 |
 | UVM | [kirimasim-uvm-builder](https://github.com/kurochan001/kirimasim-uvm-builder) | ブラウザだけで UVM 案件のキット（ZIP）を作るオフラインのページ | ブラウザでの生成、テンプレートとの連携、画面の自動試験を実装。タグはまだない | VS Code での通し試験（Linux、macOS、WSL2） |
+| 実用性評価 | [kirimasim-uvm-ddr](https://github.com/kurochan001/kirimasim-uvm-ddr) | DDR4 メモリコントローラの UVM 検証を通じて kirimasim シリーズの課題を洗い出すサンプル | [D6](https://github.com/kurochan001/kirimasim-uvm-ddr/blob/main/HANDOFF.ja.md) 進行中。カバレッジとランダムな通信 | D7 以降で外部 DRAM モデルとの接続やチップトップでの検証へ |
 | 操作画面 | [kirimasim-vscode](https://github.com/kurochan001/kirimasim-vscode) | VS Code 拡張 | V0〜V2 を受け入れ | 統合デバッグ（kirimasim の P14） |
 | 測定 | [kirimasim-bench](https://github.com/kurochan001/kirimasim-bench) | シミュレータの速度とメモリの比較 | M1 の仕組みと 5 種のシミュレータ。公開した計測結果はまだない | 計測のやり直し |
 | 手引き | [lsi-verification-handbook](https://github.com/kurochan001/lsi-verification-handbook) | LSI 検証の手引きと動く RTL の例 | 公開中 | — |
 
 kirimasim 0.7.2 は変更履歴に 2026-12-24 の日付で載っていますが、調べた時点でタグ `v0.7.2` はなく、最新のタグは `v0.7.1` でした。
+
+### DDR4 の検証で見つかった課題
+
+kirimasim-uvm-ddr では、AXI4 ポートを持つ `ddr_mc` を題材に、実務に近い条件でツールが使えるかを確かめます。たとえば、DRAM モデルへの大量書き込みにかかる時間を測り、開いている行を狙う制約を自然に記述できるかを調べています。[ツールに足りないこと](https://github.com/kurochan001/kirimasim-uvm-ddr/blob/main/docs/ddr/PLAN.ja.md#ツールに足りないこと)から、再現条件、回避策、関連する Issue をたどれます。
 
 ## 依存関係とビルド順
 
@@ -44,12 +49,13 @@ kirimasim 0.7.2 は変更履歴に 2026-12-24 の日付で載っていますが�
 | `build` | `meta.py build` の動作 | 対象 |
 |---|---|---|
 | `cmake` | CMake で構成してビルドする | slang、kirimasim、kirimaspice、kirimasim-ams、kirimasim-formal-native |
-| `python` | `compileall` で構文だけ確かめる | kirimasim-fmi、kirimasim-regress、kirimasim-unr、kirimasim-formal-tests、kirimasim-uvm-template、kirimasim-uvm-builder |
+| `python` | `compileall` で構文だけ確かめる | kirimasim-fmi、kirimasim-regress、kirimasim-unr、kirimasim-formal-tests、kirimasim-uvm-template、kirimasim-uvm-builder、kirimasim-uvm-ddr |
 | `none` | 何もしない | kirimasim-formal、kirima-uvm、kirimasim-vscode、kirimasim-tests、kirimasim-uvm-tests、kirimasim-bench、lsi-verification-handbook |
 
 - kirimasim-formal は Rust 1.100.0 と単体の CaDiCaL が必要です。CaDiCaL がなくてもコンパイルは通り、使えない検査器ができるため、既定のビルドには入れていません。Phase 2b の `formal_min` で環境ごと用意します。
 - kirimasim-vscode の `npm ci` は、基準 clone の中に `node_modules` を作ります。Phase 2b の `vscode_check` では、専用の worktree で実行します。
 - kirimasim-uvm-builder の `make standalone` は、リポジトリの中の `dist/standalone.html` を作り直します。基準 clone を書き換えないよう、`compileall` だけにしています。
+- kirimasim-uvm-ddr は kirimasim-uvm-template から作成済みです。検証には kirimasim、regress、unr、2 つのフォーマル検査器を使います。テンプレートの再取得は不要です。kirimasim-vscode は回路図の再生成に使います。`meta.py build` では Python の構文だけを確認し、シミュレーションや回帰は実行しません。
 - kirimasim-formal-native の既定のビルドは、slang と Z3 をソースからビルドするので時間がかかります。
 
 ## 受け渡すファイルの形式
@@ -58,17 +64,17 @@ kirimasim 0.7.2 は変更履歴に 2026-12-24 の日付で載っていますが�
 
 | 形式 | 書く側 | 読む側 |
 |---|---|---|
-| `kirimasim.result/1` | kirimasim | regress、unr、uvm-template、vscode |
-| `kirimasim.coverage/1` | kirimasim | unr、uvm-template、vscode、lsi-verification-handbook |
-| `kirimasim.introspect/1` | kirimasim | unr、uvm-template、vscode |
-| `kirimasim-unr.targets/1` | kirimasim（`unr-targets`）、unr の試作ツール | unr、uvm-template |
-| `kirimasim-formal/1` | kirimasim-formal、kirimasim-formal-native | formal-tests、unr、uvm-template、vscode |
-| `kirimasim-regress.formal/1` | unr、uvm-template | regress |
-| `kirimasim-regress.results/1`、`.regression/1` | regress | uvm-template、vscode |
+| `kirimasim.result/1` | kirimasim | regress、unr、uvm-template、uvm-ddr、vscode |
+| `kirimasim.coverage/1` | kirimasim | unr、uvm-template、uvm-ddr、vscode、lsi-verification-handbook |
+| `kirimasim.introspect/1` | kirimasim | unr、uvm-template、uvm-ddr、vscode |
+| `kirimasim-unr.targets/1` | kirimasim（`unr-targets`）、unr の試作ツール、uvm-ddr | unr、uvm-template |
+| `kirimasim-formal/1` | kirimasim-formal、kirimasim-formal-native | formal-tests、unr、uvm-template、uvm-ddr、vscode |
+| `kirimasim-regress.formal/1` | unr、uvm-template、uvm-ddr | regress |
+| `kirimasim-regress.results/1`、`.regression/1` | regress | uvm-template、uvm-ddr、vscode |
 | `kirimasim-unr.report/1`、`.points/1`、`.manifest/1` | unr | vscode |
 | `kirimasim-uvm-template.create/1` | uvm-template | vscode、uvm-builder |
-| `kirimasim-uvm-template.project/1`（TOML） | uvm-template | vscode、uvm-builder |
-| `kirimasim-uvm-template.sim/1`（TOML） | uvm-template、uvm-builder | uvm-template |
+| `kirimasim-uvm-template.project/1`（TOML） | uvm-template | vscode、uvm-builder、uvm-ddr |
+| `kirimasim-uvm-template.sim/1`（TOML） | uvm-template、uvm-builder | uvm-template、uvm-ddr |
 
 形式のほかに、VPI、kirimaspice の C API、コマンドの引数と終了値も境界です。
 
@@ -95,19 +101,22 @@ kirimasim 0.7.2 は変更履歴に 2026-12-24 の日付で載っていますが�
 | kirimasim-uvm-template | regress、unr、vscode | `ee3f6afd`、`c29566a7`、`19292db8` | `tools.lock.json` |
 | kirimasim-uvm-builder | kirimasim-uvm-template | `1f7377a7` | `.github/workflows/ci.yml` |
 | kirimasim-uvm-builder | kirimasim | `v0.7.1`（配布バイナリ） | 同上 |
-| kirimasim-uvm-tests、kirima-uvm、kirimasim-uvm-template、kirimasim-uvm-builder | Accellera UVM | 2020.3.2 | `third_party/uvm.lock`、`tools.lock.json` など |
+| kirimasim-uvm-ddr | kirimasim | `v0.7.5`（`632a8c0b`） | `tools.lock.json` |
+| kirimasim-uvm-ddr | formal、formal-native | `5cca4536`、`1cecfc14` | `tools.lock.json` |
+| kirimasim-uvm-ddr | regress、unr、vscode | `ee3f6afd`、`c29566a7`、`4330615b` | `tools.lock.json` |
+| kirimasim-uvm-tests、kirima-uvm、kirimasim-uvm-template、kirimasim-uvm-builder、kirimasim-uvm-ddr | Accellera UVM | 2020.3.2 | `third_party/uvm.lock`、`tools.lock.json` など |
 
 この表から、次の食い違いが分かります。
 
 - slang が 2 つの版に分かれています。 kirimasim は 2026-12-17 の上流を基底にした版へ移りましたが、kirimasim-formal-native は前の版のままです。既存の kirimasim のビルドを使う手順（`KIRIMASIM_BUILD`）は、slang の SHA が一致しないと設定時に止まります。
-- kirimasim の版が 4 つに分かれています。 CI で固定している版は `v0.5.0`、`v0.6.1`、`2772e55f`、`v0.7.1` です。
+- 表には kirimasim の固定版が 5 つあります。`v0.5.0`、`v0.6.1`、`2772e55f`、`v0.7.1` と、DDR が使う `v0.7.5` です。
 - 2 つの検査器の版が、formal-tests と uvm-template で違います。 共通試験に合格した版と、テンプレートが使う版が同じではありません。
 
 版の違いは、それだけでは誤りではありません。検証済みの組み合わせを決めるには、同じ版の組で結合テストを通す必要があります。版を集めて並べる検査は、Phase 2a の `meta.py pins` として計画しています。[ロードマップ](roadmap.md#phase-2a中核の結合検証)
 
 ## 現在の lock との差
 
-スイート `2026.12.2` は、18 リポジトリすべてを記録した未検証の baseline です（`baseline: true`）。2026-12-27 に各リポジトリの追従ブランチ（slang は `kirimasim/93c005b9`、ほかは `main`）を最新にして記録したので、記録した時点の差は 0 です。
+スイート `2026.12.2` は、2026-12-27 時点の 18 リポジトリを記録した未検証の baseline です（`baseline: true`）。次の baseline までは、[同期手順](../README.ja.md#はじめかた)のように DDR の参照先を別途指定します。
 
 | リポジトリ | lock | 備考 |
 |---|---|---|
@@ -126,6 +135,7 @@ kirimasim 0.7.2 は変更履歴に 2026-12-24 の日付で載っていますが�
 | kirima-uvm | `4ca20fd9` |  |
 | kirimasim-uvm-template | `fae6a85e` |  |
 | kirimasim-uvm-builder | `00df755e` |  |
+| kirimasim-uvm-ddr | — | 次の baseline で追加 |
 | kirimasim-vscode | `4330615b` |  |
 | kirimasim-bench | `4dcde25a` |  |
 | lsi-verification-handbook | `0461961b` |  |
@@ -146,6 +156,7 @@ kirimasim 0.7.2 は変更履歴に 2026-12-24 の日付で載っていますが�
 | kirimasim-bench | ○ | ○ | ○ | — |
 | kirimasim-uvm-template | ○ | ○ | ○ | 毎日、週次（kirimasim の `main`） |
 | kirimasim-uvm-builder | ○ | — | ○ | — |
+| kirimasim-uvm-ddr | ○ | ○ | ○ | 毎日（`NIGHTLY=on`）、週次（`KIRIMASIM_MAIN=on`） |
 | kirimasim-unr | — | ○ | — | — |
 | kirimasim-formal | — | — | ○ | 週次（上流の確認） |
 | kirimasim-formal-native | — | ○ | ○ | — |

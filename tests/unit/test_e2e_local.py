@@ -11,7 +11,7 @@ from pathlib import Path
 
 from _helpers import META, ROOT, SCRIPTS, load_meta_module, run_git
 from lib import exitcodes as ec
-from lib.manifest import load_lock
+from lib.manifest import load_lock, write_lock
 from lib.nodes import local_platform
 
 
@@ -143,6 +143,23 @@ capabilities = ["python"]
         proc = self.meta("doctor")
         self.assertIn(proc.returncode, (ec.OK,), proc.stdout + proc.stderr)
         self.assertTrue(any((self.root / "runs" / "doctor").glob("*.json")))
+
+    def test_sync_after_adding_a_repository_to_the_manifest(self):
+        # 既存の 2 件だけを記録した基準に、bridge が後から加わった場合。
+        path = self.root / "manifest.lock.json"
+        pins = {p.name: {"commit": run_git(["rev-parse", "HEAD"], p)} for p in (self.front, self.core)}
+        write_lock(path, {"schema_version": 1, "suite_version": "t.1", "baseline": True, "repos": pins})
+        before = path.read_bytes()
+        run_git(["commit", "--allow-empty", "-qm", "advance core"], self.core)
+
+        self.assertEqual(self.meta("sync", "--locked").returncode, ec.CHECK_FAILED)
+        proc = self.meta("sync", "--locked", "--ref", "bridge=origin/main")
+        self.assertEqual(proc.returncode, ec.OK, proc.stdout + proc.stderr)
+        repos = {r["repo"]: r for r in self.status()["repos"]}
+        self.assertEqual(repos["core"]["head"], pins["core"]["commit"])
+        self.assertEqual(repos["bridge"]["head"], run_git(["rev-parse", "HEAD"], self.bridge))
+        self.assertIsNone(repos["bridge"]["lock"])
+        self.assertEqual(path.read_bytes(), before)
 
     def test_interface_mismatch_fails_status(self):
         path = self.root / "manifest.toml"

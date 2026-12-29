@@ -26,12 +26,22 @@ class RealManifestTest(unittest.TestCase):
     def test_real_manifest_loads_and_orders(self):
         m = load_manifest(ROOT / "manifest.toml")
         order = m.build_order()
-        self.assertEqual(len(order), 18)
+        self.assertEqual(len(order), 19)
         pos = {name: i for i, name in enumerate(order)}
         for name, repo in m.repos.items():
             for dep in repo.depends_on:
                 self.assertLess(pos[dep], pos[name], f"{dep} は {name} より前")
         self.assertEqual(m.interface_problems(), [])
+
+    def test_ddr_example_uses_verification_tools_directly(self):
+        m = load_manifest(ROOT / "manifest.toml")
+        ddr = m.repos["kirimasim-uvm-ddr"]
+        self.assertEqual(ddr.role, "example")
+        self.assertEqual(ddr.build, "python")
+        self.assertCountEqual(ddr.depends_on, [
+            "kirimasim", "kirimasim-regress", "kirimasim-unr",
+            "kirimasim-formal", "kirimasim-formal-native",
+        ])
 
     def test_ties_are_sorted_by_name(self):
         m = load_manifest(ROOT / "manifest.toml")
