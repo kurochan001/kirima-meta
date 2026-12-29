@@ -12,7 +12,7 @@ The 19 managed repositories include 17 with names starting with `kirima`, plus `
 
 ## Repositories
 
-| Area | Repository | Role | Current stage | Next |
+| Area | Repository | Role | Stage when surveyed | Next |
 |---|---|---|---|---|
 | Front end | [slang](https://github.com/kurochan001/slang) | Fork of upstream slang | 58 local patches on upstream `93c005b9` (tag `kirimasim-93c005b9-5`) | Reporting upstream (55 reports on hold) |
 | Core | [kirimasim](https://github.com/kurochan001/kirimasim) | SystemVerilog simulator | P0–P7 complete. The README names 0.7.2 as the latest version | P15 (faster synchronous RTL) and P16 (assertions and the rest of the language) are in progress |
@@ -84,19 +84,19 @@ The checks for each interface are listed in [SPEC 2.2](../SPEC.en.md#22-nine-int
 
 ## Versions pinned by each repository
 
-Each repository chooses the versions of the projects it uses. These choices are made separately from the kirima-meta lock, so they can drift apart.
+The table shows dependency versions specified in the sources recorded for suite `2026.12.3`. These may differ from the revisions in the kirima-meta lock.
 
 | Pinned in | Dependency | Version | Where |
 |---|---|---|---|
-| kirimasim | slang | `kirimasim-93c005b9-5` (`56f69139`) | `cmake/Dependencies.cmake` |
+| kirimasim | slang | `kirimasim-93c005b9-15` (`9ab65473`) | `cmake/Dependencies.cmake` |
 | kirimasim-formal-native | slang | `kirimasim-8970e0b1-1` (`1340a98f`) | `CMakeLists.txt` |
 | kirimasim-formal-native | formal-tests | `43058a89` | `.github/workflows/native.yml` |
 | kirimasim-formal-tests | kirimasim | `2772e55f` | `versions.json` |
 | kirimasim-formal-tests | formal, formal-native | `97fcdeb5`, `2d85e596` | `versions.json` |
 | kirimasim-ams | kirimasim | `v0.5.0` (`ec31382c`), `main` in Nightly | `.github/workflows/ci.yml`, `nightly.yml` |
 | kirimasim-ams | kirimaspice | `60c52d5b`, `main` in Nightly | Same as above |
-| kirimasim-bench | kirimasim | `v0.6.1` (`fe2d808d`) | `simulators/lock.toml` |
-| kirimasim-uvm-template | kirimasim | `v0.7.1` (`e7a1e0c8`) | `tools.lock.json` |
+| kirimasim-bench | kirimasim | `v0.7.1` (`e7a1e0c8`) | `simulators/lock.toml` |
+| kirimasim-uvm-template | kirimasim | `v0.7.4` (`52b90da9`) | `tools.lock.json` |
 | kirimasim-uvm-template | formal, formal-native | `5cca4536`, `1cecfc14` | `tools.lock.json` |
 | kirimasim-uvm-template | regress, unr, vscode | `ee3f6afd`, `c29566a7`, `19292db8` | `tools.lock.json` |
 | kirimasim-uvm-builder | kirimasim-uvm-template | `1f7377a7` | `.github/workflows/ci.yml` |
@@ -109,36 +109,38 @@ Each repository chooses the versions of the projects it uses. These choices are 
 The table shows three differences.
 
 - slang is split across two versions. kirimasim has moved to a base from upstream on 2026-12-17, while kirimasim-formal-native still uses the previous one. The procedure that reuses an existing kirimasim build (`KIRIMASIM_BUILD`) stops at configuration time when the slang SHAs differ.
-- The table lists five kirimasim pins, `v0.5.0`, `v0.6.1`, `2772e55f`, `v0.7.1` and the DDR project's `v0.7.5`.
+- The table lists five kirimasim pins, `v0.5.0`, `2772e55f`, `v0.7.1`, `v0.7.4` and the DDR project's `v0.7.5`.
 - formal-tests and uvm-template pin different versions of the two checkers. The versions that passed the shared tests are not the ones the template uses.
 
 A difference is not an error by itself. A verified combination requires integration tests on one set of versions. Phase 2a includes `meta.py pins`, a check that collects these versions and lists them side by side. [Roadmap](roadmap.en.md#phase-2a-core-integration-verification)
 
 ## Distance from the current lock
 
-Suite `2026.12.2` is an unverified baseline (`baseline: true`) of the 18 repositories managed on 2026-12-27. Until the next baseline, specify a separate ref for DDR as shown in [Getting started](../README.md#getting-started).
+Suite `2026.12.3` is an unverified baseline (`baseline: true`) recorded on 2026-12-30 from the tracked branches of all 19 repositories (`kirimasim/93c005b9` for slang and `main` for the others). Compared with `2026.12.2`, DDR is new, 9 revisions changed and 9 stayed the same.
 
-| Repository | Lock | Note |
+`sync --locked` synchronizes the 19 source repositories. Each project retains its own dependency pins. For example, the DDR project pins kirimasim `v0.7.5` (`632a8c0b`) in `tools.lock.json`. The suite records kirimasim at `7bcf3120`, 125 commits ahead of that tag.
+
+| Repository | Current SHA | Previous SHA |
 |---|---|---|
-| slang | `03ba7172` | Tag `kirimasim-93c005b9-14` |
-| kirimasim | `8b889348` |  |
-| kirimaspice | `80f78845` |  |
-| kirimasim-ams | `533031e3` | Same as 2026.12.1 |
-| kirimasim-fmi | `d5ee92c9` | Same as 2026.12.1 |
-| kirimasim-regress | `33024fa0` |  |
-| kirimasim-unr | `cf3d3e5e` |  |
-| kirimasim-formal | `7f1b31b3` |  |
-| kirimasim-formal-native | `138922bf` |  |
-| kirimasim-formal-tests | `c9e3f43b` |  |
-| kirimasim-tests | `376fa94f` |  |
-| kirimasim-uvm-tests | `d70d4cfe` |  |
-| kirima-uvm | `4ca20fd9` |  |
-| kirimasim-uvm-template | `fae6a85e` |  |
-| kirimasim-uvm-builder | `00df755e` |  |
-| kirimasim-uvm-ddr | — | Pending the next baseline |
-| kirimasim-vscode | `4330615b` |  |
-| kirimasim-bench | `4dcde25a` |  |
-| lsi-verification-handbook | `0461961b` |  |
+| slang | `9ab65473` (`kirimasim-93c005b9-15`) | `03ba7172` (`kirimasim-93c005b9-14`) |
+| kirimasim | `7bcf3120` | `8b889348` |
+| kirimaspice | `f8c608d7` | `80f78845` |
+| kirimasim-ams | `533031e3` | Unchanged |
+| kirimasim-fmi | `d5ee92c9` | Unchanged |
+| kirimasim-regress | `33024fa0` | Unchanged |
+| kirimasim-unr | `cf3d3e5e` | Unchanged |
+| kirimasim-formal | `7f1b31b3` | Unchanged |
+| kirimasim-formal-native | `ea9a90ea` | `138922bf` |
+| kirimasim-formal-tests | `c9e3f43b` | Unchanged |
+| kirimasim-tests | `6b210529` | `376fa94f` |
+| kirimasim-uvm-tests | `d0658e66` | `d70d4cfe` |
+| kirima-uvm | `4ca20fd9` | Unchanged |
+| kirimasim-uvm-template | `acbef59d` | `fae6a85e` |
+| kirimasim-uvm-builder | `00df755e` | Unchanged |
+| kirimasim-uvm-ddr | `3f59f81e` | New |
+| kirimasim-vscode | `b90b03bb` | `4330615b` |
+| kirimasim-bench | `4dcde25a` | Unchanged |
+| lsi-verification-handbook | `affc0b2e` | `0461961b` |
 
 Run `python3 scripts/meta.py status --fetch` for the current differences. The roadmap explains how to record a new baseline. [Procedure](roadmap.en.md#recording-a-new-baseline)
 

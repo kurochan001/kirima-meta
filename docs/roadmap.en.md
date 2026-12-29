@@ -26,12 +26,12 @@ Status: in progress.
 | Extension to 17 repositories | Done | — |
 | Addition of kirimasim-uvm-builder (18 repositories) | Done | — |
 | Baseline for 18 repositories | Done (suite `2026.12.2`, 2026-12-27, 18 repositories) | — |
-| Addition of kirimasim-uvm-ddr (19 repositories) | In the manifest | A maintainer records a baseline for all 19 after the merge |
+| Addition of kirimasim-uvm-ddr and baseline for all 19 repositories | Done (suite `2026.12.3`, 2026-12-30) | — |
 | One review of every repository | Not started | Place the approved record in `reviews/logs/` |
 
 ### Recording a new baseline
 
-A person runs these commands locally whenever a new baseline is needed, for example after the managed repositories change. Agents do not run `lock`. Suite `2026.12.2` was recorded this way on 2026-12-27.
+A person runs these commands locally whenever a new baseline is needed, for example after the managed repositories change. Agents do not run `lock`. Suite `2026.12.3` was recorded on 2026-12-30.
 
 ```bash
 python3 scripts/meta.py doctor
@@ -41,7 +41,7 @@ python3 scripts/meta.py build --dry-run
 python3 scripts/meta.py lock --baseline --suite-version <next-version>
 ```
 
-- For slang, check that the head of the branch `kirimasim/93c005b9` in `manifest.toml` is a tagged commit. On 2026-12-27 it was the commit tagged `kirimasim-93c005b9-14`. If the branch has moved ahead, select a tag with `--ref slang=<tag>`.
+- For slang, check that the head of the branch `kirimasim/93c005b9` in `manifest.toml` is a tagged commit. On 2026-12-30 it was the commit tagged `kirimasim-93c005b9-15`. If the branch has moved ahead, select a tag with `--ref slang=<tag>`.
 
 ### First full review
 
@@ -123,7 +123,7 @@ The kirimasim README and diagram should be checked in that repository after addi
 
 ## Decisions needed
 
-- Whether to align the slang versions: move kirimasim-formal-native to `kirimasim-93c005b9-5`, or keep two versions
+- Whether to move kirimasim-formal-native to `kirimasim-93c005b9-15` to match kirimasim or keep two versions of slang
 - Whether to add a version number to the kirimaspice C API. `transient.h` has no version macro or function today, and `capi = "1"` exists only as a declaration in `manifest.toml`
 - Whether CI should download Accellera UVM for `uvm_min` or use a local copy
 - Required platforms for the 19 repositories. The kirimasim-formal README confirms only Linux x86-64
