@@ -2,7 +2,7 @@
   <!-- Copyright (c) 2026 The kirimasim Authors -->
   <!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
   <title id="title">kirima-meta のロードマップ</title>
-  <desc id="description">kirima-meta の 5 つの段階。Phase 1 は進行中で、台帳とビルド、読み取り専用レビュー、main の保護、20 件目の kirima-db の追加が済んだ。現行の基準版は 19 件で、20 件の基準版の記録と全件レビューが残る。Phase 2a は中核の結合検証、2b は追加した領域への拡大、2c は実装の協調、Phase 3 は品質の推移、FMI、antigravity を予定する。各段階の下に完了条件を示す。</desc>
+  <desc id="description">kirima-meta の 5 つの段階。Phase 1 は進行中で、台帳とビルド、読み取り専用レビュー機能、main の保護、20 件目の kirima-db の追加が済んだ。現行の基準版は 19 件で、20 件の基準版の記録と全件レビューが残る。Phase 2a は Linux 環境、単体テストの CI、固定版の照合、regress_min が実装済み。Phase 2b は追加した領域への拡大、2c は実装の協調、Phase 3 は品質の推移、FMI、antigravity を予定する。各段階の下に完了条件を示す。</desc>
   <style>
     text { font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans CJK JP", "Yu Gothic", sans-serif; fill: #152a37; }
     .heading { font-size: 26px; font-weight: 700; }
@@ -42,7 +42,7 @@
 
   <rect x="1" y="1" width="1298" height="450" rx="18" fill="#fff" stroke="#e0e8ec"/>
   <text x="28" y="42" class="heading">kirima-meta のロードマップ</text>
-  <text x="28" y="68" class="note">2026-12-30 時点。左から順に進めます。塗りつぶしの印は完了、白抜きの印は残りの項目です。</text>
+  <text x="28" y="68" class="note">2026-12-30 時点。塗りつぶしの印は完了、白抜きの印は残りの項目です。</text>
 
   <rect x="28" y="90" width="236" height="338" rx="12" class="run"/>
   <text x="42" y="118" class="label">Phase 1</text>
@@ -52,7 +52,7 @@
   <path class="head" d="M267 252 V268 L277 260 Z"/>
   <circle class="ok" cx="49" cy="165.5" r="6"/>
   <path d="M46 165.5 l2.2 2.4 l4 -4.6" fill="none" stroke="#fff" stroke-width="1.7"/>
-  <text x="63" y="170" class="item">台帳、同期、ビルド、baseline</text>
+  <text x="63" y="170" class="item">台帳・同期・ビルド・記録機能</text>
   <circle class="ok" cx="49" cy="190.5" r="6"/>
   <path d="M46 190.5 l2.2 2.4 l4 -4.6" fill="none" stroke="#fff" stroke-width="1.7"/>
   <text x="63" y="195" class="item">Claude Code / Codex CLI の</text>
@@ -74,19 +74,27 @@
   <rect x="280" y="90" width="236" height="338" rx="12" class="next"/>
   <text x="294" y="118" class="label">Phase 2a</text>
   <rect x="440" y="101" width="66" height="24" rx="12" class="chip"/>
-  <text x="473" y="118" class="edge mid">次</text>
+  <text x="473" y="118" class="edge mid">一部実装</text>
   <text x="294" y="142" class="group-label">中核の結合検証</text>
   <path class="head" d="M519 252 V268 L529 260 Z"/>
-  <circle class="open" cx="301" cy="165.5" r="6"/>
-  <text x="315" y="170" class="item">Linux の標準環境（Dockerfile）</text>
-  <circle class="open" cx="301" cy="190.5" r="6"/>
-  <text x="315" y="195" class="item">中核の 4 つのスモーク</text>
-  <circle class="open" cx="301" cy="215.5" r="6"/>
-  <text x="315" y="220" class="item">meta.py verify / cleanup</text>
-  <circle class="open" cx="301" cy="240.5" r="6"/>
-  <text x="315" y="245" class="item">版の食い違いの検査</text>
+  <circle class="ok" cx="301" cy="165.5" r="6"/>
+  <path d="M298 165.5 l2.2 2.4 l4 -4.6" fill="none" stroke="#fff" stroke-width="1.7"/>
+  <text x="315" y="170" class="item">Linux の標準環境</text>
+  <circle class="ok" cx="301" cy="190.5" r="6"/>
+  <path d="M298 190.5 l2.2 2.4 l4 -4.6" fill="none" stroke="#fff" stroke-width="1.7"/>
+  <text x="315" y="195" class="item">単体テストの CI</text>
+  <circle class="ok" cx="301" cy="215.5" r="6"/>
+  <path d="M298 215.5 l2.2 2.4 l4 -4.6" fill="none" stroke="#fff" stroke-width="1.7"/>
+  <text x="315" y="220" class="item">固定版の照合（pins）</text>
+  <circle class="ok" cx="301" cy="240.5" r="6"/>
+  <path d="M298 240.5 l2.2 2.4 l4 -4.6" fill="none" stroke="#fff" stroke-width="1.7"/>
+  <text x="315" y="245" class="item">regress_min</text>
   <circle class="open" cx="301" cy="265.5" r="6"/>
-  <text x="315" y="270" class="item">単体テストと Locked の CI</text>
+  <text x="315" y="270" class="item">残りのスモーク 3 件</text>
+  <circle class="open" cx="301" cy="290.5" r="6"/>
+  <text x="315" y="295" class="item">verify、cleanup、検証済み lock</text>
+  <circle class="open" cx="301" cy="315.5" r="6"/>
+  <text x="315" y="320" class="item">Locked 構成の CI</text>
   <rect x="290" y="352" width="216" height="66" rx="9" class="goal"/>
   <text x="300" y="371" class="group-label">完了条件</text>
   <text x="300" y="390" class="item">検証済みの lock を</text>

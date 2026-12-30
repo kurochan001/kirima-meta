@@ -3,7 +3,7 @@
   <!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
   <!-- Adapted from kirimasim/docs/diagrams/related-repositories.svg at 2fc029a5. Redrawn for the 20 repositories in manifest.toml. -->
   <title id="title">kirima シリーズの全体構成</title>
-  <desc id="description">kirima-meta は青緑の枠内の 20 リポジトリについて、リビジョン管理、基準 clone の同期とビルド、横断レビューを行う。中央の kirimasim は kurochan001/slang をフロントエンドに使う。左のテスト・実行例・測定の 4 リポジトリと kirimasim-regress は kirimasim を実行する。kirima-uvm は公式版との比較に kirimasim-uvm-tests を使う。右のフォーマル検証では、kirimasim-formal-native も同じ slang のフォークを使い、kirimasim-formal-tests が 2 つの検査器を照合して反例を kirimasim で再生する。kirimasim-unr は 2 つの検査器で到達例と証明を探し、kirimasim の結果ファイルとカバレッジを読む。kirima-db make は kirimasim の単独実行の結果を読む。kirima-db regress は kirimasim-regress の回帰結果を読み、試行ごとに実行データベースを作る。下段では kirimasim-ams が VPI で kirimasim に読み込まれ、kirimaspice の C API を呼ぶ。kirimasim-fmi との連携は計画中。kirimasim-uvm-template と kirimasim-vscode は、上の各ツールをまとめて使う。kirimasim-vscode と、ブラウザで UVM 案件のキットを作る kirimasim-uvm-builder は、kirimasim-uvm-template で案件を作成する。最下段の kirimasim-uvm-ddr はテンプレートから作成した UVM 検証のサンプル。AXI4 ポートを持つ DDR4 メモリコントローラを題材に、kirimasim シリーズの実用性を評価し、不具合や不足機能、性能上の課題を洗い出す。上流の slang と InFormal は管理範囲外にある。</desc>
+  <desc id="description">kirima-meta は青緑の枠内の 20 リポジトリについて、リビジョン管理、基準 clone の同期とビルド、横断レビューを行う。中央の kirimasim は kurochan001/slang をフロントエンドに使う。左のテスト・実行例・測定の 4 リポジトリと kirimasim-regress は kirimasim を実行する。kirima-uvm は公式版との比較に kirimasim-uvm-tests を使う。右のフォーマル検証では、kirimasim-formal-native も同じ slang のフォークを使い、kirimasim-formal-tests が 2 つの検査器を照合して反例を kirimasim で再生する。kirimasim-unr は 2 つの検査器で到達例と証明を探し、kirimasim の結果ファイルとカバレッジを読む。kirima-db make は kirimasim の単独実行の結果を読む。kirima-db regress は kirimasim-regress の回帰結果を読み、試行ごとに実行データベースを作る。kirima-db formal は形式検証と kirimasim-unr の保存済みの結果を読む。下段では kirimasim-ams が VPI で kirimasim に読み込まれ、kirimaspice の C API を呼ぶ。kirimasim-fmi との連携は計画中。kirimasim-uvm-template と kirimasim-vscode は、上の各ツールをまとめて使う。kirimasim-vscode と、ブラウザで UVM 案件のキットを作る kirimasim-uvm-builder は、kirimasim-uvm-template で案件を作成する。最下段の kirimasim-uvm-ddr はテンプレートから作成した UVM 検証のサンプル。AXI4 ポートを持つ DDR4 メモリコントローラを題材に、kirimasim シリーズの実用性を評価し、不具合や不足機能、性能上の課題を洗い出す。上流の slang と InFormal は管理範囲外にある。</desc>
   <style>
     text { font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans CJK JP", "Yu Gothic", sans-serif; fill: #152a37; }
     .heading { font-size: 26px; font-weight: 700; }
@@ -61,7 +61,7 @@
   <rect x="445" y="556" width="350" height="216" rx="12" class="group"/>
   <text x="457" y="577" class="group-label">ミックスドシグナル・協調シミュレーション</text>
   <rect x="885" y="582" width="320" height="190" rx="12" class="group"/>
-  <text x="897" y="603" class="group-label">カバレッジ分析・実行データベース</text>
+  <text x="897" y="603" class="group-label">カバレッジ・実行データベース</text>
   <rect x="35" y="794" width="1170" height="202" rx="12" class="group"/>
   <text x="47" y="815" class="group-label">検証環境・操作画面・実用性評価のサンプル（上の各ツールをまとめて使う）</text>
 
@@ -82,6 +82,11 @@
   <path class="link" d="M897 440 L804 440"/>
   <path class="head" d="M804 435 V445 L795 440 Z"/>
   <text x="840" y="432" class="edge mid">再生</text>
+  <path class="link" d="M1193 727 H1214 V388"/>
+  <path class="head" d="M1214 383 V393 L1205 388 Z"/>
+  <path class="link" d="M1214 648 H1202"/>
+  <path class="head" d="M1202 643 V653 L1193 648 Z"/>
+  <text x="1204" y="549" class="edge end code">formal</text>
   <path class="link" d="M897 727 H840 V644"/>
   <text x="863" y="719" class="edge mid code">make</text>
   <path class="link" d="M1045 760 V783 H195 V769"/>
@@ -97,9 +102,9 @@
   <path class="link" d="M310 612 L310 547"/>
   <path class="head" d="M305 547 H315 L310 538 Z"/>
   <text x="300" y="564" class="edge end">比較に使う</text>
-  <path class="link" d="M1160 612 L1160 517"/>
-  <path class="head" d="M1155 517 H1165 L1160 508 Z"/>
-  <text x="1150" y="549" class="edge end">到達例と証明を探す</text>
+  <path class="link" d="M1144 612 L1144 517"/>
+  <path class="head" d="M1139 517 H1149 L1144 508 Z"/>
+  <text x="1134" y="549" class="edge end">到達例と証明を探す</text>
   <path class="link" d="M768 486 L768 577"/>
   <path class="head" d="M763 577 H773 L768 586 Z"/>
   <text x="758" y="524" class="edge end">--vpi で読み込み</text>
@@ -168,7 +173,7 @@
   <text x="1045" y="661.7" class="detail mid">到達可能・不能・未決着に分類</text>
   <rect x="897" y="694" width="296" height="66" rx="12" class="tool"/>
   <text x="1045" y="724" class="label mid">kirima-db</text>
-  <text x="1045" y="742" class="detail mid">試行ごとに実行データベース（.ksdb）を作成</text>
+  <text x="1045" y="742" class="detail mid">実行と検証の結果を .ksdb に保存</text>
   <rect x="47" y="826" width="316" height="60" rx="12" class="env"/>
   <text x="205" y="852.98" class="label mid">kirimasim-uvm-builder</text>
   <text x="205" y="870.7" class="detail mid">ブラウザで UVM 案件の ZIP を作る</text>

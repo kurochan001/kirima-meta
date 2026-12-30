@@ -1,38 +1,34 @@
 # kirima-meta roadmap
 
-[日本語](roadmap.md) · [README](../README.md) · [Managed repositories](repositories.en.md) · [Integration specification](../SPEC.en.md)
+[日本語](roadmap.md) · [README](../README.md) · [Managed repositories](repositories.en.md) · [Integration specification](../SPEC.en.md) · [History](history.en.md)
 
 This is the plan as of 2026-12-30. [SPEC section 12](../SPEC.en.md#12-phased-roadmap) defines the phases and their exit criteria. This page gives the order of work and what each item needs first. It makes no commitment to dates. The Japanese page is the source of record.
 
-![Five stages from Phase 1 to Phase 3, with Phase 1 in progress](diagrams/roadmap.en.svg)
+![The full baseline and first review remain in Phase 1. Part of Phase 2a is implemented.](diagrams/roadmap.en.svg)
 
 ## Why the plan changed
 
-The initial 11 repositories grew to 17 with formal verification, UVM and VS Code. The UVM kit generator kirimasim-uvm-builder joined on 2026-12-27. Adding kirimasim-uvm-ddr on 2026-12-30 brought the total to 19 and introduced a realistic verification project for assessing the tools. The run database kirima-db brings the total to 20.
+As the [inventory grew](history.en.md), the first integration milestone narrowed to the 11 core repositories. Later milestones extend coverage.
 
 - Integration tests now have to cover checkers, coverage analysis, a UVM library and verification environments as well as simulators and mixed-signal tools. They also need Rust, CaDiCaL, Z3 and Node.js.
-- Doing all of this in a single Phase 2 would push the first verified lock far into the future. Phase 2 is therefore split into three stages, and the core of the original 11 repositories is verified first.
-- The versions pinned by each repository have drifted apart. slang in particular is split across two versions. A version check is planned for the same stage as the first integration tests. [Current differences](repositories.en.md#versions-pinned-by-each-repository)
+- Phase 2a covers the first verified lock. Phase 2b adds the other areas. Phase 2c coordinates implementation across repositories.
+- Consumers of slang pin two different revisions. [Compare their pins](usage.en.md#check-dependency-pins) before integration testing.
 
 ## Phase 1: Inventory, diagnostics and reviews
 
-Status: in progress.
+[Issue #19](https://github.com/kurochan001/kirima-meta/issues/19) tracks the baseline for all 20 repositories and completion of the first full review.
 
 | Item | Status | What remains |
 |---|---|---|
-| Inventory, sync, builds and baseline | Done | — |
+| Inventory, sync, builds and baseline recording | Implemented | The current baseline `2026.12.3` covers 19 repositories |
 | Read-only reviews with Claude Code and Codex CLI | Done | — |
 | Protection of main in kirima-meta | Done | Repository and release tag settings have been checked. Administrators decide on any changes |
-| Extension to 17 repositories | Done | — |
-| Addition of kirimasim-uvm-builder (18 repositories) | Done | — |
-| Baseline for 18 repositories | Done (suite `2026.12.2`, 2026-12-27, 18 repositories) | — |
-| Addition of kirimasim-uvm-ddr and baseline for all 19 repositories | Done (suite `2026.12.3`, 2026-12-30) | — |
-| Addition of kirima-db (20 repositories) | In the manifest | A person records the 20-repository baseline after merge |
-| One review of every repository | In progress | Place the approved record in `reviews/logs/` |
+| Baseline for all 20 repositories including kirima-db | Pending | A person checks and records the revisions |
+| First full review | In progress | Rerun incomplete tasks, then put the summary approved for publication in `reviews/logs/` |
 
 ### Recording a new baseline
 
-A person runs these commands locally whenever a new baseline is needed, for example after the managed repositories change. Agents do not run `lock`. Suite `2026.12.3` was recorded on 2026-12-30.
+A person records a new baseline in an interactive terminal. The steps below update the tracked revisions. To reproduce the current baseline, follow the [README sync instructions](../README.md#getting-started).
 
 ```bash
 python3 scripts/meta.py doctor
@@ -42,11 +38,11 @@ python3 scripts/meta.py build --dry-run
 python3 scripts/meta.py lock --baseline --suite-version <next-version>
 ```
 
-- For slang, check that the head of the branch `kirimasim/93c005b9` in `manifest.toml` is a tagged commit. On 2026-12-30 it was the commit tagged `kirimasim-93c005b9-15`. If the branch has moved ahead, select a tag with `--ref slang=<tag>`.
+Replace `<next-version>` with the chosen suite version. Before running `lock`, check that the tip of the slang branch `kirimasim/93c005b9` has a tag. If it has moved ahead, select the desired tag with `--ref slang=<tag>` during sync. After recording, check that `sync --locked` alone covers all 20 repositories.
 
 ### First full review
 
-With 20 repositories, `--kind all` creates 40 tasks. Run them by area while watching usage.
+Across all 20 repositories, `--kind all` creates 40 code and documentation tasks. Follow the [user guide](usage.en.md#running-periodic-reviews) for each round below. When rerunning tasks, check the target SHAs and individual outcomes to keep results for different revisions separate.
 
 | Round | Repositories | Focus |
 |---:|---|---|
@@ -59,14 +55,14 @@ With 20 repositories, `--kind all` creates 40 tasks. Run them by area while watc
 
 ## Phase 2a: Core integration verification
 
-This stage produces the first verified lock.
+This stage produces the first verified lock. The Linux environment, unit test CI, pin checks and one of the four core smoke tests are already available.
 
-| Item | Content | Needs first |
+| Item | Content | Status and prerequisites |
 |---|---|---|
 | Standard environment | [env/Dockerfile](../env/Dockerfile) with GCC, Clang, CMake, Python and Icarus Verilog 13.0 | Implemented |
 | CI for unit tests | [unit.yml](../.github/workflows/unit.yml) runs `tests/unit` on PRs and pushes to `main` | Implemented |
 | Version pin check | `meta.py pins` collects the versions pinned by each repository and lists them next to the lock | Covers references between managed repositories in the [current table](repositories.en.md#versions-pinned-by-each-repository) |
-| Core smoke tests | [regress_min](../README.md#minimal-regression) is available. `ams_kirimasim`, `ams_iverilog` and `handbook_all` remain | Standard environment and tool dependencies |
+| Core smoke tests | [`regress_min`](usage.en.md#minimal-regression) runs independently. `--all-icarus` selects only examples that run on Icarus | `ams_kirimasim`, `ams_iverilog` and `handbook_all` remain |
 | Verification and lock | `meta.py verify`, `lock --verified-run`, `cleanup`. Add a field to the lock that names the smoke tests that passed | Core smoke tests |
 | Locked CI | Integration build and smoke tests on PRs that change the manifest or lock | Verification and lock |
 
@@ -125,7 +121,7 @@ The "Today" column was written on 2026-12-30 from the documents, test headers an
 
 ### Order of work
 
-The full review of Phase 1 and "CI for unit tests" of Phase 2a come first. Only A1 can start without them.
+Unit test CI is in place. The plan calls for completing the full Phase 1 review before proceeding. A1 can start earlier.
 
 1. A1: this is work for a person who reads the standard. It cannot be given to AI.
 2. A2: alongside Phase 2a.
@@ -195,20 +191,7 @@ The 2,829 tests of kirimasim-uvm-tests have also been checked only by AI. That r
 
 ## Text updated in other repositories
 
-The statements that became outdated with 17 managed repositories were corrected in both languages on the `main` branch of each repository on 2026-12-24.
-
-| Repository | Updated text | Commit |
-|---|---|---|
-| kirimasim | The number of managed repositories in the README, the table of the six formal, UVM and VS Code repositories, and the diagram | [ed5e3c2f](https://github.com/kurochan001/kirimasim/commit/ed5e3c2f) |
-| kirimasim-formal | The managed scope in the README and the diagram | [7f1b31b](https://github.com/kurochan001/kirimasim-formal/commit/7f1b31b) |
-| kirimasim-formal-native | The registration, the different slang pins of this checker and kirimasim, and the diagram | [0590be8](https://github.com/kurochan001/kirimasim-formal-native/commit/0590be8) |
-| kirimasim-formal-tests | The relationship with kirima-meta in `docs/related-repositories`, `docs/spec` and the diagram | [c9e3f43](https://github.com/kurochan001/kirimasim-formal-tests/commit/c9e3f43) |
-| kirimasim-unr | The managed scope in the README and the diagram, with a new row for the checkers | [cf3d3e5](https://github.com/kurochan001/kirimasim-unr/commit/cf3d3e5) |
-| kirimasim-uvm-template | The decision to register, in plan 0.36 and the handoff | [9258676](https://github.com/kurochan001/kirimasim-uvm-template/commit/9258676) |
-
-The baseline in kirimasim's `docs/COMPATIBILITY` remains. It will be updated after the new lock.
-
-The kirimasim README and diagram should be checked in that repository after adding kirimasim-uvm-builder, kirimasim-uvm-ddr and kirima-db. kirima-meta does not edit them.
+The [history](history.en.md#text-updated-in-other-repositories) lists the changes made when the inventory grew to 17 repositories. After recording the next baseline, check `docs/COMPATIBILITY`, the README and diagrams in kirimasim itself.
 
 ## Decisions needed
 

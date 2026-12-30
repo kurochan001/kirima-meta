@@ -3,7 +3,7 @@
   <!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
   <!-- Adapted from kirimasim/docs/diagrams/related-repositories.svg at 2fc029a5. Redrawn for the 20 repositories in manifest.toml. -->
   <title id="title">kirima suite overview</title>
-  <desc id="description">kirima-meta manages revisions, base clones, builds and cross-repository reviews for the 20 repositories inside the teal outline. kirimasim, in the center, uses kurochan001/slang as its front end. The four test, example and benchmark repositories on the left and kirimasim-regress run kirimasim. kirima-uvm is compared with the official library through kirimasim-uvm-tests. In the formal verification group on the right, kirimasim-formal-native uses the same slang fork, and kirimasim-formal-tests checks both checkers against shared expected results and replays counterexamples in kirimasim. kirimasim-unr asks both checkers for witnesses and proofs and reads the result and coverage files of kirimasim. kirima-db make reads a single kirimasim run. kirima-db regress reads kirimasim-regress results and creates one database per attempt. Below, kirimasim loads kirimasim-ams through VPI, and kirimasim-ams calls the C API of kirimaspice. Integration with kirimasim-fmi is planned. kirimasim-uvm-template and kirimasim-vscode use the tools above together. kirimasim-vscode and kirimasim-uvm-builder, which builds UVM project kits in the browser, create projects from kirimasim-uvm-template. At the bottom, kirimasim-uvm-ddr is a UVM project created from the template. It verifies a DDR4 memory controller with an AXI4 port to assess the kirimasim tools in practice and uncover bugs, missing features and performance issues. Upstream slang and InFormal are outside the managed scope.</desc>
+  <desc id="description">kirima-meta manages revisions, base clones, builds and cross-repository reviews for the 20 repositories inside the teal outline. kirimasim, in the center, uses kurochan001/slang as its front end. The four test, example and benchmark repositories on the left and kirimasim-regress run kirimasim. kirima-uvm is compared with the official library through kirimasim-uvm-tests. In the formal verification group on the right, kirimasim-formal-native uses the same slang fork, and kirimasim-formal-tests checks both checkers against shared expected results and replays counterexamples in kirimasim. kirimasim-unr asks both checkers for witnesses and proofs and reads the result and coverage files of kirimasim. kirima-db make reads a single kirimasim run. kirima-db regress reads kirimasim-regress results and creates one database per attempt. kirima-db formal imports saved results from the formal checkers and kirimasim-unr. Below, kirimasim loads kirimasim-ams through VPI, and kirimasim-ams calls the C API of kirimaspice. Integration with kirimasim-fmi is planned. kirimasim-uvm-template and kirimasim-vscode use the tools above together. kirimasim-vscode and kirimasim-uvm-builder, which builds UVM project kits in the browser, create projects from kirimasim-uvm-template. At the bottom, kirimasim-uvm-ddr is a UVM project created from the template. It verifies a DDR4 memory controller with an AXI4 port to assess the kirimasim tools in practice and uncover bugs, missing features and performance issues. Upstream slang and InFormal are outside the managed scope.</desc>
   <style>
     text { font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans CJK JP", "Yu Gothic", sans-serif; fill: #152a37; }
     .heading { font-size: 26px; font-weight: 700; }
@@ -61,7 +61,7 @@
   <rect x="445" y="556" width="350" height="216" rx="12" class="group"/>
   <text x="457" y="577" class="group-label">Mixed-signal and co-simulation</text>
   <rect x="885" y="582" width="320" height="190" rx="12" class="group"/>
-  <text x="897" y="603" class="group-label">Coverage analysis and run databases</text>
+  <text x="897" y="603" class="group-label">Coverage and run databases</text>
   <rect x="35" y="794" width="1170" height="202" rx="12" class="group"/>
   <text x="47" y="815" class="group-label">Verification environment, editor and example project (use the tools above together)</text>
 
@@ -82,6 +82,11 @@
   <path class="link" d="M897 440 L804 440"/>
   <path class="head" d="M804 435 V445 L795 440 Z"/>
   <text x="840" y="432" class="edge mid">replays</text>
+  <path class="link" d="M1193 727 H1214 V388"/>
+  <path class="head" d="M1214 383 V393 L1205 388 Z"/>
+  <path class="link" d="M1214 648 H1202"/>
+  <path class="head" d="M1202 643 V653 L1193 648 Z"/>
+  <text x="1204" y="549" class="edge end code">formal</text>
   <path class="link" d="M897 727 H840 V644"/>
   <text x="863" y="719" class="edge mid code">make</text>
   <path class="link" d="M1045 760 V783 H195 V769"/>
@@ -97,9 +102,9 @@
   <path class="link" d="M310 612 L310 547"/>
   <path class="head" d="M305 547 H315 L310 538 Z"/>
   <text x="300" y="564" class="edge end">tested with</text>
-  <path class="link" d="M1160 612 L1160 517"/>
-  <path class="head" d="M1155 517 H1165 L1160 508 Z"/>
-  <text x="1150" y="549" class="edge end">witnesses and proofs</text>
+  <path class="link" d="M1144 612 L1144 517"/>
+  <path class="head" d="M1139 517 H1149 L1144 508 Z"/>
+  <text x="1134" y="549" class="edge end">witnesses and proofs</text>
   <path class="link" d="M768 486 L768 577"/>
   <path class="head" d="M763 577 H773 L768 586 Z"/>
   <text x="758" y="524" class="edge end">loaded with --vpi</text>
@@ -168,7 +173,7 @@
   <text x="1045" y="661.7" class="detail mid">Reachable, unreachable, undecided</text>
   <rect x="897" y="694" width="296" height="66" rx="12" class="tool"/>
   <text x="1045" y="724" class="label mid">kirima-db</text>
-  <text x="1045" y="742" class="detail mid">One run database (.ksdb) per attempt</text>
+  <text x="1045" y="742" class="detail mid">Store run and verification results in .ksdb</text>
   <rect x="47" y="826" width="316" height="60" rx="12" class="env"/>
   <text x="205" y="852.98" class="label mid">kirimasim-uvm-builder</text>
   <text x="205" y="870.7" class="detail mid">UVM project kits (ZIP) in the browser</text>

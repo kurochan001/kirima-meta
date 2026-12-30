@@ -4,7 +4,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | 1.19 |
+| 版 | 1.20 |
 | 更新日 | 2026-12-30 |
 | 状態 | ドラフト |
 | 対象 | kirima-meta リポジトリと、その管理対象リポジトリ群 |
@@ -34,6 +34,7 @@
 | 1.17 | 2026-12-30 | 実行データベース kirima-db を追加。管理対象 20 件と現行 baseline 19 件を区別（2.1、5.2、7.3、9.1、9.2、12、14） |
 | 1.18 | 2026-12-30 | kirima-meta の main で PR を任意とし、人間の依頼による親エージェントの直接 push を許可。force push と削除の禁止は維持（3.1、5.1、7.1、7.3） |
 | 1.19 | 2026-12-30 | 固定版の照合、単体テストの CI、Linux の標準環境、`regress_min` を追加し、設定の点検状況を更新（2.3、4.2、4.6、7.3、10.1、11、12） |
+| 1.20 | 2026-12-30 | kirima-db の形式検証・UNR の取り込み（M1c）を反映し、操作ガイドと現状に合わせて参照先を更新（2.1、3、11、12） |
 
 ### 1.2 での主な変更
 
@@ -114,7 +115,7 @@ kirima-meta の肥大化と循環依存を防ぐため、次の事項は本リ�
 | 混在信号 | kirimasim-ams | Bridge | ミックスドシグナル VPI ブリッジ | `--vpi` で kirimasim にロード（Icarus Verilog でも動作）。kirimaspice の C API を利用 |
 | 混在信号 | kirimasim-fmi | Bridge | FMI 3 協調シミュレーションマスター（Python、現在 M0） | 将来、kirimasim-ams が作る FMU を実行する予定 |
 | 検証ツール | kirimasim-regress | Tool | 検証計画の実行と Excel レポート出力 | kirimasim を実行 |
-| 実行データベース | kirima-db | Tool | 結果、波形、カバレッジを試行ごとにまとめて失敗の原因を調べる（M1b） | `make` は kirimasim の実行結果を、`regress` は kirimasim-regress の回帰結果を取り込む |
+| 実行データベース | kirima-db | Tool | 実行結果、波形、カバレッジ、反例を `.ksdb` に保存する（M1c） | `make` は単独実行、`regress` は回帰、`formal` は形式検証と kirimasim-unr の保存済みの結果を取り込む |
 | 検証ツール | kirimasim-unr | Tool | カバレッジの未達点を、到達可能・到達不能・未決着に分類（Python、現在 U4a） | kirimasim の結果ファイルとカバレッジを読み、2 つの検査器で到達例と証明を探す |
 | フォーマル | kirimasim-formal | Fork | 同期 RTL の有界モデル検査（Rust、現在 P1） | mayurkubavat/informal のフォーク。svlang と CaDiCaL を利用 |
 | フォーマル | kirimasim-formal-native | Tool | 独自の有界モデル検査器（C++、現在 P3） | kurochan001/slang と Z3 を利用 |
@@ -177,7 +178,7 @@ kirima-meta の肥大化と循環依存を防ぐため、次の事項は本リ�
 
 ![基準 clone、ドライラン、実行許可、ローカルの worker、Result Report を結ぶレビューの流れ](docs/diagrams/review-flow.svg)
 
-`dispatch.py review --dry-run` で根拠データと Task Packet を生成する。人間の実行許可後に `dispatch.py run <run_id>` で同じ Packet を使える。対応する backend は Claude Code と Codex CLI である。 [定期レビューの手順](README.ja.md#定期レビューの使い方)
+`dispatch.py review --dry-run` で根拠データと Task Packet を生成する。人間の実行許可後に `dispatch.py run <run_id>` で同じ Packet を使える。対応する backend は Claude Code と Codex CLI である。 [定期レビューの手順](docs/usage.md#定期レビューの使い方)
 
 #### 分散実行と結合検証の設計
 
@@ -1068,7 +1069,7 @@ Phase 2 の実装タスクに向けた worker の処理順序を次に示す。
 
 ## 11. 定期運用・自動化サイクル
 
-GitHub Actions には単体テストを導入し、ほかの項目は今後追加する。手元での定期レビューは [README の手順](README.ja.md#定期レビューの使い方) で実行する。
+GitHub Actions には単体テストを導入し、ほかの項目は今後追加する。手元での定期レビューは [操作ガイドの手順](docs/usage.md#定期レビューの使い方) で実行する。
 
 | 頻度 | 起動 | 実行場所 | 内容 | 出力・アクション |
 |---|---|---|---|---|
@@ -1095,7 +1096,7 @@ GitHub Actions には単体テストを導入し、ほかの項目は今後追�
 | Claude Code の `review` / `docs-check` | local Transport で利用可能 |
 | Codex CLI の `review` / `docs-check` | Phase 2c の先行実装。local Transport とテスト用 CLI で通し動作を確認 |
 | 版の食い違いの検査、単体テストの CI、Linux の標準環境 | Phase 2a の先行実装。`meta.py pins`、[unit.yml](.github/workflows/unit.yml)、[Dockerfile](env/Dockerfile) |
-| 中核の結合スモークのうち `regress_min` | [単独で実行可能](README.ja.md#最小の回帰テスト) |
+| 中核の結合スモークのうち `regress_min` | [単独で実行可能](docs/usage.md#最小の回帰テスト) |
 | 残りの中核の結合スモーク、検証済み lock、Locked の CI | Phase 2a の導入項目 |
 | フォーマル、カバレッジ、UVM、検証環境のスモーク、週次 CI | Phase 2b の導入項目 |
 | SSH タスク実行、`implement`、OpenCode | Phase 2c の導入項目 |

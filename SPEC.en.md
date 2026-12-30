@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.19 |
+| Version | 1.20 |
 | Updated | 2026-12-30 |
 | Status | Draft |
 | Scope | kirima-meta and its managed repositories |
@@ -34,6 +34,7 @@ The Japanese specification is the source of record. The roadmap shows which feat
 | 1.17 | 2026-12-30 | Added kirima-db for run databases. Distinguished the 20 managed repositories from the 19 in the current baseline (sections 2.1, 5.2, 7.3, 9.1, 9.2, 12 and 14) |
 | 1.18 | 2026-12-30 | Made PRs optional on main in kirima-meta. The parent agent may push directly at a person's request. Force pushes and deletion remain blocked (sections 3.1, 5.1, 7.1 and 7.3) |
 | 1.19 | 2026-12-30 | Added dependency pin checks, unit test CI, the Linux environment and `regress_min`. Updated the status of the settings review (sections 2.3, 4.2, 4.6, 7.3, 10.1, 11 and 12) |
+| 1.20 | 2026-12-30 | Documented M1c formal and UNR imports in kirima-db and linked to the user guide and current progress (sections 2.1, 3, 11 and 12) |
 
 ### Main changes in 1.2
 
@@ -114,7 +115,7 @@ The project excludes the following responsibilities to keep the meta repository 
 | Mixed-signal | kirimasim-ams | Bridge | Mixed-signal VPI bridge | Loads with `--vpi` in kirimasim and also runs in Icarus Verilog. Uses the kirimaspice C API |
 | Mixed-signal | kirimasim-fmi | Bridge | Python FMI 3 co-simulation master, currently at M0 | Planned to run FMUs produced by kirimasim-ams |
 | Verification tools | kirimasim-regress | Tool | Runs verification plans and writes Excel reports | Runs kirimasim |
-| Run database | kirima-db | Tool | Collects results, waveforms and coverage per attempt for failure analysis (M1b) | `make` imports a kirimasim run and `regress` imports a kirimasim-regress regression |
+| Run database | kirima-db | Tool | Stores results, waveforms, coverage and counterexamples in `.ksdb` databases (M1c) | `make` imports a single run, `regress` imports regression results and `formal` imports saved formal and kirimasim-unr reports |
 | Verification tools | kirimasim-unr | Tool | Sorts missed coverage points into reachable, unreachable and undecided (Python, at U4a) | Reads the result and coverage files of kirimasim and asks both checkers for witnesses and proofs |
 | Formal | kirimasim-formal | Fork | Bounded model checking of synchronous RTL (Rust, at P1) | Fork of mayurkubavat/informal. Uses svlang and CaDiCaL |
 | Formal | kirimasim-formal-native | Tool | Independent bounded model checker (C++, at P3) | Uses kurochan001/slang and Z3 |
@@ -177,7 +178,7 @@ The parent agent makes decisions, the dispatcher provides deterministic control,
 
 ![The review flow connects base clones, a dry run, permission to execute, the local worker, and Result Reports](docs/diagrams/review-flow.en.svg)
 
-Generate evidence and Task Packets with `dispatch.py review --dry-run`. After human permission, execute the same packets with `dispatch.py run <run_id>`. Local reviews support Claude Code and Codex CLI. [Review procedure](README.md#running-periodic-reviews)
+Generate evidence and Task Packets with `dispatch.py review --dry-run`. After human permission, execute the same packets with `dispatch.py run <run_id>`. Local reviews support Claude Code and Codex CLI. [Review procedure](docs/usage.en.md#running-periodic-reviews)
 
 #### Distributed execution and integration verification design
 
@@ -1032,7 +1033,7 @@ Reserve 1 and 2 for Python's uncaught exceptions and argparse errors and classif
 
 ## 11. Recurring operations and automation
 
-GitHub Actions runs unit tests. Other workflows are planned. Use the local review procedure for recurring reviews today. [Review procedure](README.md#running-periodic-reviews)
+GitHub Actions runs unit tests. Other workflows are planned. Use the local review procedure for recurring reviews today. [Review procedure](docs/usage.en.md#running-periodic-reviews)
 
 | Frequency | Trigger | Location | Work | Output or action |
 |---|---|---|---|---|
@@ -1059,7 +1060,7 @@ GitHub Actions runs unit tests. Other workflows are planned. Use the local revie
 | Claude Code `review` / `docs-check` | Available through local transport |
 | Codex CLI `review` / `docs-check` | Early Phase 2c feature. Tested end to end with local transport and a fixture CLI |
 | Version pin check, unit test CI, Linux environment | Early Phase 2a implementation in `meta.py pins`, [unit.yml](.github/workflows/unit.yml) and [Dockerfile](env/Dockerfile) |
-| The `regress_min` core smoke test | [Available standalone](README.md#minimal-regression) |
+| The `regress_min` core smoke test | [Available standalone](docs/usage.en.md#minimal-regression) |
 | Remaining core integration smoke tests, verified lock, Locked CI | Phase 2a rollout |
 | Smoke tests for formal, coverage, UVM, and verification environments, weekly CI | Phase 2b rollout |
 | SSH task execution, `implement`, OpenCode | Phase 2c rollout |

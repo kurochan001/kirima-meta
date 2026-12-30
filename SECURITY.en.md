@@ -16,7 +16,7 @@ kirima-meta coordinates development tools. Treat read-only tool settings, enviro
 
 `dispatch.py review --dry-run` generates evidence and Task Packets without starting an agent. Before a full run, a person confirms that the target source and evidence can be shared with the service.
 
-For Codex CLI, the worker checks ChatGPT sign-in and execution rules under `CODEX_HOME` before starting it in a read-only sandbox. The worker stops if it finds `rules/*.rules`. For Claude Code, it limits tools to `Read`, `Glob`, and `Grep`. The worker checks the worktree's Git diff and HEAD after either backend runs. [Review procedure](README.md#running-periodic-reviews)
+For Codex CLI, the worker checks ChatGPT sign-in and execution rules under `CODEX_HOME` before starting it in a read-only sandbox. The worker stops if it finds `rules/*.rules`. For Claude Code, it limits tools to `Read`, `Glob`, and `Grep`. The worker checks the worktree's Git diff and HEAD after either backend runs. [Review procedure](docs/usage.en.md#running-periodic-reviews)
 
 ## Pre-publication checklist for owners
 

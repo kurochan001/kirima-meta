@@ -16,7 +16,7 @@
 
 `dispatch.py review --dry-run` はエージェントを起動せずに根拠データと Task Packet を生成します。本実行の前に、対象のソースや根拠データをサービスへ渡せることを人間が確認します。
 
-Codex CLI のレビューでは、worker が ChatGPT ログインと `CODEX_HOME` の実行ルールを点検してから、読み取り専用のサンドボックスで起動します。`rules/*.rules` がある場合は起動を止めます。Claude Code では許可するツールを `Read`、`Glob`、`Grep` に絞ります。どちらも実行後に worktree の Git 差分と HEAD を確認します。 [定期レビューの手順](README.ja.md#定期レビューの使い方)
+Codex CLI のレビューでは、worker が ChatGPT ログインと `CODEX_HOME` の実行ルールを点検してから、読み取り専用のサンドボックスで起動します。`rules/*.rules` がある場合は起動を止めます。Claude Code では許可するツールを `Read`、`Glob`、`Grep` に絞ります。どちらも実行後に worktree の Git 差分と HEAD を確認します。 [定期レビューの手順](docs/usage.md#定期レビューの使い方)
 
 ## 公開前の確認（所有者向け）
 

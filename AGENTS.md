@@ -7,7 +7,7 @@
 - 次の 20 リポジトリを横断して管理するメタリポジトリです。正本は `manifest.toml`、段階や連携は [docs/repositories.md](docs/repositories.md) にあります。
   - 中核とフロントエンド：kurochan001/slang フォーク、kirimasim、kirimaspice
   - ブリッジと検証ツール：kirimasim-ams、kirimasim-fmi、kirimasim-regress、kirimasim-unr
-  - 実行データベース：kirima-db（単独実行と回帰の結果を試行ごとにまとめる）
+  - 実行データベース：kirima-db（単独実行、回帰、形式検証、UNR の結果を取り込む）
   - フォーマル検証：kirimasim-formal、kirimasim-formal-native、kirimasim-formal-tests
   - UVM と操作画面：kirima-uvm、kirimasim-uvm-template、kirimasim-uvm-builder、kirimasim-vscode
   - 実用性評価のサンプル：kirimasim-uvm-ddr（DDR4 コントローラの UVM 検証）

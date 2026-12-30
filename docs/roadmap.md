@@ -1,38 +1,34 @@
 # kirima-meta のロードマップ
 
-[English](roadmap.en.md) · [README](../README.ja.md) · [リポジトリの一覧と連携](repositories.md) · [統合仕様書](../SPEC.md)
+[English](roadmap.en.md) · [README](../README.ja.md) · [リポジトリの一覧と連携](repositories.md) · [統合仕様書](../SPEC.md) · [変更履歴](history.md)
 
 2026-12-30 時点の計画です。段階の定義と完了条件は [SPEC 12 章](../SPEC.md#12-段階的導入ロードマップ) を正とし、ここには作業の順序と、始める前に要るものを書きます。日付は約束していません。
 
-![Phase 1 から Phase 3 までの 5 段階。Phase 1 は進行中](diagrams/roadmap.svg)
+![Phase 1 は全件の基準版と初回レビューが残り、Phase 2a は一部実装済み](diagrams/roadmap.svg)
 
 ## 計画を見直した理由
 
-当初の 11 件にフォーマル検証、UVM、VS Code の 6 件を追加し、2026-12-27 に kirimasim-uvm-builder を加えました。2026-12-30 に実用性評価のサンプル kirimasim-uvm-ddr を追加し、続いて実行データベース kirima-db を加えました。管理対象は計 20 件です。
+[管理対象の拡大](history.md)に合わせ、最初の結合検証は中核 11 件に絞り、その後に対象を広げます。
 
 - 結合テストの対象が、シミュレータと混在信号に加えて、検査器、カバレッジ分析、UVM ライブラリ、検証環境に広がりました。必要なツールも Rust、CaDiCaL、Z3、Node.js が増えています。
-- Phase 2 に全部を入れると、最初の検証済み lock までが遠くなります。そこで Phase 2 を 3 つに分け、今ある 11 リポジトリの中核を先に検証します。
-- 各リポジトリが固定している版が分かれてきました。特に slang は 2 つの版に分かれています。版の食い違いの検査を、結合テストと同じ段階に入れます。[今の食い違い](repositories.md#各リポジトリが固定している版)
+- 最初の検証済み lock に必要な作業を Phase 2a にまとめ、追加の領域は 2b、複数リポジトリの実装は 2c で扱います。
+- slang は利用側が 2 つの版に分かれています。[固定版の照合](usage.md#依存先の固定版を確認する)で差を確認したうえで、結合テストを行います。
 
 ## Phase 1：台帳・診断・レビュー
 
-状態：進行中です。
+[Issue #19](https://github.com/kurochan001/kirima-meta/issues/19) で、20 件をそろえた基準版と初回レビューの完了を追跡しています。
 
 | 項目 | 状態 | 残っていること |
 |---|---|---|
-| 台帳、同期、ビルド、baseline | 完了 | — |
+| 台帳、同期、ビルド、基準版の記録機能 | 実装済み | 現行の基準版 `2026.12.3` は 19 件 |
 | Claude Code と Codex CLI の読み取り専用レビュー | 完了 | — |
 | kirima-meta の main の保護 | 完了 | 各リポジトリとリリースタグの設定を点検済み。変更は管理者が判断する |
-| 17 リポジトリへの拡張 | 完了 | — |
-| kirimasim-uvm-builder の追加（18 件） | 完了 | — |
-| 18 件の baseline | 完了（スイート `2026.12.2`、2026-12-27、18 件） | — |
-| kirimasim-uvm-ddr の追加と 19 件の baseline | 完了（スイート `2026.12.3`、2026-12-30） | — |
-| kirima-db の追加（20 件） | 台帳に登録済み | マージ後に人が 20 件の baseline を記録する |
-| 全リポジトリのレビューを 1 回 | 進行中 | 公開してよい記録を `reviews/logs/` に載せる |
+| kirima-db を含む 20 件の基準版 | 未記録 | 人が対象の版を確認して記録する |
+| 初回の全件レビュー | 進行中 | 未完了のタスクを再実行し、人が公開可と確認した要約を `reviews/logs/` に載せる |
 
 ### 新しい baseline を記録する手順
 
-管理対象を変えたときなど、新しい baseline が必要になったら人が手元で実行します。エージェントは `lock` を実行しません。2026-12-30 にスイート `2026.12.3` を記録しました。
+新しい基準版は人が対話端末で記録します。以下は追従先を更新する手順です。現行の基準版を再現する場合は [README の同期手順](../README.ja.md#はじめかた) を使います。
 
 ```bash
 python3 scripts/meta.py doctor
@@ -42,11 +38,11 @@ python3 scripts/meta.py build --dry-run
 python3 scripts/meta.py lock --baseline --suite-version <次の版>
 ```
 
-- slang は、`manifest.toml` のブランチ `kirimasim/93c005b9` の先頭がタグの付いたコミットであることを確かめます。2026-12-30 は、先頭がタグ `kirimasim-93c005b9-15` と同じでした。先頭が進んでいたら、`--ref slang=<タグ>` でタグに合わせます。
+`<次の版>` は実際のスイート版に置き換えます。`lock` の前に、slang の追従先 `kirimasim/93c005b9` の HEAD にタグがあることを確認してください。タグの先へ進んでいたら、同期時に `--ref slang=<タグ>` で対象を指定します。記録後に全 20 件が `sync --locked` だけでそろうことを確認します。
 
 ### 最初の全件レビュー
 
-対象が 20 件になり、`--kind all` では 40 タスクになります。使用量を見ながら、分野ごとに分けて実行します。
+全 20 件で `--kind all` を指定すると、コードと文書の計 40 タスクになります。[操作ガイド](usage.md#定期レビューの使い方)に沿って下表の単位で実行します。再実行時は対象の SHA と各タスクの成否を確認し、別の版の結果を混ぜないようにします。
 
 | 回 | 対象 | 主に見ること |
 |---:|---|---|
@@ -59,14 +55,14 @@ python3 scripts/meta.py lock --baseline --suite-version <次の版>
 
 ## Phase 2a：中核の結合検証
 
-最初の検証済み lock を作る段階です。
+最初の検証済み lock を作る段階です。標準環境、単体テスト CI、固定版の照合と中核スモーク 4 件のうち 1 件を先行実装しています。
 
-| 項目 | 内容 | 先に要るもの |
+| 項目 | 内容 | 状況・前提 |
 |---|---|---|
 | 標準環境 | [env/Dockerfile](../env/Dockerfile) に GCC、Clang、CMake、Python、Icarus Verilog 13.0 を用意 | 実装済み |
 | 単体テストの CI | [unit.yml](../.github/workflows/unit.yml) で PR と `main` への push ごとに `tests/unit` を実行 | 実装済み |
 | 版の食い違いの検査 | `meta.py pins`。各リポジトリの固定版を集め、lock と並べて表示する | [一覧](repositories.md#各リポジトリが固定している版)の管理対象間の参照に対応済み |
-| 中核のスモーク | [regress_min](../README.ja.md#最小の回帰テスト) を先行実装。残りは `ams_kirimasim`、`ams_iverilog`、`handbook_all` | 標準環境と各ツールの依存パッケージ |
+| 中核のスモーク | [`regress_min`](usage.md#最小の回帰テスト) は単独実行可能。`--all-icarus` は Icarus で実行できる例だけが対象 | `ams_kirimasim`、`ams_iverilog`、`handbook_all` が残る |
 | 検証と lock | `meta.py verify`、`lock --verified-run`、`cleanup`。lock に、通過したスモークの名前を記録する項目を加える | 中核のスモーク |
 | Locked の CI | manifest と lock を変える PR で結合ビルドとスモーク | 検証と lock |
 
@@ -125,7 +121,7 @@ python3 scripts/meta.py lock --baseline --suite-version <次の版>
 
 ### 順序
 
-先に、Phase 1 の全件レビューと、Phase 2a の「単体テストの CI」を終えます。A1 だけは、これを待たずに始められます。
+単体テスト CI は導入済みです。Phase 1 の全件レビューを終えてから次に進む計画です。A1 は先行できます。
 
 1. A1：規格を読む人の作業で、AI には任せられません。
 2. A2：Phase 2a と並行して進めます。
@@ -195,20 +191,7 @@ kirimasim-uvm-tests の 2,829 件も、照合したのは AI だけです。抜�
 
 ## 各リポジトリの記述の更新
 
-対象が 17 になって古くなる記述は、2026-12-24 に各リポジトリの `main` で日英とも直しました。
-
-| リポジトリ | 直した記述 | コミット |
-|---|---|---|
-| kirimasim | README の管理対象の数、フォーマル検証・UVM・VS Code の 6 リポジトリの表、構成図 | [ed5e3c2f](https://github.com/kurochan001/kirimasim/commit/ed5e3c2f) |
-| kirimasim-formal | README と構成図の管理範囲 | [7f1b31b](https://github.com/kurochan001/kirimasim-formal/commit/7f1b31b) |
-| kirimasim-formal-native | 登録済みの記録、kirimasim と slang の固定版が違うこと、構成図 | [0590be8](https://github.com/kurochan001/kirimasim-formal-native/commit/0590be8) |
-| kirimasim-formal-tests | `docs/related-repositories`、`docs/spec`、構成図の kirima-meta との関係 | [c9e3f43](https://github.com/kurochan001/kirimasim-formal-tests/commit/c9e3f43) |
-| kirimasim-unr | README と構成図の管理範囲。構成図に検証器の行を追加 | [cf3d3e5](https://github.com/kurochan001/kirimasim-unr/commit/cf3d3e5) |
-| kirimasim-uvm-template | 計画 0.36 と引き継ぎに登録の決定を記録 | [9258676](https://github.com/kurochan001/kirimasim-uvm-template/commit/9258676) |
-
-残りは、kirimasim の `docs/COMPATIBILITY` にある基準版です。新しい lock の後に直します。
-
-kirimasim の README と構成図は、kirimasim-uvm-builder、kirimasim-uvm-ddr、kirima-db の追加を踏まえて kirimasim 側で確認します。kirima-meta からは書き込みません。
+[17 件に拡張したときの修正記録](history.md#各リポジトリの記述の更新)は変更履歴にあります。次の基準版を記録したら、kirimasim 側で `docs/COMPATIBILITY`、README、構成図を見直します。
 
 ## 決めること
 
