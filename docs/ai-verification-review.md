@@ -6,7 +6,7 @@
 
 対象は [kirima-meta の管理台帳](https://github.com/kurochan001/kirima-meta/blob/c5a77b820b964ac1aededa68d1bcaae7e77d6a86/manifest.toml) にある 19 件です。基準は [スイート 2026.12.3](https://github.com/kurochan001/kirima-meta/blob/c5a77b820b964ac1aededa68d1bcaae7e77d6a86/manifest.lock.json) です。kirima-meta は `c5a77b82`、管理対象外の kirima-db は公開版の `7a672557` で確認しました。
 
-> 調査後、[現在の管理台帳](../manifest.toml) に kirima-db が 20 件目として加わりました。以下の「候補」は調査時点の提案です。スイート `2026.12.3` と第 5 節の調査対象は引き続き 19 件です。
+> 調査後、[現在の管理台帳](../manifest.toml) に kirima-db が 20 件目、kirima-lint が 21 件目として加わりました。以下の「候補」は調査時点の提案です。スイート `2026.12.3` と第 5 節の調査対象は引き続き 19 件です。
 
 ## 結論
 

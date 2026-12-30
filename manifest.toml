@@ -35,6 +35,16 @@ pin = "commit"
 depends_on = ["slang"]
 build = "cmake"
 
+# RTL とテストベンチの静的検査。P0 は仕様検討のみ。slang の採用版は P1 で決める。
+[repos.kirima-lint]
+url = "https://github.com/kurochan001/kirima-lint.git"
+role = "linter"
+status = "P0"
+branch = "main"
+pin = "commit"
+build = "none"
+smoke_enabled = false
+
 [repos.kirimaspice]
 url = "https://github.com/kurochan001/kirimaspice.git"
 role = "spice"

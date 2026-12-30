@@ -4,7 +4,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | 1.20 |
+| 版 | 1.21 |
 | 更新日 | 2026-12-30 |
 | 状態 | ドラフト |
 | 対象 | kirima-meta リポジトリと、その管理対象リポジトリ群 |
@@ -35,6 +35,7 @@
 | 1.18 | 2026-12-30 | kirima-meta の main で PR を任意とし、人間の依頼による親エージェントの直接 push を許可。force push と削除の禁止は維持（3.1、5.1、7.1、7.3） |
 | 1.19 | 2026-12-30 | 固定版の照合、単体テストの CI、Linux の標準環境、`regress_min` を追加し、設定の点検状況を更新（2.3、4.2、4.6、7.3、10.1、11、12） |
 | 1.20 | 2026-12-30 | kirima-db の形式検証・UNR の取り込み（M1c）を反映し、操作ガイドと現状に合わせて参照先を更新（2.1、3、11、12） |
+| 1.21 | 2026-12-30 | 静的検査の kirima-lint を追加。管理対象 21 件と現行の基準版 19 件を区別（2.1、5.2、7.3、9.1、9.2、12、14） |
 
 ### 1.2 での主な変更
 
@@ -114,6 +115,7 @@ kirima-meta の肥大化と循環依存を防ぐため、次の事項は本リ�
 | 中核 | kirimaspice | Core | SPICE 回路シミュレータ | kirimasim-ams から C API 経由で呼び出される |
 | 混在信号 | kirimasim-ams | Bridge | ミックスドシグナル VPI ブリッジ | `--vpi` で kirimasim にロード（Icarus Verilog でも動作）。kirimaspice の C API を利用 |
 | 混在信号 | kirimasim-fmi | Bridge | FMI 3 協調シミュレーションマスター（Python、現在 M0） | 将来、kirimasim-ams が作る FMU を実行する予定 |
+| 静的検査 | kirima-lint | Tool | Verilog / SystemVerilog の RTL と SystemVerilog テストベンチの診断案（P0） | 現在は仕様書を管理する。slang の採用版は P1 で決める。ビルドとスモークは対象外 |
 | 検証ツール | kirimasim-regress | Tool | 検証計画の実行と Excel レポート出力 | kirimasim を実行 |
 | 実行データベース | kirima-db | Tool | 実行結果、波形、カバレッジ、反例を `.ksdb` に保存する（M1c） | `make` は単独実行、`regress` は回帰、`formal` は形式検証と kirimasim-unr の保存済みの結果を取り込む |
 | 検証ツール | kirimasim-unr | Tool | カバレッジの未達点を、到達可能・到達不能・未決着に分類（Python、現在 U4a） | kirimasim の結果ファイルとカバレッジを読み、2 つの検査器で到達例と証明を探す |
@@ -130,7 +132,7 @@ kirima-meta の肥大化と循環依存を防ぐため、次の事項は本リ�
 | 手引き | lsi-verification-handbook | Docs | 実行可能な RTL サンプル集・ハンドブック | kirimasim でサンプルを実行 |
 | 測定 | kirimasim-bench | Bench | 他シミュレータとの性能比較ベンチマーク | kirimasim を実行 |
 
-![kirima-meta が管理する 20 リポジトリと、上流の slang・InFormal の関係](docs/diagrams/related-repositories.svg)
+![kirima-meta が管理する 21 リポジトリと、上流の slang・InFormal の関係](docs/diagrams/related-repositories.svg)
 
 各リポジトリの段階、固定している版、受け渡すファイルの形式は、[リポジトリの一覧と連携](docs/repositories.md) にまとめる。
 
@@ -382,7 +384,7 @@ stateDiagram-v2
 - `CLAUDE.md`（薄いラッパー）：`@AGENTS.md` で正本を取り込み、Claude Code 固有の補足だけを書く。
   - `CLAUDE.md` があるディレクトリでは、Claude Code は `AGENTS.md` を自動では読まない。このため取り込みの行は必須とする。
   - Claude Code v2.1.277 以降は、`CLAUDE.md` がなければ `AGENTS.md` を直接読む。固有の補足が要らないリポジトリでは `CLAUDE.md` を置かなくてよい。
-- 一覧の調査時点で、kirima-db を含む 20 リポジトリのうち 10 件に `AGENTS.md` がある。残りは、実装を任せる Phase 2c までにそろえる。 [整備の状況](docs/repositories.md#指示ファイルと自動検査)
+- 一覧の調査時点で、kirima-db を含む 21 リポジトリのうち 10 件に `AGENTS.md` がある。残りは、実装を任せる Phase 2c までにそろえる。 [整備の状況](docs/repositories.md#指示ファイルと自動検査)
 - `GEMINI.md`：作らない。Antigravity は `AGENTS.md` を読む（`GEMINI.md` は後方互換のための読み込み）。
 - 上位ディレクトリの読み込みに注意する：Claude Code は作業ディレクトリとその上位ディレクトリの `CLAUDE.md` / `AGENTS.md` を読み込み、Antigravity も作業フォルダの上位（リポジトリルートまで）のルールを読む。このため worktree を他のリポジトリの中に置かない（6.2）。
 
@@ -554,7 +556,7 @@ stateDiagram-v2
 - 秘密情報のスキャン（secret scanning）と push protection：履歴に残った認証情報を検出し、認証情報を含む push を止める
 - Dependabot alerts：依存パッケージの既知の脆弱性を通知する
 - 2026-12-27 の時点で、kirima-meta と当時の管理対象 18 件すべてで上の 3 つが有効だった。修正 PR を自動で作る Dependabot security updates は無効だった。後から追加した kirimasim-uvm-ddr はこの調査の対象外である。
-- 2026-12-30 に kirima-db でも上の 3 つが有効であることを確認した。
+- 2026-12-30 に kirima-db でも上の 3 つが有効であることを確認した。kirima-lint の設定は別途点検した。設定の変更は管理者が判断する。
 - 管理対象にリポジトリを加えるときは、ruleset と合わせてこれらの設定も確認する。確認には `gh api repos/<owner>/<repo>` の `security_and_analysis`、`gh api repos/<owner>/<repo>/private-vulnerability-reporting`、`gh api repos/<owner>/<repo>/vulnerability-alerts`（有効なら 204）を使う。
 
 ### 7.4 公開リポジトリでの情報管理
@@ -665,7 +667,7 @@ kirima-meta/
 
 各リポジトリの `build_commands`（任意）は、`build` の既定手順を上書きするコマンド文字列の配列である。`${SRC}`、`${BUILD_DIR}`、`${PREFIX}`、`${PLATFORM}`、`${JOBS}` を引数に使える。`meta.py` はコマンド文字列を引数に分割してから変数を展開し、シェルを介さずに実行する。
 
-次は主な書き方の抜粋である。20 リポジトリの現行の定義は [manifest.toml](manifest.toml) を正とする。
+次は主な書き方の抜粋である。21 リポジトリの現行の定義は [manifest.toml](manifest.toml) を正とする。
 
 ```toml
 [meta]
@@ -732,7 +734,7 @@ build = "python"
 | `verified_platforms` | `[]` | 結合検証を通過したプラットフォーム |
 | `repos` | 基準 clone から記録した SHA と、タグ固定のリポジトリのタグ | 同じ形式で検証済みのリビジョンを記録 |
 
-現行の [manifest.lock.json](manifest.lock.json) はスイート `2026.12.3` の baseline で、2026-12-30 に DDR を含む 19 件を記録した。kirima-db は未記録のため、全件の同期には `sync --locked --ref kirima-db=origin/main` を使う。これで既存の 19 件は固定され、kirima-db だけが追従先の先頭になる。 [新しい baseline の手順](docs/roadmap.md#新しい-baseline-を記録する手順)
+現行の [manifest.lock.json](manifest.lock.json) はスイート `2026.12.3` の baseline で、2026-12-30 に DDR を含む 19 件を記録した。kirima-db と kirima-lint は未記録のため、全件の同期には `sync --locked --ref kirima-db=origin/main --ref kirima-lint=origin/main` を使う。これで既存の 19 件は固定され、kirima-db と kirima-lint はそれぞれの追従先の先頭になる。 [新しい baseline の手順](docs/roadmap.md#新しい-baseline-を記録する手順)
 
 次は Phase 2 の検証済み lock の例である。`repos` には manifest の全リポジトリが入るが、ここでは 4 件に省略した。
 
@@ -1092,7 +1094,7 @@ GitHub Actions には単体テストを導入し、ほかの項目は今後追�
 
 | 機能 | 実装・導入状況 |
 |---|---|
-| 20 リポジトリの台帳、ローカル同期・ビルド、baseline | 利用可能。スイート 2026.12.3 に kirima-db を除く 19 件を未検証の baseline として記録した。SSH ノードには `doctor` の点検用プローブを送信できる |
+| 21 リポジトリの台帳、ローカル同期・ビルド、baseline | 利用可能。スイート 2026.12.3 に kirima-db と kirima-lint を除く 19 件を未検証の baseline として記録した。SSH ノードには `doctor` の点検用プローブを送信できる |
 | Claude Code の `review` / `docs-check` | local Transport で利用可能 |
 | Codex CLI の `review` / `docs-check` | Phase 2c の先行実装。local Transport とテスト用 CLI で通し動作を確認 |
 | 版の食い違いの検査、単体テストの CI、Linux の標準環境 | Phase 2a の先行実装。`meta.py pins`、[unit.yml](.github/workflows/unit.yml)、[Dockerfile](env/Dockerfile) |
@@ -1126,7 +1128,7 @@ GitHub Actions には単体テストを導入し、ほかの項目は今後追�
 
 - `formal_min` / `unr_min` / `uvm_min` / `template_smoke` / `vscode_check` と、必要なツールの環境
 - 週次 CI（Bleeding-edge、slang 上流監視）
-- 完了条件：20 リポジトリを含む検証済みの lock を作れること
+- 完了条件：21 リポジトリを含む検証済みの lock を作れること
 
 ### Phase 2c：実装協調
 
@@ -1181,7 +1183,7 @@ GitHub Actions には単体テストを導入し、ほかの項目は今後追�
 
 - kirimaspice C API のバージョンの付け方（メジャーのみか、メジャーとマイナーか）と、版を表すマクロや関数を置くか。2026-12-24 の `transient.h` にはどちらもない
 - slang の版を、kirimasim と kirimasim-formal-native でそろえるか（2.3）
-- 20 リポジトリの必須プラットフォーム。リポジトリごとに変えるか
+- 21 リポジトリの必須プラットフォーム。リポジトリごとに変えるか
 - `uvm_min` で使う Accellera UVM を、CI で取得するか、手元に置いたものを使うか
 - 性能計測の専用ノードを用意するか、linux-build01 を専有モードで使うか
 - opencode で使うモデル（ローカル LLM か、別プロバイダか）

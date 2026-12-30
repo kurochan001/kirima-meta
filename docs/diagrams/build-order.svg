@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1240" height="756" viewBox="0 0 1240 756" role="img" aria-labelledby="title description" xml:lang="ja">
   <!-- Copyright (c) 2026 The kirimasim Authors -->
   <!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
-  <!-- Drawn from manifest.toml (20 repositories). -->
+  <!-- Drawn from manifest.toml (21 repositories). -->
   <title id="title">依存関係とビルド順</title>
-  <desc id="description">manifest.toml の depends_on から求めた 5 段のビルド順。段 1 は依存のない kirimasim-formal、kirimaspice、slang。段 2 は slang を使う kirimasim と kirimasim-formal-native。段 3 は kirimasim を使う 8 リポジトリ。段 4 は kirimasim-fmi、kirimasim-uvm-ddr、kirimasim-uvm-template、kirima-uvm、kirima-db。段 5 は kirimasim-vscode と kirimasim-uvm-builder。cmake、python、none のビルド方法を色で分けている。</desc>
+  <desc id="description">manifest.toml の depends_on から求めた 5 段のビルド順。段 1 は依存のない kirima-lint、kirimasim-formal、kirimaspice、slang。段 2 は slang を使う kirimasim と kirimasim-formal-native。段 3 は kirimasim を使う 8 リポジトリ。段 4 は kirimasim-fmi、kirimasim-uvm-ddr、kirimasim-uvm-template、kirima-uvm、kirima-db。段 5 は kirimasim-vscode と kirimasim-uvm-builder。cmake、python、none のビルド方法を色で分けている。</desc>
   <style>
     text { font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans CJK JP", "Yu Gothic", sans-serif; fill: #152a37; }
     .heading { font-size: 26px; font-weight: 700; }
@@ -49,14 +49,17 @@
   <text x="136" y="135" class="group-label mid">段 1</text>
   <path class="head" d="M251 124 V136 L263 130 Z"/>
   <rect x="34" y="148" width="204" height="58" rx="9" class="front"/>
-  <text x="44" y="170" class="small">kirimasim-formal</text>
-  <text x="44" y="188" class="dep">依存なし</text>
-  <rect x="34" y="216" width="204" height="58" rx="9" class="main2"/>
-  <text x="44" y="238" class="small">kirimaspice</text>
+  <text x="44" y="170" class="small">kirima-lint</text>
+  <text x="44" y="188" class="dep">依存なし（P0・仕様検討中）</text>
+  <rect x="34" y="216" width="204" height="58" rx="9" class="front"/>
+  <text x="44" y="238" class="small">kirimasim-formal</text>
   <text x="44" y="256" class="dep">依存なし</text>
   <rect x="34" y="284" width="204" height="58" rx="9" class="main2"/>
-  <text x="44" y="306" class="small">kurochan001/slang</text>
+  <text x="44" y="306" class="small">kirimaspice</text>
   <text x="44" y="324" class="dep">依存なし</text>
+  <rect x="34" y="352" width="204" height="58" rx="9" class="main2"/>
+  <text x="44" y="374" class="small">kurochan001/slang</text>
+  <text x="44" y="392" class="dep">依存なし</text>
   <rect x="268" y="112" width="220" height="628" rx="12" class="group"/>
   <text x="378" y="135" class="group-label mid">段 2</text>
   <path class="head" d="M493 124 V136 L505 130 Z"/>

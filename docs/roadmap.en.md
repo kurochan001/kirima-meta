@@ -16,14 +16,14 @@ As the [inventory grew](history.en.md), the first integration milestone narrowed
 
 ## Phase 1: Inventory, diagnostics and reviews
 
-[Issue #19](https://github.com/kurochan001/kirima-meta/issues/19) tracks the baseline for all 20 repositories and completion of the first full review.
+The next baseline and first full review must cover all 21 repositories. This adds kirima-lint to the 20 in scope when [issue #19](https://github.com/kurochan001/kirima-meta/issues/19) was opened.
 
 | Item | Status | What remains |
 |---|---|---|
 | Inventory, sync, builds and baseline recording | Implemented | The current baseline `2026.12.3` covers 19 repositories |
 | Read-only reviews with Claude Code and Codex CLI | Done | — |
 | Protection of main in kirima-meta | Done | Repository and release tag settings have been checked. Administrators decide on any changes |
-| Baseline for all 20 repositories including kirima-db | Pending | A person checks and records the revisions |
+| Baseline for all 21 repositories including kirima-db and kirima-lint | Pending | A person checks and records the revisions |
 | First full review | In progress | Rerun incomplete tasks, then put the summary approved for publication in `reviews/logs/` |
 
 ### Recording a new baseline
@@ -38,15 +38,15 @@ python3 scripts/meta.py build --dry-run
 python3 scripts/meta.py lock --baseline --suite-version <next-version>
 ```
 
-Replace `<next-version>` with the chosen suite version. Before running `lock`, check that the tip of the slang branch `kirimasim/93c005b9` has a tag. If it has moved ahead, select the desired tag with `--ref slang=<tag>` during sync. After recording, check that `sync --locked` alone covers all 20 repositories.
+Replace `<next-version>` with the chosen suite version. Before running `lock`, check that the tip of the slang branch `kirimasim/93c005b9` has a tag. If it has moved ahead, select the desired tag with `--ref slang=<tag>` during sync. After recording, check that `sync --locked` alone covers all 21 repositories.
 
 ### First full review
 
-Across all 20 repositories, `--kind all` creates 40 code and documentation tasks. Follow the [user guide](usage.en.md#running-periodic-reviews) for each round below. When rerunning tasks, check the target SHAs and individual outcomes to keep results for different revisions separate.
+Across all 21 repositories, `--kind all` creates 42 code and documentation tasks. Follow the [user guide](usage.en.md#running-periodic-reviews) for each round below. When rerunning tasks, check the target SHAs and individual outcomes to keep results for different revisions separate.
 
 | Round | Repositories | Focus |
 |---:|---|---|
-| 1 | slang, kirimasim, kirimasim-formal-native | Front-end versions and patches |
+| 1 | slang, kirimasim, kirimasim-formal-native, kirima-lint | Front-end revisions and patches. Compare the P0 diagnostics proposed in kirima-lint with existing slang diagnostics |
 | 2 | kirimaspice, kirimasim-ams, kirimasim-fmi | C API, VPI and time synchronization |
 | 3 | kirimasim-formal, kirimasim-formal-tests, kirimasim-unr | Meaning of verdicts, exit codes and `kirimasim-formal/1` |
 | 4 | kirimasim-regress, kirima-db, kirimasim-uvm-template, kirimasim-uvm-builder, kirimasim-vscode | Result and coverage formats, mapping regression attempts to `.ksdb` directories, and the `dv.py create` contract |
@@ -66,7 +66,7 @@ This stage produces the first verified lock. The Linux environment, unit test CI
 | Verification and lock | `meta.py verify`, `lock --verified-run`, `cleanup`. Add a field to the lock that names the smoke tests that passed | Core smoke tests |
 | Locked CI | Integration build and smoke tests on PRs that change the manifest or lock | Verification and lock |
 
-Exit criterion: pass the core smoke tests on Linux and macOS and create one verified lock. For the nine repositories in the added areas, this lock records only the SHA. The lock shows which smoke tests were run.
+Exit criterion: pass the core smoke tests on Linux and macOS and create one verified lock. For the ten repositories in the added areas, this lock records only the SHA. The lock shows which smoke tests were run.
 
 ## Phase 2b: Extension to the added areas
 
@@ -82,7 +82,7 @@ The smoke tests use the checks that already exist in each repository. kirima-met
 
 This stage also adds a weekly watch on upstream slang (`check-slang-upstream.py`) and a weekly integration run on the heads of `main`. kirimasim-formal checks InFormal updates in its own weekly workflow, so kirima-meta does not duplicate that watch.
 
-Exit criterion: create a verified lock that covers all 20 repositories.
+Exit criterion: create a verified lock that covers all 21 repositories.
 
 ## Phase 2c: Coordinated implementation
 
@@ -187,6 +187,7 @@ The 2,829 tests of kirimasim-uvm-tests have also been checked only by AI. That r
 | kirima-mcp (working name) | Create it for A4. Public, and managed by kirima-meta |
 | Held-out tests | Create a repository for A6. Private, and not managed by kirima-meta |
 | kirima-db | Added to the [manifest](../manifest.toml) as the 20th repository after it became public. Suite `2026.12.3` covers the previous 19 repositories |
+| kirima-lint | Added as the 21st repository. Review the design in P0 and revisit the build when P1 establishes the implementation and dependencies |
 | AI measurements and shared rules | No new repository. Measurements go into kirimasim-uvm-template and kirimasim-uvm-ddr, and rules into kirima-meta |
 
 ## Text updated in other repositories
@@ -198,7 +199,7 @@ The [history](history.en.md#text-updated-in-other-repositories) lists the change
 - Whether to move kirimasim-formal-native to `kirimasim-93c005b9-15` to match kirimasim or keep two versions of slang
 - Whether to add a version number to the kirimaspice C API. `transient.h` has no version macro or function today, and `capi = "1"` exists only as a declaration in `manifest.toml`
 - Whether CI should download Accellera UVM for `uvm_min` or use a local copy
-- Required platforms for the 20 repositories. The kirimasim-formal README confirms only Linux x86-64
+- Required platforms for the 21 repositories. The kirimasim-formal README confirms only Linux x86-64
 - Which of A1–A7 in [Strengthening AI-assisted development](#strengthening-ai-assisted-development-proposal) to start
 - Who writes the held-out tests (A6). If the AI that implements a feature also writes them, both can contain the same misreading of the standard
 

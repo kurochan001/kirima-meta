@@ -6,19 +6,19 @@
 [![Python 3.11 以上](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](#必要なもの)
 [![既定ノードは macOS arm64](https://img.shields.io/badge/default%20node-macOS%20arm64-000000?logo=apple&logoColor=white)](nodes.toml)
 [![読み取り専用レビューは Claude Code と Codex CLI に対応](https://img.shields.io/badge/review-Claude%20Code%20%2B%20Codex-0f766e)](#定期レビューの使い方)
-[![管理対象は 20 リポジトリ](https://img.shields.io/badge/repositories-20-19564e)](docs/repositories.md)
+[![管理対象は 21 リポジトリ](https://img.shields.io/badge/repositories-21-19564e)](docs/repositories.md)
 [![ライセンスは Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue)](LICENSE)
 
-kirima-meta は、SystemVerilog、SPICE、UVM、形式検証などに使う **20 リポジトリ**をまとめて管理します。各ツールのソースは元のリポジトリにあり、ここから版の確認、同期、依存順のビルド、コードと文書の読み取り専用レビューを行えます。
+kirima-meta は、SystemVerilog、SPICE、UVM、形式検証などに使う **21 リポジトリ**をまとめて管理します。各ツールのソースは元のリポジトリにあり、ここから版の確認、同期、依存順のビルド、コードと文書の読み取り専用レビューを行えます。
 
 ## 現在の状況
 
-2026-12-30 現在、[管理台帳](manifest.toml)の 20 件のうち **19 件**が[基準版 `2026.12.3`](manifest.lock.json) に記録されています。`kirima-db` だけが未収録です。この基準版は未検証で、組み合わせの動作保証はありません。
+2026-12-30 現在、[管理台帳](manifest.toml)の 21 件のうち **19 件**が[基準版 `2026.12.3`](manifest.lock.json) に記録されています。`kirima-db` と `kirima-lint` は未収録です。この基準版は未検証で、組み合わせの動作保証はありません。
 
 | 項目 | 状況 |
 |---|---|
 | 中核ツールの公開版 | [kirimasim v0.7.5](https://github.com/kurochan001/kirimasim/releases/tag/v0.7.5) · [kirimaspice v0.0.5](https://github.com/kurochan001/kirimaspice/releases/tag/v0.0.5) · [基準版に記録したコミット](docs/repositories.md#現在の-lock-との差) |
-| Phase 1 | 全 20 件の基準版の記録と、初回のコード・文書レビューの完了を [#19](https://github.com/kurochan001/kirima-meta/issues/19) で追跡中 |
+| Phase 1 | 全 21 件の基準版の記録と初回のコード・文書レビューが進行中。[手順](docs/roadmap.md#最初の全件レビュー) · [関連 Issue #19](https://github.com/kurochan001/kirima-meta/issues/19) |
 | Phase 2a | `meta.py pins`、[単体テストの CI](.github/workflows/unit.yml)、[Linux 環境](env/Dockerfile)、[最小の回帰テスト](#最小の回帰テスト) を利用可能 |
 | 既知の問題 | [実行権限のないランナーで回帰の集計が途切れる](https://github.com/kurochan001/kirimasim-regress/issues/6) · [`--runs` が回帰結果のサブディレクトリや単一ファイルの `.ksdb` を見落とす](https://github.com/kurochan001/kirima-db/issues/1) |
 
@@ -28,29 +28,30 @@ kirima-meta は、SystemVerilog、SPICE、UVM、形式検証などに使う **20
 
 管理 CLI は Python 3.11 以上の標準ライブラリと Git で動きます。[既定の設定](nodes.toml)は macOS arm64 用です。環境が異なる場合は[ノードの設定](docs/usage.md#はじめかた)を先に行ってください。
 
-kirima-meta のルートで次を実行します。`sync` は作業用ディレクトリに基準 clone を作成・更新します。現在は `--ref` で `kirima-db` の取得先を指定してください。残り 19 件には基準版を使います。
+kirima-meta のルートで次を実行します。`sync` は作業用ディレクトリに基準 clone を作成・更新します。未収録の `kirima-db` と `kirima-lint` には、それぞれ `--ref` で取得先を指定します。残り 19 件には基準版を使います。
 
 ```bash
 python3 scripts/meta.py doctor
-python3 scripts/meta.py sync --locked --ref kirima-db=origin/main
+python3 scripts/meta.py sync --locked --ref kirima-db=origin/main --ref kirima-lint=origin/main
 python3 scripts/meta.py status
 python3 scripts/meta.py pins
 python3 scripts/meta.py build --dry-run
 ```
 
-`origin/main` は更新されるため、結果を再現するには `status` で確認した `kirima-db` のコミットを控え、次回は `--ref kirima-db=<SHA>` に指定します。[同期とビルドの手順](docs/usage.md#はじめかた) · [コマンド一覧](docs/usage.md#コマンド)
+`origin/main` は更新されるため、結果を再現するには `status` で確認した 2 件のコミットを控え、次回の同期ではそれぞれの `origin/main` を該当する SHA に置き換えます。[同期とビルドの手順](docs/usage.md#はじめかた) · [コマンド一覧](docs/usage.md#コマンド)
 
 個人設定、認証情報、実行ログは公開しないでください。取得したコードを実行する前に、[安全上の注意](SECURITY.md)を確認してください。
 
 ## 全体構成
 
-![20 リポジトリの関係。kirima-db は単独実行、回帰、形式検証と UNR の結果を読み取る](docs/diagrams/related-repositories.svg)
+![21 リポジトリの関係。kirima-lint は静的検査の仕様検討中。kirima-db は単独実行、回帰、形式検証と UNR の結果を読み取る](docs/diagrams/related-repositories.svg)
 
 青緑の枠内が管理対象です。矢印は、各ツールが何を利用するかを示します。右下の [kirima-db M1c](https://github.com/kurochan001/kirima-db/blob/6cdd2f1a306ee0bd4afd43c4923a1729fa282e5e/docs/USER_MANUAL.ja.md#形式検証の結果を取り込む) では、`make` で単独実行、`regress` で回帰、`formal` で形式検証と UNR の保存済み結果を取り込めます。[受け渡すファイルの形式](docs/repositories.md#受け渡すファイルの形式)
 
 | 分野 | リポジトリ | できること |
 |---|---|---|
 | 中核 | [kirimasim](https://github.com/kurochan001/kirimasim)、[kirimaspice](https://github.com/kurochan001/kirimaspice)、[slang のフォーク](https://github.com/kurochan001/slang) | SystemVerilog と SPICE のシミュレーション |
+| 静的検査 | [kirima-lint](https://github.com/kurochan001/kirima-lint) | RTL とテストベンチの誤りを実行前に見つける診断を[検討中（P0）](https://github.com/kurochan001/kirima-lint/blob/3c0a5d44c71e22a8503d3f7172b44c4d57b513ef/docs/PLAN.ja.md)。実行ファイルは未提供 |
 | 混在信号・協調 | [kirimasim-ams](https://github.com/kurochan001/kirimasim-ams)、[kirimasim-fmi](https://github.com/kurochan001/kirimasim-fmi) | デジタルとアナログの接続、FMI 3 の協調シミュレーション |
 | 回帰とカバレッジ | [kirimasim-regress](https://github.com/kurochan001/kirimasim-regress)、[kirimasim-unr](https://github.com/kurochan001/kirimasim-unr) | 検証計画の実行と報告、未達カバレッジの分類 |
 | 実行データベース | [kirima-db](https://github.com/kurochan001/kirima-db) | 単独実行・回帰・形式検証・UNR の結果を `.ksdb` に保存し、失敗の原因を調べる |

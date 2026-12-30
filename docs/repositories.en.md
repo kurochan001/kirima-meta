@@ -6,9 +6,9 @@ This inventory reflects the branches tracked in the [manifest](../manifest.toml)
 
 ## Overview
 
-![The 20 repositories managed by kirima-meta and their relationships with upstream slang and InFormal](diagrams/related-repositories.en.svg)
+![The 21 repositories managed by kirima-meta and their relationships with upstream slang and InFormal](diagrams/related-repositories.en.svg)
 
-The 20 managed repositories include 18 with names starting with `kirima`, plus `kurochan001/slang` and `lsi-verification-handbook`.
+The 21 managed repositories include 19 with names starting with `kirima`, plus `kurochan001/slang` and `lsi-verification-handbook`.
 
 ## Repositories
 
@@ -17,6 +17,7 @@ The 20 managed repositories include 18 with names starting with `kirima`, plus `
 | Front end | [slang](https://github.com/kurochan001/slang) | Fork of upstream slang | 88 local patches on upstream `93c005b9` at `kirimasim-93c005b9-15` | Compare the [kirimasim register](https://github.com/kurochan001/kirimasim/blob/7bcf3120fba1a56af7074f81d958527b20958a60/docs/notes/slang-patches.md) with the [local snapshot](../tracking/slang-patches.toml) |
 | Core | [kirimasim](https://github.com/kurochan001/kirimasim) | SystemVerilog simulator | Released [v0.7.5](https://github.com/kurochan001/kirimasim/releases/tag/v0.7.5). P0–P7, P15 and P16 complete | Arrays and structures in P17 and testbench performance in P18 |
 | Core | [kirimaspice](https://github.com/kurochan001/kirimaspice) | SPICE circuit simulator | Released [v0.0.5](https://github.com/kurochan001/kirimaspice/releases/tag/v0.0.5) with pause and resume for transient analysis | Device models and compatibility in its [TODO](https://github.com/kurochan001/kirimaspice/blob/main/TODO.md) |
+| Static analysis | [kirima-lint](https://github.com/kurochan001/kirima-lint) | Detect unintended behavior in RTL and testbenches before simulation | P0 design phase. Four initial diagnostics and [29 prioritized pitfalls](https://github.com/kurochan001/kirima-lint/blob/3c0a5d44c71e22a8503d3f7172b44c4d57b513ef/docs/PITFALLS.md) | [P1](https://github.com/kurochan001/kirima-lint/blob/3c0a5d44c71e22a8503d3f7172b44c4d57b513ef/docs/PLAN.md) will select a slang revision and prototype the CLI |
 | Mixed-signal | [kirimasim-ams](https://github.com/kurochan001/kirimasim-ams) | VPI bridge to kirimaspice | M1–M5 complete | M6 (foundations and 0.1.0) is in progress |
 | Mixed-signal | [kirimasim-fmi](https://github.com/kurochan001/kirimasim-fmi) | FMI 3 co-simulation master | M0 complete, mock backend only | M1 (loading FMU files) |
 | Regression | [kirimasim-regress](https://github.com/kurochan001/kirimasim-regress) | Runs verification plans and writes Excel reports | M0–M8 implemented, including functional coverage from kirimasim | [Reporting launch errors](https://github.com/kurochan001/kirimasim-regress/issues/6) and checkpoint integration |
@@ -51,8 +52,9 @@ kirimasim-uvm-ddr uses `ddr_mc`, a DDR4 controller with an AXI4 port, to assess 
 |---|---|---|
 | `cmake` | Configures and builds with CMake | slang, kirimasim, kirimaspice, kirimasim-ams, kirimasim-formal-native |
 | `python` | Checks syntax with `compileall` | kirimasim-fmi, kirimasim-regress, kirima-db, kirimasim-unr, kirimasim-formal-tests, kirimasim-uvm-template, kirimasim-uvm-builder, kirimasim-uvm-ddr |
-| `none` | Nothing | kirimasim-formal, kirima-uvm, kirimasim-vscode, kirimasim-tests, kirimasim-uvm-tests, kirimasim-bench, lsi-verification-handbook |
+| `none` | Nothing | kirima-lint, kirimasim-formal, kirima-uvm, kirimasim-vscode, kirimasim-tests, kirimasim-uvm-tests, kirimasim-bench, lsi-verification-handbook |
 
+- kirima-lint currently contains design documents only. The slang fork at `9ab65473` is a candidate. There is no pinned dependency and no executable, so the manifest skips builds and smoke tests.
 - The kirima-db commands `make`, `regress` and `formal` read saved output. The `formal` command runs neither the checkers nor kirimasim-unr, so the build order is unchanged. `meta.py build` checks Python syntax only. Comparing the Python and C++ readers also requires a C++20 compiler and zlib.
 - kirimasim-formal needs Rust 1.100.0 and a standalone CaDiCaL. It still compiles when CaDiCaL is missing, but the resulting checker does not work, so the default build leaves it out. `formal_min` in Phase 2b will provide the whole environment.
 - `npm ci` in kirimasim-vscode creates `node_modules` inside the base clone. `vscode_check` in Phase 2b will run in its own worktree.
@@ -121,7 +123,7 @@ A difference is not an error by itself. A verified combination requires integrat
 
 [Suite `2026.12.3`](../manifest.lock.json) records unverified revisions from `kirimasim/93c005b9` in slang and `main` in 18 other repositories. [Changes since the previous baseline](history.en.md#changes-from-2026122-to-2026123) are in the history.
 
-Until [all 20 repositories are recorded](https://github.com/kurochan001/kirima-meta/issues/19), `sync --locked --ref kirima-db=origin/main` keeps 19 revisions fixed and selects the tip of kirima-db. Replace `origin/main` with a commit SHA to reproduce a specific revision.
+Until the baseline covers all 21 repositories, `sync --locked --ref kirima-db=origin/main --ref kirima-lint=origin/main` keeps 19 revisions fixed and selects the branch tips of kirima-db and kirima-lint. Replace each `origin/main` with the corresponding SHA to reproduce the same configuration.
 
 Each project retains its own dependency pins. For example, the DDR project pins kirimasim `v0.7.5` (`632a8c0b`) in `tools.lock.json`. The suite records kirimasim at `7bcf3120`, 125 commits ahead of that tag.
 
@@ -133,6 +135,7 @@ Each project retains its own dependency pins. For example, the DDR project pins 
 | kirimasim-ams | `533031e3` |
 | kirimasim-fmi | `d5ee92c9` |
 | kirimasim-regress | `33024fa0` |
+| kirima-lint | Pending |
 | kirima-db | Pending |
 | kirimasim-unr | `cf3d3e5e` |
 | kirimasim-formal | `7f1b31b3` |
@@ -166,6 +169,7 @@ Run `python3 scripts/meta.py status --fetch` for the current differences. The ro
 | kirimasim-uvm-builder | ○ | — | ○ | — |
 | kirima-db | ○ | ○ | Push only | Weekly (macOS) |
 | kirimasim-uvm-ddr | ○ | ○ | ○ | Daily (`NIGHTLY=on`), weekly (`KIRIMASIM_MAIN=on`) |
+| kirima-lint | — | — | — | — |
 | kirimasim-unr | — | ○ | — | — |
 | kirimasim-formal | — | — | ○ | Weekly upstream check |
 | kirimasim-formal-native | — | ○ | ○ | — |

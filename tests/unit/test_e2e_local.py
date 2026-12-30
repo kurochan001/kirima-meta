@@ -144,8 +144,17 @@ capabilities = ["python"]
         self.assertIn(proc.returncode, (ec.OK,), proc.stdout + proc.stderr)
         self.assertTrue(any((self.root / "runs" / "doctor").glob("*.json")))
 
-    def test_sync_after_adding_a_repository_to_the_manifest(self):
-        # 既存の 2 件だけを記録した基準に、bridge が後から加わった場合。
+    def test_sync_after_adding_two_repositories_to_the_manifest(self):
+        # 既存の 2 件だけを記録した基準に、bridge と lint が後から加わった場合。
+        lint = make_origin(self.tmp, "lint", {"README.md": "lint\n"})
+        with (self.root / "manifest.toml").open("a", encoding="utf-8") as f:
+            f.write(f"""
+[repos.lint]
+url = "{lint}"
+branch = "main"
+pin = "commit"
+build = "none"
+""")
         path = self.root / "manifest.lock.json"
         pins = {p.name: {"commit": run_git(["rev-parse", "HEAD"], p)} for p in (self.front, self.core)}
         write_lock(path, {"schema_version": 1, "suite_version": "t.1", "baseline": True, "repos": pins})
@@ -154,11 +163,15 @@ capabilities = ["python"]
 
         self.assertEqual(self.meta("sync", "--locked").returncode, ec.CHECK_FAILED)
         proc = self.meta("sync", "--locked", "--ref", "bridge=origin/main")
+        self.assertEqual(proc.returncode, ec.CHECK_FAILED)
+        proc = self.meta("sync", "--locked", "--ref", "bridge=origin/main", "--ref", "lint=origin/main")
         self.assertEqual(proc.returncode, ec.OK, proc.stdout + proc.stderr)
         repos = {r["repo"]: r for r in self.status()["repos"]}
         self.assertEqual(repos["core"]["head"], pins["core"]["commit"])
         self.assertEqual(repos["bridge"]["head"], run_git(["rev-parse", "HEAD"], self.bridge))
         self.assertIsNone(repos["bridge"]["lock"])
+        self.assertEqual(repos["lint"]["head"], run_git(["rev-parse", "HEAD"], lint))
+        self.assertIsNone(repos["lint"]["lock"])
         self.assertEqual(path.read_bytes(), before)
 
     def test_interface_mismatch_fails_status(self):

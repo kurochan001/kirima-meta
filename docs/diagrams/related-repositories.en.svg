@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1240" height="1028" viewBox="0 0 1240 1028" role="img" aria-labelledby="title description" xml:lang="en">
   <!-- Copyright (c) 2026 The kirimasim Authors -->
   <!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
-  <!-- Adapted from kirimasim/docs/diagrams/related-repositories.svg at 2fc029a5. Redrawn for the 20 repositories in manifest.toml. -->
+  <!-- Adapted from kirimasim/docs/diagrams/related-repositories.svg at 2fc029a5. Redrawn for the 21 repositories in manifest.toml. -->
   <title id="title">kirima suite overview</title>
-  <desc id="description">kirima-meta manages revisions, base clones, builds and cross-repository reviews for the 20 repositories inside the teal outline. kirimasim, in the center, uses kurochan001/slang as its front end. The four test, example and benchmark repositories on the left and kirimasim-regress run kirimasim. kirima-uvm is compared with the official library through kirimasim-uvm-tests. In the formal verification group on the right, kirimasim-formal-native uses the same slang fork, and kirimasim-formal-tests checks both checkers against shared expected results and replays counterexamples in kirimasim. kirimasim-unr asks both checkers for witnesses and proofs and reads the result and coverage files of kirimasim. kirima-db make reads a single kirimasim run. kirima-db regress reads kirimasim-regress results and creates one database per attempt. kirima-db formal imports saved results from the formal checkers and kirimasim-unr. Below, kirimasim loads kirimasim-ams through VPI, and kirimasim-ams calls the C API of kirimaspice. Integration with kirimasim-fmi is planned. kirimasim-uvm-template and kirimasim-vscode use the tools above together. kirimasim-vscode and kirimasim-uvm-builder, which builds UVM project kits in the browser, create projects from kirimasim-uvm-template. At the bottom, kirimasim-uvm-ddr is a UVM project created from the template. It verifies a DDR4 memory controller with an AXI4 port to assess the kirimasim tools in practice and uncover bugs, missing features and performance issues. Upstream slang and InFormal are outside the managed scope.</desc>
+  <desc id="description">kirima-meta manages revisions, base clones, builds and cross-repository reviews for the 21 repositories inside the teal outline. At the upper left, kirima-lint is designing static checks for RTL and testbenches. The dotted arrow points to slang as a candidate front end. kirimasim, in the center, uses kurochan001/slang as its front end. The four test, example and benchmark repositories on the left and kirimasim-regress run kirimasim. kirima-uvm is compared with the official library through kirimasim-uvm-tests. In the formal verification group on the right, kirimasim-formal-native uses the same slang fork, and kirimasim-formal-tests checks both checkers against shared expected results and replays counterexamples in kirimasim. kirimasim-unr asks both checkers for witnesses and proofs and reads the result and coverage files of kirimasim. kirima-db make reads a single kirimasim run. kirima-db regress reads kirimasim-regress results and creates one database per attempt. kirima-db formal imports saved results from the formal checkers and kirimasim-unr. Below, kirimasim loads kirimasim-ams through VPI, and kirimasim-ams calls the C API of kirimaspice. Integration with kirimasim-fmi is planned. kirimasim-uvm-template and kirimasim-vscode use the tools above together. kirimasim-vscode and kirimasim-uvm-builder, which builds UVM project kits in the browser, create projects from kirimasim-uvm-template. At the bottom, kirimasim-uvm-ddr is a UVM project created from the template. It verifies a DDR4 memory controller with an AXI4 port to assess the kirimasim tools in practice and uncover bugs, missing features and performance issues. Upstream slang and InFormal are outside the managed scope.</desc>
   <style>
     text { font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans CJK JP", "Yu Gothic", sans-serif; fill: #152a37; }
     .heading { font-size: 26px; font-weight: 700; }
@@ -38,7 +38,7 @@
   <text x="35" y="70" class="note">Arrows point from a user or runner to what it uses. The teal outline shows the repositories managed by kirima-meta.</text>
 
   <rect x="16" y="196" width="1208" height="816" rx="16" fill="#f6fbfa" stroke="#6aa398" stroke-width="1.8"/>
-  <text x="35" y="221" class="group-label management">20 managed repositories</text>
+  <text x="35" y="221" class="group-label management">21 managed repositories</text>
   <rect x="35" y="90" width="320" height="78" rx="12" fill="#e1f2ee" stroke="#388475" stroke-width="1.8"/>
   <text x="195" y="117" class="label mid management">kirima-meta</text>
   <text x="195" y="137" class="detail mid">Revisions, sync and builds,</text>
@@ -52,8 +52,14 @@
   <text x="1045" y="125.98" class="label mid">Upstream InFormal</text>
   <text x="1045" y="143.7" class="detail mid">mayurkubavat/informal</text>
 
-  <rect x="35" y="232" width="320" height="306" rx="12" class="group"/>
-  <text x="47" y="253" class="group-label">Tests, examples and benchmarks</text>
+  <rect x="35" y="232" width="320" height="64" rx="12" class="tool"/>
+  <text x="195" y="259" class="label mid">kirima-lint</text>
+  <text x="195" y="279" class="detail mid">Static checks for RTL and testbenches (P0)</text>
+  <path class="link planned" d="M355 270 H436"/>
+  <path class="head" d="M436 265 V275 L445 270 Z"/>
+  <text x="400" y="262" class="edge mid">candidate</text>
+  <rect x="35" y="306" width="320" height="232" rx="12" class="group"/>
+  <text x="47" y="326" class="group-label">Tests, examples and benchmarks</text>
   <rect x="885" y="232" width="320" height="276" rx="12" class="group"/>
   <text x="897" y="253" class="group-label">Formal verification</text>
   <rect x="35" y="582" width="320" height="190" rx="12" class="group"/>
@@ -125,18 +131,18 @@
   <path class="head" d="M615 895 H625 L620 886 Z"/>
   <text x="630" y="910" class="edge">created from</text>
 
-  <rect x="47" y="264" width="296" height="58" rx="12" class="tests"/>
-  <text x="195" y="289.98" class="label mid">kirimasim-tests</text>
-  <text x="195" y="307.7" class="detail mid">IEEE 1800-2023 conformance</text>
-  <rect x="47" y="330" width="296" height="58" rx="12" class="tests"/>
-  <text x="195" y="355.98" class="label mid">lsi-verification-handbook</text>
-  <text x="195" y="373.7" class="detail mid">Runnable RTL examples</text>
-  <rect x="47" y="396" width="296" height="58" rx="12" class="tests"/>
-  <text x="195" y="421.98" class="label mid">kirimasim-bench</text>
-  <text x="195" y="439.7" class="detail mid">Performance comparison</text>
-  <rect x="47" y="462" width="296" height="58" rx="12" class="tests"/>
-  <text x="195" y="487.98" class="label mid">kirimasim-uvm-tests</text>
-  <text x="195" y="505.7" class="detail mid">IEEE 1800.2 UVM conformance</text>
+  <rect x="47" y="334" width="296" height="46" rx="10" class="tests"/>
+  <text x="195" y="353" class="label mid">kirimasim-tests</text>
+  <text x="195" y="371" class="detail mid">IEEE 1800-2023 conformance</text>
+  <rect x="47" y="384" width="296" height="46" rx="10" class="tests"/>
+  <text x="195" y="403" class="label mid">lsi-verification-handbook</text>
+  <text x="195" y="421" class="detail mid">Runnable RTL examples</text>
+  <rect x="47" y="434" width="296" height="46" rx="10" class="tests"/>
+  <text x="195" y="453" class="label mid">kirimasim-bench</text>
+  <text x="195" y="471" class="detail mid">Performance comparison</text>
+  <rect x="47" y="484" width="296" height="46" rx="10" class="tests"/>
+  <text x="195" y="503" class="label mid">kirimasim-uvm-tests</text>
+  <text x="195" y="521" class="detail mid">IEEE 1800.2 UVM conformance</text>
   <rect x="445" y="240" width="350" height="76" rx="12" class="front"/>
   <text x="620" y="266.48" class="label mid">kurochan001/slang</text>
   <text x="620" y="283.4" class="detail mid">Fork pinned by tag</text>

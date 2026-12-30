@@ -26,12 +26,21 @@ class RealManifestTest(unittest.TestCase):
     def test_real_manifest_loads_and_orders(self):
         m = load_manifest(ROOT / "manifest.toml")
         order = m.build_order()
-        self.assertEqual(len(order), 20)
+        self.assertEqual(len(order), 21)
         pos = {name: i for i, name in enumerate(order)}
         for name, repo in m.repos.items():
             for dep in repo.depends_on:
                 self.assertLess(pos[dep], pos[name], f"{dep} は {name} より前")
         self.assertEqual(m.interface_problems(), [])
+
+    def test_kirima_lint_tracks_the_design_without_build_dependencies(self):
+        lint = load_manifest(ROOT / "manifest.toml").repos["kirima-lint"]
+        self.assertEqual(lint.url, "https://github.com/kurochan001/kirima-lint.git")
+        self.assertEqual((lint.branch, lint.pin), ("main", "commit"))
+        self.assertEqual((lint.role, lint.extra["status"]), ("linter", "P0"))
+        self.assertEqual(lint.depends_on, [])
+        self.assertEqual(lint.build, "none")
+        self.assertIs(lint.extra["smoke_enabled"], False)
 
     def test_kirima_db_tracks_run_and_regression_outputs(self):
         m = load_manifest(ROOT / "manifest.toml")
@@ -55,7 +64,7 @@ class RealManifestTest(unittest.TestCase):
     def test_ties_are_sorted_by_name(self):
         m = load_manifest(ROOT / "manifest.toml")
         order = m.build_order()
-        self.assertEqual(order[:3], ["kirimasim-formal", "kirimaspice", "slang"])
+        self.assertEqual(order[:4], ["kirima-lint", "kirimasim-formal", "kirimaspice", "slang"])
 
 
 class ValidationTest(unittest.TestCase):

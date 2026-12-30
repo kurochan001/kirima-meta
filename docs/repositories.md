@@ -6,9 +6,9 @@
 
 ## 全体構成
 
-![kirima-meta が管理する 20 リポジトリと、上流の slang・InFormal の関係](diagrams/related-repositories.svg)
+![kirima-meta が管理する 21 リポジトリと、上流の slang・InFormal の関係](diagrams/related-repositories.svg)
 
-管理対象は `kirima` で始まる 18 件と、`kurochan001/slang`、`lsi-verification-handbook` の計 20 件です。
+管理対象は `kirima` で始まる 19 件と、`kurochan001/slang`、`lsi-verification-handbook` の計 21 件です。
 
 ## 一覧
 
@@ -17,6 +17,7 @@
 | フロントエンド | [slang](https://github.com/kurochan001/slang) | 上流 slang のフォーク | 上流 `93c005b9` に独自パッチ 88 件（タグ `kirimasim-93c005b9-15`） | [kirimasim の台帳](https://github.com/kurochan001/kirimasim/blob/7bcf3120fba1a56af7074f81d958527b20958a60/docs/notes/slang-patches.ja.md)と[転記版](../tracking/slang-patches.toml)の差を確認 |
 | 中核 | [kirimasim](https://github.com/kurochan001/kirimasim) | SystemVerilog シミュレータ | [v0.7.5](https://github.com/kurochan001/kirimasim/releases/tag/v0.7.5) を公開。P0〜P7、P15、P16 を完了 | P17 の配列・構造体と P18 のテストベンチ高速化 |
 | 中核 | [kirimaspice](https://github.com/kurochan001/kirimaspice) | SPICE 回路シミュレータ | [v0.0.5](https://github.com/kurochan001/kirimaspice/releases/tag/v0.0.5) を公開。過渡解析の一時停止と再開に対応 | [TODO](https://github.com/kurochan001/kirimaspice/blob/main/TODO.ja.md) の素子モデルと互換性 |
+| 静的検査 | [kirima-lint](https://github.com/kurochan001/kirima-lint) | RTL やテストベンチで意図と違う動作を招く記述を実行前に指摘する | P0（仕様検討中）。最初の診断案 4 件と[優先順位を付けた検査候補 29 件](https://github.com/kurochan001/kirima-lint/blob/3c0a5d44c71e22a8503d3f7172b44c4d57b513ef/docs/PITFALLS.ja.md) | [P1](https://github.com/kurochan001/kirima-lint/blob/3c0a5d44c71e22a8503d3f7172b44c4d57b513ef/docs/PLAN.ja.md) で slang の版を選び、CLI を試作 |
 | 混在信号 | [kirimasim-ams](https://github.com/kurochan001/kirimasim-ams) | kirimaspice との VPI ブリッジ | M1〜M5 を完了 | M6（土台と 0.1.0）が進行中 |
 | 混在信号 | [kirimasim-fmi](https://github.com/kurochan001/kirimasim-fmi) | FMI 3 の協調シミュレーションマスター | M0 を完了（モックのみ） | M1（FMU ファイルの読み込み） |
 | 回帰 | [kirimasim-regress](https://github.com/kurochan001/kirimasim-regress) | 検証計画の実行と Excel 報告書 | M0〜M8 を実装。kirimasim の機能カバレッジ集計にも対応 | [起動失敗時の集計](https://github.com/kurochan001/kirimasim-regress/issues/6)とチェックポイント連携 |
@@ -51,8 +52,9 @@ kirimasim-uvm-ddr では、AXI4 ポートを持つ `ddr_mc` を題材に、実�
 |---|---|---|
 | `cmake` | CMake で構成してビルドする | slang、kirimasim、kirimaspice、kirimasim-ams、kirimasim-formal-native |
 | `python` | `compileall` で構文だけ確かめる | kirimasim-fmi、kirimasim-regress、kirima-db、kirimasim-unr、kirimasim-formal-tests、kirimasim-uvm-template、kirimasim-uvm-builder、kirimasim-uvm-ddr |
-| `none` | 何もしない | kirimasim-formal、kirima-uvm、kirimasim-vscode、kirimasim-tests、kirimasim-uvm-tests、kirimasim-bench、lsi-verification-handbook |
+| `none` | 何もしない | kirima-lint、kirimasim-formal、kirima-uvm、kirimasim-vscode、kirimasim-tests、kirimasim-uvm-tests、kirimasim-bench、lsi-verification-handbook |
 
+- kirima-lint には現在、設計資料だけがあります。slang フォークの `9ab65473` は比較候補で、依存先は未確定です。実行ファイルがないため、ビルドとスモークは行いません。
 - kirima-db の `make`、`regress`、`formal` は保存済みの出力を読みます。`formal` は検査器や kirimasim-unr を起動しないので、ビルド順は変わりません。`meta.py build` は Python の構文だけを確認します。Python と C++ の読み手の比較には C++20 コンパイラと zlib が必要です。
 - kirimasim-formal は Rust 1.100.0 と単体の CaDiCaL が必要です。CaDiCaL がなくてもコンパイルは通り、使えない検査器ができるため、既定のビルドには入れていません。Phase 2b の `formal_min` で環境ごと用意します。
 - kirimasim-vscode の `npm ci` は、基準 clone の中に `node_modules` を作ります。Phase 2b の `vscode_check` では、専用の worktree で実行します。
@@ -121,7 +123,7 @@ kirimasim-uvm-ddr では、AXI4 ポートを持つ `ddr_mc` を題材に、実�
 
 [スイート `2026.12.3`](../manifest.lock.json) は、slang の `kirimasim/93c005b9` とほかの 18 件の `main` から記録した未検証の基準版です。[前回からの変更一覧](history.md#2026122-から-2026123-への変更)は履歴に移しました。
 
-[20 件の基準版](https://github.com/kurochan001/kirima-meta/issues/19)を記録するまでは、`sync --locked --ref kirima-db=origin/main` で 19 件を固定し、kirima-db だけ追従先の先頭を使います。特定の版を再現する場合は `origin/main` をそのコミットの SHA に置き換えます。
+全 21 件の基準版を記録するまでは、`sync --locked --ref kirima-db=origin/main --ref kirima-lint=origin/main` で 19 件を固定し、kirima-db と kirima-lint はそれぞれの追従先の先頭を使います。同じ構成を再現するときは、2 か所の `origin/main` を対応するコミットの SHA に置き換えます。
 
 各リポジトリが指定する依存ツールの版はそのままです。たとえば、DDR の `tools.lock.json` は kirimasim `v0.7.5`（`632a8c0b`）を指定しています。今回の baseline は、それより 125 コミット先の `7bcf3120` を記録しています。
 
@@ -133,6 +135,7 @@ kirimasim-uvm-ddr では、AXI4 ポートを持つ `ddr_mc` を題材に、実�
 | kirimasim-ams | `533031e3` |
 | kirimasim-fmi | `d5ee92c9` |
 | kirimasim-regress | `33024fa0` |
+| kirima-lint | 未記録 |
 | kirima-db | 未記録 |
 | kirimasim-unr | `cf3d3e5e` |
 | kirimasim-formal | `7f1b31b3` |
@@ -166,6 +169,7 @@ kirimasim-uvm-ddr では、AXI4 ポートを持つ `ddr_mc` を題材に、実�
 | kirimasim-uvm-builder | ○ | — | ○ | — |
 | kirima-db | ○ | ○ | push のみ | 週次（macOS） |
 | kirimasim-uvm-ddr | ○ | ○ | ○ | 毎日（`NIGHTLY=on`）、週次（`KIRIMASIM_MAIN=on`） |
+| kirima-lint | — | — | — | — |
 | kirimasim-unr | — | ○ | — | — |
 | kirimasim-formal | — | — | ○ | 週次（上流の確認） |
 | kirimasim-formal-native | — | ○ | ○ | — |

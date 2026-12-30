@@ -8,6 +8,7 @@ This page collects the repository counts, baselines and implementation milestone
 
 | Date | Change | Managed | Baseline (count) | Snapshot |
 |---|---|---:|---|---|
+| 2026-12-30 | Separated the history and user guide and documented kirima-db M1c | 20 | [`2026.12.3`](https://github.com/kurochan001/kirima-meta/blob/60572ae3b4ff7cab9acaae3989237158ca450557/manifest.lock.json) (19) | [README](https://github.com/kurochan001/kirima-meta/blob/60572ae3b4ff7cab9acaae3989237158ca450557/README.md) |
 | 2026-12-30 | Added `pins`, unit test CI, the Linux environment and `regress_min` | 20 | [`2026.12.3`](https://github.com/kurochan001/kirima-meta/blob/2205a0572a2b6351732fedaedb0f4d1d12ebb4b9/manifest.lock.json) (19) | [README](https://github.com/kurochan001/kirima-meta/blob/2205a0572a2b6351732fedaedb0f4d1d12ebb4b9/README.md) |
 | 2026-12-30 | Enabled direct pushes to `main` in kirima-meta. Agents need a human request | 20 | [`2026.12.3`](https://github.com/kurochan001/kirima-meta/blob/1e7d909ef746cb1ae917a7463eb2601301179b18/manifest.lock.json) (19) | [README](https://github.com/kurochan001/kirima-meta/blob/1e7d909ef746cb1ae917a7463eb2601301179b18/README.md) |
 | 2026-12-30 | Added the run database kirima-db ([#18](https://github.com/kurochan001/kirima-meta/pull/18)) | 20 | [`2026.12.3`](https://github.com/kurochan001/kirima-meta/blob/5aa7f5b229fc368b027bc15ac951eccdcde0541c/manifest.lock.json) (19) | [README](https://github.com/kurochan001/kirima-meta/blob/5aa7f5b229fc368b027bc15ac951eccdcde0541c/README.md) |

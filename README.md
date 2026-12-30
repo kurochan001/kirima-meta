@@ -6,19 +6,19 @@
 [![Python 3.11 or later](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](#requirements)
 [![Default node is macOS arm64](https://img.shields.io/badge/default%20node-macOS%20arm64-000000?logo=apple&logoColor=white)](nodes.toml)
 [![Read-only reviews with Claude Code and Codex CLI](https://img.shields.io/badge/review-Claude%20Code%20%2B%20Codex-0f766e)](#running-periodic-reviews)
-[![20 managed repositories](https://img.shields.io/badge/repositories-20-19564e)](docs/repositories.en.md)
+[![21 managed repositories](https://img.shields.io/badge/repositories-21-19564e)](docs/repositories.en.md)
 [![Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue)](LICENSE)
 
-kirima-meta coordinates **20 repositories** for SystemVerilog, SPICE, UVM, formal verification and related tools. Each project keeps its own source code. Use this repository to compare revisions, sync local clones, build in dependency order and run read-only reviews of code and documentation.
+kirima-meta coordinates **21 repositories** for SystemVerilog, SPICE, UVM, formal verification and related tools. Each project keeps its own source code. Use this repository to compare revisions, sync local clones, build in dependency order and run read-only reviews of code and documentation.
 
 ## Current status
 
-As of 2026-12-30, [baseline `2026.12.3`](manifest.lock.json) records **19 of the 20 repositories** in the [manifest](manifest.toml). Only `kirima-db` is missing. Integration verification of this combination is still pending.
+As of 2026-12-30, [baseline `2026.12.3`](manifest.lock.json) records **19 of the 21 repositories** in the [manifest](manifest.toml). The baseline does not yet include `kirima-db` or `kirima-lint`. Integration verification of this combination is still pending.
 
 | Area | Status |
 |---|---|
 | Core releases | [kirimasim v0.7.5](https://github.com/kurochan001/kirimasim/releases/tag/v0.7.5) · [kirimaspice v0.0.5](https://github.com/kurochan001/kirimaspice/releases/tag/v0.0.5) · [Revisions in the baseline](docs/repositories.en.md#distance-from-the-current-lock) |
-| Phase 1 | [#19](https://github.com/kurochan001/kirima-meta/issues/19) tracks the 20-repository baseline and completion of the first code and documentation review |
+| Phase 1 | The full baseline and initial code and documentation reviews for 21 repositories are in progress. [Review steps](docs/roadmap.en.md#first-full-review) · [Related issue #19](https://github.com/kurochan001/kirima-meta/issues/19) |
 | Phase 2a | `meta.py pins`, [unit test CI](.github/workflows/unit.yml), the [Linux environment](env/Dockerfile) and the [minimal regression](#minimal-regression) are available |
 | Known issues | [A non-executable runner interrupts regression reporting](https://github.com/kurochan001/kirimasim-regress/issues/6) · [`--runs` misses nested and single-file databases](https://github.com/kurochan001/kirima-db/issues/1) |
 
@@ -28,29 +28,30 @@ As of 2026-12-30, [baseline `2026.12.3`](manifest.lock.json) records **19 of the
 
 The management CLI needs Python 3.11 or later, its standard library and Git. The [default configuration](nodes.toml) targets macOS arm64. For other environments, [configure the node](docs/usage.en.md#getting-started) first.
 
-Run these commands from the root of kirima-meta. The sync step creates or updates base clones in the workspace. Use `--ref` for `kirima-db` while the other 19 repositories use their recorded revisions.
+Run these commands from the root of kirima-meta. The sync step creates or updates base clones in the workspace. Use a separate `--ref` for `kirima-db` and `kirima-lint` while the other 19 repositories use their recorded revisions.
 
 ```bash
 python3 scripts/meta.py doctor
-python3 scripts/meta.py sync --locked --ref kirima-db=origin/main
+python3 scripts/meta.py sync --locked --ref kirima-db=origin/main --ref kirima-lint=origin/main
 python3 scripts/meta.py status
 python3 scripts/meta.py pins
 python3 scripts/meta.py build --dry-run
 ```
 
-The tip of `origin/main` can change. To reproduce the same configuration, save the `kirima-db` commit shown by `status` and pass it as `--ref kirima-db=<SHA>` on the next sync. [Sync and build instructions](docs/usage.en.md#getting-started) · [Command reference](docs/usage.en.md#commands)
+The tip of `origin/main` can change. To reproduce the same configuration, save both commits shown by `status` and replace each `origin/main` with the corresponding SHA on the next sync. [Sync and build instructions](docs/usage.en.md#getting-started) · [Command reference](docs/usage.en.md#commands)
 
 Keep local settings, credentials and logs private. Read the [security guidance](SECURITY.en.md) before running any code from the clones.
 
 ## System overview
 
-![The 20 repositories and their connections. kirima-db reads single runs, regressions, formal checks and UNR results.](docs/diagrams/related-repositories.en.svg)
+![The 21 repositories and their connections. kirima-lint is in the design phase. kirima-db reads single runs, regressions, formal checks and UNR results.](docs/diagrams/related-repositories.en.svg)
 
 The teal outline marks the managed repositories. Arrows point from each tool to what it uses. At the lower right, [kirima-db M1c](https://github.com/kurochan001/kirima-db/blob/6cdd2f1a306ee0bd4afd43c4923a1729fa282e5e/docs/USER_MANUAL.md#import-formal-results) imports a single run with `make`, regression results with `regress`, and formal and UNR reports with `formal`. [File formats](docs/repositories.en.md#file-formats-exchanged-between-repositories)
 
 | Area | Repositories | What they do |
 |---|---|---|
 | Core | [kirimasim](https://github.com/kurochan001/kirimasim), [kirimaspice](https://github.com/kurochan001/kirimaspice), [slang fork](https://github.com/kurochan001/slang) | SystemVerilog and SPICE simulation |
+| Static analysis | [kirima-lint](https://github.com/kurochan001/kirima-lint) | [Proposed diagnostics (P0)](https://github.com/kurochan001/kirima-lint/blob/3c0a5d44c71e22a8503d3f7172b44c4d57b513ef/docs/PLAN.md) for RTL and testbench errors before simulation. No executable yet |
 | Mixed-signal and co-simulation | [kirimasim-ams](https://github.com/kurochan001/kirimasim-ams), [kirimasim-fmi](https://github.com/kurochan001/kirimasim-fmi) | Connect digital and analog simulation, FMI 3 co-simulation |
 | Regression and coverage | [kirimasim-regress](https://github.com/kurochan001/kirimasim-regress), [kirimasim-unr](https://github.com/kurochan001/kirimasim-unr) | Run and report verification plans, sort missed coverage |
 | Run database | [kirima-db](https://github.com/kurochan001/kirima-db) | Store run, regression, formal and UNR results in `.ksdb` files or directories for failure analysis |

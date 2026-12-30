@@ -16,14 +16,14 @@
 
 ## Phase 1：台帳・診断・レビュー
 
-[Issue #19](https://github.com/kurochan001/kirima-meta/issues/19) で、20 件をそろえた基準版と初回レビューの完了を追跡しています。
+全 21 件をそろえた基準版の記録と、初回レビューの完了が残っています。[Issue #19](https://github.com/kurochan001/kirima-meta/issues/19) の起票時点の 20 件に、kirima-lint を加えて進めます。
 
 | 項目 | 状態 | 残っていること |
 |---|---|---|
 | 台帳、同期、ビルド、基準版の記録機能 | 実装済み | 現行の基準版 `2026.12.3` は 19 件 |
 | Claude Code と Codex CLI の読み取り専用レビュー | 完了 | — |
 | kirima-meta の main の保護 | 完了 | 各リポジトリとリリースタグの設定を点検済み。変更は管理者が判断する |
-| kirima-db を含む 20 件の基準版 | 未記録 | 人が対象の版を確認して記録する |
+| kirima-db と kirima-lint を含む 21 件の基準版 | 未記録 | 人が対象の版を確認して記録する |
 | 初回の全件レビュー | 進行中 | 未完了のタスクを再実行し、人が公開可と確認した要約を `reviews/logs/` に載せる |
 
 ### 新しい baseline を記録する手順
@@ -38,15 +38,15 @@ python3 scripts/meta.py build --dry-run
 python3 scripts/meta.py lock --baseline --suite-version <次の版>
 ```
 
-`<次の版>` は実際のスイート版に置き換えます。`lock` の前に、slang の追従先 `kirimasim/93c005b9` の HEAD にタグがあることを確認してください。タグの先へ進んでいたら、同期時に `--ref slang=<タグ>` で対象を指定します。記録後に全 20 件が `sync --locked` だけでそろうことを確認します。
+`<次の版>` は実際のスイート版に置き換えます。`lock` の前に、slang の追従先 `kirimasim/93c005b9` の HEAD にタグがあることを確認してください。タグの先へ進んでいたら、同期時に `--ref slang=<タグ>` で対象を指定します。記録後に全 21 件が `sync --locked` だけでそろうことを確認します。
 
 ### 最初の全件レビュー
 
-全 20 件で `--kind all` を指定すると、コードと文書の計 40 タスクになります。[操作ガイド](usage.md#定期レビューの使い方)に沿って下表の単位で実行します。再実行時は対象の SHA と各タスクの成否を確認し、別の版の結果を混ぜないようにします。
+全 21 件で `--kind all` を指定すると、コードと文書の計 42 タスクになります。[操作ガイド](usage.md#定期レビューの使い方)に沿って下表の単位で実行します。再実行時は対象の SHA と各タスクの成否を確認し、別の版の結果を混ぜないようにします。
 
 | 回 | 対象 | 主に見ること |
 |---:|---|---|
-| 1 | slang、kirimasim、kirimasim-formal-native | フロントエンドの版と差分 |
+| 1 | slang、kirimasim、kirimasim-formal-native、kirima-lint | フロントエンドの版と差分。kirima-lint は P0 の診断案と slang の既存診断との対応 |
 | 2 | kirimaspice、kirimasim-ams、kirimasim-fmi | C API、VPI、時刻同期 |
 | 3 | kirimasim-formal、kirimasim-formal-tests、kirimasim-unr | 判定の意味と終了値、`kirimasim-formal/1` |
 | 4 | kirimasim-regress、kirima-db、kirimasim-uvm-template、kirimasim-uvm-builder、kirimasim-vscode | 結果とカバレッジの形式、回帰の各試行と `.ksdb` の対応、`dv.py create` の契約の読み書き |
@@ -66,7 +66,7 @@ python3 scripts/meta.py lock --baseline --suite-version <次の版>
 | 検証と lock | `meta.py verify`、`lock --verified-run`、`cleanup`。lock に、通過したスモークの名前を記録する項目を加える | 中核のスモーク |
 | Locked の CI | manifest と lock を変える PR で結合ビルドとスモーク | 検証と lock |
 
-完了条件：Linux と macOS で中核のスモークを通し、検証済みの lock を 1 つ作ること。追加した領域の 9 リポジトリは SHA だけを記録し、どのスモークで確かめたかを lock から読めるようにします。
+完了条件：Linux と macOS で中核のスモークを通し、検証済みの lock を 1 つ作ること。追加した領域の 10 リポジトリは SHA だけを記録し、どのスモークで確かめたかを lock から読めるようにします。
 
 ## Phase 2b：追加した領域への拡大
 
@@ -82,7 +82,7 @@ python3 scripts/meta.py lock --baseline --suite-version <次の版>
 
 ほかに、slang 上流の週次監視（`check-slang-upstream.py`）と、`main` の先頭どうしの週次結合検証を入れます。kirimasim-formal は、自分の週次ワークフローで InFormal の更新を確認しているので、kirima-meta では重ねて監視しません。
 
-完了条件：20 リポジトリを含む検証済みの lock を作ること。
+完了条件：21 リポジトリを含む検証済みの lock を作ること。
 
 ## Phase 2c：実装の協調
 
@@ -187,6 +187,7 @@ kirimasim-uvm-tests の 2,829 件も、照合したのは AI だけです。抜�
 | kirima-mcp（仮称） | A4 のために新しく作る。公開し、管理対象に加える |
 | 抜き打ちテスト | A6 のために新しく作る。非公開とし、管理対象に加えない |
 | kirima-db | 公開後、20 件目として[管理台帳](../manifest.toml)に登録済み。スイート `2026.12.3` の 19 件には含まれない |
+| kirima-lint | 21 件目として登録済み。P0 では仕様をレビューし、P1 で実装と依存先が決まったらビルド方法を見直す |
 | AI の評価、共通の決まり | 新しく作らない。評価は kirimasim-uvm-template と kirimasim-uvm-ddr、決まりは kirima-meta に置く |
 
 ## 各リポジトリの記述の更新
@@ -198,7 +199,7 @@ kirimasim-uvm-tests の 2,829 件も、照合したのは AI だけです。抜�
 - slang の版をそろえるか。kirimasim-formal-native を `kirimasim-93c005b9-15` へ移すか、2 つの版を続けるか
 - kirimaspice の C API に版の番号を置くか。今の `transient.h` には版を表すマクロも関数もなく、`capi = "1"` は `manifest.toml` の宣言だけです
 - `uvm_min` で使う Accellera UVM の取得を、CI で自動にするか、手元に置いたものを使うか
-- 20 リポジトリの必須プラットフォーム。kirimasim-formal の README が確認済みとしているのは Linux x86-64 だけです
+- 21 リポジトリの必須プラットフォーム。kirimasim-formal の README が確認済みとしているのは Linux x86-64 だけです
 - [AI を使う開発の補強](#ai-を使う開発の補強提案) の A1〜A7 のうち、どれを始めるか
 - 抜き打ちテスト（A6）をだれが書くか。実装と同じ AI が書くと、規格の同じ読み違いが入ることがあります
 
