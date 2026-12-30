@@ -26,12 +26,21 @@ class RealManifestTest(unittest.TestCase):
     def test_real_manifest_loads_and_orders(self):
         m = load_manifest(ROOT / "manifest.toml")
         order = m.build_order()
-        self.assertEqual(len(order), 19)
+        self.assertEqual(len(order), 20)
         pos = {name: i for i, name in enumerate(order)}
         for name, repo in m.repos.items():
             for dep in repo.depends_on:
                 self.assertLess(pos[dep], pos[name], f"{dep} は {name} より前")
         self.assertEqual(m.interface_problems(), [])
+
+    def test_kirima_db_tracks_run_and_regression_outputs(self):
+        m = load_manifest(ROOT / "manifest.toml")
+        db = m.repos["kirima-db"]
+        self.assertEqual(db.url, "https://github.com/kurochan001/kirima-db.git")
+        self.assertEqual((db.branch, db.pin), ("main", "commit"))
+        self.assertEqual(db.role, "run-database")
+        self.assertEqual(db.build, "python")
+        self.assertCountEqual(db.depends_on, ["kirimasim", "kirimasim-regress"])
 
     def test_ddr_example_uses_verification_tools_directly(self):
         m = load_manifest(ROOT / "manifest.toml")

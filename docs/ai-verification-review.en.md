@@ -6,6 +6,8 @@
 
 This review covers the 19 repositories in the [kirima-meta manifest](https://github.com/kurochan001/kirima-meta/blob/c5a77b820b964ac1aededa68d1bcaae7e77d6a86/manifest.toml) at [suite 2026.12.3](https://github.com/kurochan001/kirima-meta/blob/c5a77b820b964ac1aededa68d1bcaae7e77d6a86/manifest.lock.json). It uses kirima-meta at `c5a77b82` and the public kirima-db repository at `7a672557`, outside the suite.
 
+> After this review, kirima-db became the 20th repository in the [current manifest](../manifest.toml). The recommendation to consider it for inclusion reflects the proposal at the time. Suite `2026.12.3` and section 5 still cover the original 19 repositories.
+
 ## Recommendation
 
 **Start with the existing repositories.** Use fault injection, regression tests, waveform comparisons and counterexample replay to measure how often we catch a wrong diagnosis or fix. Try [kirima-db](https://github.com/kurochan001/kirima-db/blob/7a6725577f8e4ce6d35864e51d62c0b03dbbef8e/README.md) as an optional integration and consider it for the 20th managed repository. If several projects need to share a scoring harness and manage hidden evaluation cases and answers independently, create one private repository, `kirima-ai-evals`.

@@ -7,22 +7,23 @@
 [![Python 3.11 or later](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](#requirements)
 [![Default node is macOS arm64](https://img.shields.io/badge/default%20node-macOS%20arm64-000000?logo=apple&logoColor=white)](nodes.toml)
 [![Read-only reviews with Claude Code and Codex CLI](https://img.shields.io/badge/review-Claude%20Code%20%2B%20Codex-0f766e)](#running-periodic-reviews)
-[![19 managed repositories](https://img.shields.io/badge/repositories-19-19564e)](docs/repositories.en.md)
+[![20 managed repositories](https://img.shields.io/badge/repositories-20-19564e)](docs/repositories.en.md)
 [![License: Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue)](LICENSE)
 
-kirima-meta manages revisions, builds, and cross-repository reviews for the 19 repositories of the kirima tool suite. The suite spans SystemVerilog and SPICE simulators, a mixed-signal bridge, formal verification, UVM, a generator of UVM project kits, and a VS Code extension. You can reproduce a baseline and run read-only reviews locally. Integration verification and the creation of verified Known Good configurations are planned. [Roadmap](docs/roadmap.en.md)
+kirima-meta manages revisions, builds, and cross-repository reviews for the 20 repositories of the kirima tool suite. The suite spans SystemVerilog and SPICE simulators, a mixed-signal bridge, formal verification, a run database, UVM, a generator of UVM project kits, and a VS Code extension. You can reproduce a baseline and run read-only reviews locally. Integration verification and the creation of verified Known Good configurations are planned. [Roadmap](docs/roadmap.en.md)
 
 ## System overview
 
-![The 19 repositories managed by kirima-meta and their relationships with upstream slang and InFormal, the test suites, formal verification, VPI, the C API, and planned FMI integration](docs/diagrams/related-repositories.en.svg)
+![Overview of the 20 repositories managed by kirima-meta. The run database kirima-db imports kirimasim runs and kirimasim-regress results.](docs/diagrams/related-repositories.en.svg)
 
-The teal outline shows the repositories managed by kirima-meta.
+The teal outline shows the repositories managed by kirima-meta. Arrows point from each tool to what it uses. At the lower right, `kirima-db make` reads the output of a single `kirimasim` run and `kirima-db regress` reads the results from `kirimasim-regress`.
 
 | Area | Repositories | What they do |
 |---|---|---|
 | Core | [kirimasim](https://github.com/kurochan001/kirimasim), [kirimaspice](https://github.com/kurochan001/kirimaspice), [slang fork](https://github.com/kurochan001/slang) | SystemVerilog and SPICE simulation |
 | Mixed-signal and co-simulation | [kirimasim-ams](https://github.com/kurochan001/kirimasim-ams), [kirimasim-fmi](https://github.com/kurochan001/kirimasim-fmi) | Connect digital and analog simulation, FMI 3 co-simulation |
 | Regression and coverage | [kirimasim-regress](https://github.com/kurochan001/kirimasim-regress), [kirimasim-unr](https://github.com/kurochan001/kirimasim-unr) | Run and report verification plans, sort missed coverage |
+| Run database | [kirima-db](https://github.com/kurochan001/kirima-db) | Collect results, waveforms and coverage in a separate `.ksdb` directory for each attempt to investigate failures |
 | Formal verification | [kirimasim-formal](https://github.com/kurochan001/kirimasim-formal), [kirimasim-formal-native](https://github.com/kurochan001/kirimasim-formal-native), [kirimasim-formal-tests](https://github.com/kurochan001/kirimasim-formal-tests) | Two bounded model checkers with different engines and their shared tests |
 | UVM and editor | [kirima-uvm](https://github.com/kurochan001/kirima-uvm), [kirimasim-uvm-template](https://github.com/kurochan001/kirimasim-uvm-template), [kirimasim-uvm-builder](https://github.com/kurochan001/kirimasim-uvm-builder), [kirimasim-vscode](https://github.com/kurochan001/kirimasim-vscode) | UVM library, verification environment template, UVM project kits made in the browser, and VS Code extension to run tools and compare results |
 | Practical evaluation | [kirimasim-uvm-ddr](https://github.com/kurochan001/kirimasim-uvm-ddr) | Verify a DDR4 memory controller with an AXI4 port in a realistic UVM environment to uncover [bugs, missing features and performance issues](https://github.com/kurochan001/kirimasim-uvm-ddr/blob/main/docs/ddr/PLAN.md#what-the-tools-lack) in the kirimasim tools |
@@ -32,9 +33,9 @@ The stage of each project, the versions it pins, and the file formats it exchang
 
 ## Plan
 
-![Five stages from Phase 1 to Phase 3, with Phase 1 in progress](docs/diagrams/roadmap.en.svg)
+![Five stages from Phase 1 to Phase 3. Phase 1 added kirima-db. A baseline and review covering all 20 repositories remain.](docs/diagrams/roadmap.en.svg)
 
-The next step is a first read-only review of all 19 repositories. Integration verification then starts with the core. [Order of work and exit criteria](docs/roadmap.en.md)
+The next steps are to record a baseline for all 20 repositories including kirima-db and run the first full read-only review. Integration verification then starts with the core. [Order of work and exit criteria](docs/roadmap.en.md)
 
 ## Public scope and security
 
@@ -52,7 +53,7 @@ Keep machine-specific settings, credentials, and run logs private. External agen
 | Record an unverified baseline | Confirm in a terminal and record the SHAs and required tags of the base clones | `meta.py lock --baseline` |
 | Automate integration verification and implementation | Phase 2 and later cover `pins`, `verify`, `cleanup`, SSH task execution, `implement`, and weekly CI | [Roadmap](docs/roadmap.en.md) |
 
-Suite `2026.12.3` is an unverified baseline (`baseline: true`) recorded on 2026-12-30 for all 19 repositories, including `kirimasim-uvm-ddr`. Use `sync --locked` to reproduce the full set. Establishing a Known Good configuration requires post-merge integration verification. [Current lock](manifest.lock.json) · [Lock specification](SPEC.en.md#92-manifestlockjson)
+Suite `2026.12.3` is an unverified baseline (`baseline: true`) recorded on 2026-12-30 for 19 repositories, including `kirimasim-uvm-ddr`. The lock does not yet include `kirima-db`. Establishing a Known Good configuration requires post-merge integration verification. [Current lock](manifest.lock.json) · [Lock specification](SPEC.en.md#92-manifestlockjson)
 
 ## Running periodic reviews
 
@@ -116,10 +117,10 @@ Codex CLI uses ChatGPT sign-in. If your regular Codex environment contains `rule
    python3 scripts/meta.py doctor
    ```
 
-3. A person synchronizes the base clones. The following command checks out the recorded revisions of all 19 repositories, including DDR.
+3. A person synchronizes the base clones. Until the baseline covers all 20 repositories, use the recorded revisions for the existing 19 and `origin/main` for `kirima-db`. Running `sync --locked` alone fails because `kirima-db` has no lock entry.
 
    ```bash
-   python3 scripts/meta.py sync --locked
+   python3 scripts/meta.py sync --locked --ref kirima-db=origin/main
    ```
 
    Choose `--latest` to examine the latest tracked branches. This example selects a specific tag for slang.

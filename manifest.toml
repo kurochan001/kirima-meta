@@ -71,6 +71,15 @@ pin = "commit"
 depends_on = ["kirimasim"]
 build = "python"
 
+[repos.kirima-db]
+url = "https://github.com/kurochan001/kirima-db.git"
+role = "run-database"
+status = "M1b"
+branch = "main"
+pin = "commit"
+depends_on = ["kirimasim", "kirimasim-regress"]  # make と regress がそれぞれの出力を取り込む
+build = "python"             # Python の構文を確認する。C++ の読み手との比較は kirima-db 側で行う
+
 [repos.kirimasim-unr]
 url = "https://github.com/kurochan001/kirimasim-unr.git"
 role = "tool"

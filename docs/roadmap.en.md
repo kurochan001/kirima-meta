@@ -8,7 +8,7 @@ This is the plan as of 2026-12-30. [SPEC section 12](../SPEC.en.md#12-phased-roa
 
 ## Why the plan changed
 
-The initial 11 repositories grew to 17 with formal verification, UVM and VS Code. The UVM kit generator kirimasim-uvm-builder joined on 2026-12-27. Adding kirimasim-uvm-ddr on 2026-12-30 brought the total to 19 and introduced a realistic verification project for assessing the tools.
+The initial 11 repositories grew to 17 with formal verification, UVM and VS Code. The UVM kit generator kirimasim-uvm-builder joined on 2026-12-27. Adding kirimasim-uvm-ddr on 2026-12-30 brought the total to 19 and introduced a realistic verification project for assessing the tools. The run database kirima-db brings the total to 20.
 
 - Integration tests now have to cover checkers, coverage analysis, a UVM library and verification environments as well as simulators and mixed-signal tools. They also need Rust, CaDiCaL, Z3 and Node.js.
 - Doing all of this in a single Phase 2 would push the first verified lock far into the future. Phase 2 is therefore split into three stages, and the core of the original 11 repositories is verified first.
@@ -27,6 +27,7 @@ Status: in progress.
 | Addition of kirimasim-uvm-builder (18 repositories) | Done | — |
 | Baseline for 18 repositories | Done (suite `2026.12.2`, 2026-12-27, 18 repositories) | — |
 | Addition of kirimasim-uvm-ddr and baseline for all 19 repositories | Done (suite `2026.12.3`, 2026-12-30) | — |
+| Addition of kirima-db (20 repositories) | In the manifest | A person records the 20-repository baseline after merge |
 | One review of every repository | Not started | Place the approved record in `reviews/logs/` |
 
 ### Recording a new baseline
@@ -45,14 +46,14 @@ python3 scripts/meta.py lock --baseline --suite-version <next-version>
 
 ### First full review
 
-With 19 repositories, `--kind all` creates 38 tasks. Run them by area while watching usage.
+With 20 repositories, `--kind all` creates 40 tasks. Run them by area while watching usage.
 
 | Round | Repositories | Focus |
 |---:|---|---|
 | 1 | slang, kirimasim, kirimasim-formal-native | Front-end versions and patches |
 | 2 | kirimaspice, kirimasim-ams, kirimasim-fmi | C API, VPI and time synchronization |
 | 3 | kirimasim-formal, kirimasim-formal-tests, kirimasim-unr | Meaning of verdicts, exit codes and `kirimasim-formal/1` |
-| 4 | kirimasim-regress, kirimasim-uvm-template, kirimasim-uvm-builder, kirimasim-vscode | Reading and writing result and coverage formats and the `dv.py create` contract |
+| 4 | kirimasim-regress, kirima-db, kirimasim-uvm-template, kirimasim-uvm-builder, kirimasim-vscode | Result and coverage formats, mapping regression attempts to `.ksdb` directories, and the `dv.py create` contract |
 | 5 | kirima-uvm, kirimasim-tests, kirimasim-uvm-tests, kirimasim-bench, lsi-verification-handbook | Basis of expected results, reported counts and reproducibility |
 | 6 | kirimasim-uvm-ddr | Reproduction steps, workarounds and tool issues for bugs and performance problems found in DDR4 verification |
 
@@ -69,7 +70,7 @@ This stage produces the first verified lock.
 | Verification and lock | `meta.py verify`, `lock --verified-run`, `cleanup`. Add a field to the lock that names the smoke tests that passed | Core smoke tests |
 | Locked CI | Integration build and smoke tests on PRs that change the manifest or lock | Verification and lock |
 
-Exit criterion: pass the core smoke tests on Linux and macOS and create one verified lock. For the eight repositories in the added areas, this lock records only the SHA. The lock shows which smoke tests were run.
+Exit criterion: pass the core smoke tests on Linux and macOS and create one verified lock. For the nine repositories in the added areas, this lock records only the SHA. The lock shows which smoke tests were run.
 
 ## Phase 2b: Extension to the added areas
 
@@ -85,7 +86,7 @@ The smoke tests use the checks that already exist in each repository. kirima-met
 
 This stage also adds a weekly watch on upstream slang (`check-slang-upstream.py`) and a weekly integration run on the heads of `main`. kirimasim-formal checks InFormal updates in its own weekly workflow, so kirima-meta does not duplicate that watch.
 
-Exit criterion: create a verified lock that covers all 19 repositories.
+Exit criterion: create a verified lock that covers all 20 repositories.
 
 ## Phase 2c: Coordinated implementation
 
@@ -189,7 +190,7 @@ The 2,829 tests of kirimasim-uvm-tests have also been checked only by AI. That r
 |---|---|
 | kirima-mcp (working name) | Create it for A4. Public, and managed by kirima-meta |
 | Held-out tests | Create a repository for A6. Private, and not managed by kirima-meta |
-| kirima-db | Add it to the managed repositories once it is public |
+| kirima-db | Added to the [manifest](../manifest.toml) as the 20th repository after it became public. Suite `2026.12.3` covers the previous 19 repositories |
 | AI measurements and shared rules | No new repository. Measurements go into kirimasim-uvm-template and kirimasim-uvm-ddr, and rules into kirima-meta |
 
 ## Text updated in other repositories
@@ -207,14 +208,14 @@ The statements that became outdated with 17 managed repositories were corrected 
 
 The baseline in kirimasim's `docs/COMPATIBILITY` remains. It will be updated after the new lock.
 
-The kirimasim README and diagram should be checked in that repository after adding kirimasim-uvm-builder and kirimasim-uvm-ddr. kirima-meta does not edit them.
+The kirimasim README and diagram should be checked in that repository after adding kirimasim-uvm-builder, kirimasim-uvm-ddr and kirima-db. kirima-meta does not edit them.
 
 ## Decisions needed
 
 - Whether to move kirimasim-formal-native to `kirimasim-93c005b9-15` to match kirimasim or keep two versions of slang
 - Whether to add a version number to the kirimaspice C API. `transient.h` has no version macro or function today, and `capi = "1"` exists only as a declaration in `manifest.toml`
 - Whether CI should download Accellera UVM for `uvm_min` or use a local copy
-- Required platforms for the 19 repositories. The kirimasim-formal README confirms only Linux x86-64
+- Required platforms for the 20 repositories. The kirimasim-formal README confirms only Linux x86-64
 - Which of A1–A7 in [Strengthening AI-assisted development](#strengthening-ai-assisted-development-proposal) to start
 - Who writes the held-out tests (A6). If the AI that implements a feature also writes them, both can contain the same misreading of the standard
 

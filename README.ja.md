@@ -7,22 +7,23 @@
 [![Python 3.11 以上](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](#必要なもの)
 [![既定ノードは macOS arm64](https://img.shields.io/badge/default%20node-macOS%20arm64-000000?logo=apple&logoColor=white)](nodes.toml)
 [![読み取り専用レビューは Claude Code と Codex CLI に対応](https://img.shields.io/badge/review-Claude%20Code%20%2B%20Codex-0f766e)](#定期レビューの使い方)
-[![管理対象は 19 リポジトリ](https://img.shields.io/badge/repositories-19-19564e)](docs/repositories.md)
+[![管理対象は 20 リポジトリ](https://img.shields.io/badge/repositories-20-19564e)](docs/repositories.md)
 [![ライセンスは Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue)](LICENSE)
 
-kirima シリーズ 19 リポジトリのリビジョン、ビルド、横断レビューを管理するメタリポジトリです。SystemVerilog と SPICE のシミュレータ、ミックスドシグナルのブリッジ、フォーマル検証、UVM、UVM 案件キットの生成、VS Code 拡張までを扱います。現在はローカルで基準構成の再現と読み取り専用レビューができます。結合検証と Known Good の確定は今後の導入項目です。 [ロードマップ](docs/roadmap.md)
+kirima シリーズ 20 リポジトリのリビジョン、ビルド、横断レビューを管理するメタリポジトリです。SystemVerilog と SPICE のシミュレータ、ミックスドシグナルのブリッジ、フォーマル検証、実行データベース、UVM、UVM 案件キットの生成、VS Code 拡張までを扱います。現在はローカルで基準構成の再現と読み取り専用レビューができます。結合検証と Known Good の確定は今後の導入項目です。 [ロードマップ](docs/roadmap.md)
 
 ## 全体構成
 
-![kirima-meta が管理する 19 リポジトリと、上流の slang・InFormal、テスト、フォーマル検証、VPI、C API、計画中の FMI 連携の関係](docs/diagrams/related-repositories.svg)
+![kirima-meta が管理する 20 リポジトリの構成図。kirima-db は kirimasim の実行結果と kirimasim-regress の回帰結果を取り込む。](docs/diagrams/related-repositories.svg)
 
-青緑の枠が `kirima-meta` の管理範囲です。
+青緑の枠が `kirima-meta` の管理範囲です。矢印は各ツールが何を使うかを示します。図の右下では、`kirima-db make` が `kirimasim` の実行結果を、`kirima-db regress` が `kirimasim-regress` の回帰結果を読み込みます。
 
 | 分野 | リポジトリ | できること |
 |---|---|---|
 | 中核 | [kirimasim](https://github.com/kurochan001/kirimasim)、[kirimaspice](https://github.com/kurochan001/kirimaspice)、[slang のフォーク](https://github.com/kurochan001/slang) | SystemVerilog と SPICE のシミュレーション |
 | 混在信号・協調 | [kirimasim-ams](https://github.com/kurochan001/kirimasim-ams)、[kirimasim-fmi](https://github.com/kurochan001/kirimasim-fmi) | デジタルとアナログの接続、FMI 3 の協調シミュレーション |
 | 回帰とカバレッジ | [kirimasim-regress](https://github.com/kurochan001/kirimasim-regress)、[kirimasim-unr](https://github.com/kurochan001/kirimasim-unr) | 検証計画の実行と報告、未達カバレッジの分類 |
+| 実行データベース | [kirima-db](https://github.com/kurochan001/kirima-db) | 実行結果・波形・カバレッジを試行ごとの `.ksdb` にまとめて失敗の原因を調べる |
 | フォーマル検証 | [kirimasim-formal](https://github.com/kurochan001/kirimasim-formal)、[kirimasim-formal-native](https://github.com/kurochan001/kirimasim-formal-native)、[kirimasim-formal-tests](https://github.com/kurochan001/kirimasim-formal-tests) | 方式の違う 2 つの有界モデル検査器と、共通の試験 |
 | UVM と操作画面 | [kirima-uvm](https://github.com/kurochan001/kirima-uvm)、[kirimasim-uvm-template](https://github.com/kurochan001/kirimasim-uvm-template)、[kirimasim-uvm-builder](https://github.com/kurochan001/kirimasim-uvm-builder)、[kirimasim-vscode](https://github.com/kurochan001/kirimasim-vscode) | UVM ライブラリ、検証環境のテンプレート、ブラウザで作る UVM 案件キット、VS Code での実行と結果の比較 |
 | 実用性評価 | [kirimasim-uvm-ddr](https://github.com/kurochan001/kirimasim-uvm-ddr) | AXI4 ポートを持つ DDR4 メモリコントローラを実務に近い UVM 環境で検証し、kirimasim シリーズの[不具合・不足機能・性能上の課題](https://github.com/kurochan001/kirimasim-uvm-ddr/blob/main/docs/ddr/PLAN.ja.md#ツールに足りないこと)を洗い出す |
@@ -32,9 +33,9 @@ kirima シリーズ 19 リポジトリのリビジョン、ビルド、横断レ
 
 ## 計画
 
-![Phase 1 から Phase 3 までの 5 段階。Phase 1 は進行中](docs/diagrams/roadmap.svg)
+![Phase 1 から Phase 3 までの 5 段階。Phase 1 で kirima-db を追加。20 件の基準版の記録と全件レビューが残る。](docs/diagrams/roadmap.svg)
 
-次は 19 リポジトリすべてを対象に、最初の読み取り専用レビューを行います。その後、中核から順に結合検証を入れます。 [作業の順序と完了条件](docs/roadmap.md)
+次は kirima-db を含む 20 件の baseline を記録し、全件の読み取り専用レビューを行います。その後、中核から順に結合検証を入れます。 [作業の順序と完了条件](docs/roadmap.md)
 
 ## 公開範囲と安全上の注意
 
@@ -52,7 +53,7 @@ kirima シリーズ 19 リポジトリのリビジョン、ビルド、横断レ
 | 未検証の基準を記録する | 人間が端末で確認し、基準 clone の SHA と必要なタグを記録 | `meta.py lock --baseline` |
 | 結合検証と実装を自動化する | Phase 2 以降で導入する `pins`、`verify`、`cleanup`、SSH 経由のタスク実行、`implement`、週次 CI | [ロードマップ](docs/roadmap.md) |
 
-スイート `2026.12.3` は、2026-12-30 に `kirimasim-uvm-ddr` を含む 19 リポジトリの版を記録した未検証の baseline です（`baseline: true`）。`sync --locked` で全件を再現できます。Known Good の確定にはマージ後の結合検証が必要です。 [現在の lock](manifest.lock.json) · [lock の仕様](SPEC.md#92-manifestlockjson)
+スイート `2026.12.3` は、2026-12-30 に `kirimasim-uvm-ddr` を含む 19 リポジトリの版を記録した未検証の baseline です（`baseline: true`）。`kirima-db` はまだ記録されていません。Known Good の確定にはマージ後の結合検証が必要です。 [現在の lock](manifest.lock.json) · [lock の仕様](SPEC.md#92-manifestlockjson)
 
 ## 定期レビューの使い方
 
@@ -116,10 +117,10 @@ Codex CLI は ChatGPT ログインを使います。通常の Codex 環境に `r
    python3 scripts/meta.py doctor
    ```
 
-3. 人間が基準 clone を同期します。次のコマンドで、DDR を含む 19 件を記録済みの版に合わせます。
+3. 人間が基準 clone を同期します。20 件の baseline を記録するまでは、既存の 19 件を記録済みの版に合わせ、`kirima-db` だけは `origin/main` を使います。`sync --locked` だけでは `kirima-db` の記録がなくエラーになります。
 
    ```bash
-   python3 scripts/meta.py sync --locked
+   python3 scripts/meta.py sync --locked --ref kirima-db=origin/main
    ```
 
    追従先ブランチの最新構成を調べるときは `--latest` を選びます。次の例では slang を指定タグに合わせます。
