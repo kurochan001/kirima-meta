@@ -4,7 +4,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | 1.24 |
+| 版 | 1.25 |
 | 更新日 | 2026-12-30 |
 | 状態 | ドラフト |
 | 対象 | kirima-meta リポジトリと、その管理対象リポジトリ群 |
@@ -39,6 +39,7 @@
 | 1.22 | 2026-12-30 | 共通 AI 開発方針 1.0 と、文書の参照・コミットのトレーラーの検査を追加（5.2、11、12） |
 | 1.23 | 2026-12-30 | 共通 AI 開発方針 1.1 に合わせて、商用製品との比較結果を非公開で保持する例外を廃止。実行・比較・内部調査・出力利用と投稿に関する制限を明記（1.2、4.5、7.4、11） |
 | 1.24 | 2026-12-30 | 管理対象 21 件への共通方針 1.1 とコミット検査の導入を記録し、指示ファイルの整備状況を更新（5.2、12） |
+| 1.25 | 2026-12-30 | GitHub Actions で日英 README の状況表を更新し、未解決 Issue とそのうちの Bug を集計する手順を追加（11） |
 
 ### 1.2 での主な変更
 
@@ -1079,12 +1080,13 @@ Phase 2 の実装タスクに向けた worker の処理順序を次に示す。
 
 [AI 方針の CI](.github/workflows/ai-policy.yml) は `main` への push と PR で日英の方針、商用製品に関する規定の記載と参照を検査し、対象範囲のコミットについて申告されたトレーラーを検査する。未申告の AI 利用、実際の実行履歴や出力の由来は判定できない。[手元の検査](docs/ai-policy.md)
 
-GitHub Actions では単体テストと AI 方針の検査を行う。残りの自動化は今後追加する。手元での定期レビューは [操作ガイドの手順](docs/usage.md#定期レビューの使い方) で実行する。
+GitHub Actions では単体テスト、AI 方針の検査、[リポジトリ状況表の更新](docs/usage.md#リポジトリ状況表)を行う。残りの自動化は今後追加する。手元での定期レビューは [操作ガイドの手順](docs/usage.md#定期レビューの使い方) で実行する。
 
 | 頻度 | 起動 | 実行場所 | 内容 | 出力・アクション |
 |---|---|---|---|---|
 | PR と main への push ごと | `pull_request` / `push` | GitHub Actions（Linux と macOS のホストランナー） | `tests/unit` | 単体テストの結果 |
 | PR と main への push ごと | `pull_request` / `push` | GitHub Actions（Linux） | `scripts/check_ai_policy.py --shared` と対象の SHA | 方針の参照とトレーラーの検査結果 |
+| 6 時間ごと・手動 | `schedule` / `workflow_dispatch` | GitHub Actions（Linux） | 管理台帳の追従先と公開情報を取得。未解決 Issue とそのうちの `bug` ラベル付きの件数を集計 | 差分があるときだけ kirima-meta の main に日英 README をコミット・push。基準版は変更しない |
 | PR ごと | manifest.toml / manifest.lock.json の変更 | GitHub Actions（Linux と macOS のホストランナー） | Locked 構成の一括ビルドと境界スモーク | 全通過でマージ可 |
 | 週次 | cron | GitHub Actions | Bleeding-edge での結合ビルドとスモーク、ハンドブック実行 | 失敗時に Issue を自動作成 |
 | 週次 | cron | GitHub Actions | MikePopoloski/slang の新タグと差の確認、`git cherry` による取り込み判定 | 更新を検知したらフォーク棚卸し Issue に追記 |

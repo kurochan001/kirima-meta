@@ -1,0 +1,51 @@
+name: Repository status
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: read
+  actions: read
+
+concurrency:
+  group: repository-status
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.repository == 'kurochan001/kirima-meta' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Read public repository status
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/update_repository_status.py
+      - name: Check generated tables
+        run: |
+          python3 -m unittest discover -s tests/unit -p 'test_repository_status.py'
+          python3 scripts/check_ai_policy.py --shared
+          git diff --check
+      - name: Publish changed tables
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -- README.md README.ja.md
+          if git diff --cached --quiet; then
+            echo "No change to repository status."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m '管理リポジトリの状況表を更新'
+          git -c 'credential.helper=!gh auth git-credential' push origin HEAD:refs/heads/main

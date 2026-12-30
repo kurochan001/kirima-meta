@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.24 |
+| Version | 1.25 |
 | Updated | 2026-12-30 |
 | Status | Draft |
 | Scope | kirima-meta and its managed repositories |
@@ -39,6 +39,7 @@ The Japanese specification is the source of record. The roadmap shows which feat
 | 1.22 | 2026-12-30 | Introduced shared AI policy 1.0 and checks for policy links and commit trailers (5.2, 11, 12) |
 | 1.23 | 2026-12-30 | Adopted AI policy 1.1. Removed the private benchmark exception and specified limits on running, comparing, inspecting and using or posting output from commercial products (1.2, 4.5, 7.4, 11) |
 | 1.24 | 2026-12-30 | Recorded policy 1.1 and commit checks across all 21 tracked projects and updated the instruction file inventory (5.2, 12) |
+| 1.25 | 2026-12-30 | Added scheduled updates to both README tables, including counts of open issues and the subset labeled bug (11) |
 
 ### Main changes in 1.2
 
@@ -1043,12 +1044,13 @@ Reserve 1 and 2 for Python's uncaught exceptions and argparse errors and classif
 
 [AI policy CI](.github/workflows/ai-policy.yml) checks both policy files, including the commercial product rules and links, on pushes to `main` and on pull requests. It checks declared trailers on commits in the event range and cannot determine undisclosed AI use, execution history or the origin of results. See the [local checks](docs/ai-policy.en.md).
 
-GitHub Actions runs unit tests and AI policy checks. The remaining workflows are planned. Use the local review procedure for recurring reviews today. [Review procedure](docs/usage.en.md#running-periodic-reviews)
+GitHub Actions runs unit tests, checks the AI policy and [updates the repository status table](docs/usage.en.md#repository-status-table). The remaining workflows are planned. Use the local review procedure for recurring reviews today. [Review procedure](docs/usage.en.md#running-periodic-reviews)
 
 | Frequency | Trigger | Location | Work | Output or action |
 |---|---|---|---|---|
 | Each PR and push to main | `pull_request` / `push` | GitHub-hosted Linux and macOS runners | `tests/unit` | Unit test results |
 | Each PR and push to main | `pull_request` / `push` | GitHub-hosted Linux runner | `scripts/check_ai_policy.py --shared` with the event SHAs | Policy link and trailer checks |
+| Every six hours or manually | `schedule` / `workflow_dispatch` | GitHub-hosted Linux runner | Read the tracked branches and public metadata, including open issues and the subset labeled `bug` | Commit and push only changed READMEs to kirima-meta main. Keep the baseline unchanged |
 | Each relevant PR | Change to `manifest.toml` or `manifest.lock.json` | GitHub Actions on GitHub-hosted Linux and macOS runners | Locked build and interface smoke tests | Merge after all checks pass |
 | Weekly | cron | GitHub Actions | Integration build, smoke tests, and handbook verification at the latest tracked revisions | Open an issue on failure |
 | Weekly | cron | GitHub Actions | Check upstream slang tags and differences, and use `git cherry` for patch matches | Update the fork tracking issue when changes are found |

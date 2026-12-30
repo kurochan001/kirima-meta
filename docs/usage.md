@@ -65,6 +65,18 @@ python3 scripts/meta.py pins --repo kirimasim-ams --json
 
 `match` は lock と一致、`different` は版の違い、`floating` は main 追従、`no-lock` は比較先が未記録、`unresolved` はタグを手元で解決できない場合です。差や比較できない参照は警告で、互換性の判定は結合テストで行います。対象ファイルの読み取り・解析に失敗した場合は、取得できた結果を残して終了コード 10 を返します。JSON には `pins`、`errors`、ノード名、スイートの版を含めます。
 
+## リポジトリ状況表
+
+[Repository status](../.github/workflows/update-repository-status.yml) は毎日 00:17、06:17、12:17、18:17 UTC に起動する設定です。[Actions の画面](https://github.com/kurochan001/kirima-meta/actions/workflows/update-repository-status.yml)から `main` を選んで手動でも実行できます。日英 README の `repository-status:start` と `repository-status:end` の間を同じ取得結果で更新し、差分がある場合だけ両ファイルを対象に通常の push を行います。「最終更新」は表が最後に変化した時刻です。
+
+- [管理台帳](../manifest.toml)に記載した公開リポジトリと追従ブランチを使います。最新 SHA と更新日は先頭コミットの ID とコミット日、公開版は GitHub の最新リリースです。
+- 未解決はリポジトリ全体の未解決 Issue 数、Bug はそのうち `bug` ラベルが付いた件数です。PR とクローズ済みの Issue は数えません。ラベルのない報告は未解決の総数にだけ含めます。Issues が無効なリポジトリは合計から除きます。
+- CI は同じブランチ・SHA の push に対する各ワークフローの直近の実行を調べます。AI 方針は別欄にし、通常 CI が複数あれば失敗・中断・待機中などを優先して該当する実行にリンクします。失敗ジョブがなくキャンセルだけが原因の場合は中断とします。
+- 基準版との差は [lock](../manifest.lock.json) のコミットから追従先までの追加件数です。基準版側にしかないコミットは負の件数で併記します。基準版の更新や動作確認は行いません。
+- 取得に失敗した行は ⚠️ と前回値（初回は `?`）を表示し、合計から除きます。全件失敗時は README を維持してエラー終了します。ほかのリポジトリへの書き込みはありません。
+
+手元では認証済みの GitHub CLI と Python 3.11 以上で `python3 scripts/update_repository_status.py` を実行できます。スクリプトは日英 README だけを更新します。コミットと push はワークフロー内で行います。
+
 ## 定期レビューの使い方
 
 ![基準 clone から資料を作り、実行許可後に読み取り専用レビューを実行して、結果を人間が確認する流れ](diagrams/review-flow.svg)
@@ -170,6 +182,7 @@ python3 tests/smoke/regress_min/run.py --regress ./kirimasim-regress --handbook 
 | `.claude/settings.json` | Claude Code の権限設定（lock・approve・PR マージなどを禁止） |
 | `AI_POLICY.md` / `AI_POLICY.ja.md` | AI を使う開発とレビューの共通方針 |
 | `scripts/check_ai_policy.py` / `.github/workflows/ai-policy.yml` | 方針への参照とコミットの検査 |
+| `scripts/update_repository_status.py` / `.github/workflows/update-repository-status.yml` | 管理対象の状況表を日英 README に反映 |
 | `manifest.toml` | 管理対象リポジトリの定義（人が編集） |
 | `manifest.lock.json` | 基準構成の SHA と検証情報。現在は未検証 baseline を記録 |
 | `nodes.toml` | 公開用の実行ノード定義例 |

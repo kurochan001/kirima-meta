@@ -65,6 +65,18 @@ Use `--repo` once per project that declares a pin. The command reads the [listed
 
 Each entry shows a match (`match`), a different revision (`different`), a tracked main branch (`floating`), a missing lock entry (`no-lock`), or a tag unavailable locally (`unresolved`). Differences and unavailable comparisons are warnings. Integration tests determine compatibility. When a required file cannot be read or parsed, the command keeps the other results and exits with code 10. JSON output includes `pins`, `errors`, the node name and the suite version.
 
+## Repository status table
+
+[Repository status](../.github/workflows/update-repository-status.yml) is scheduled for 00:17, 06:17, 12:17 and 18:17 UTC daily. To run it manually, select `main` on the [Actions page](https://github.com/kurochan001/kirima-meta/actions/workflows/update-repository-status.yml). A single snapshot updates both READMEs between `repository-status:start` and `repository-status:end`. Only changes to the two READMEs are committed and pushed. The timestamp records the last change to the table.
+
+- The [manifest](../manifest.toml) identifies the public projects and branches to track. Each row shows the head commit and its commit date, along with the latest GitHub release.
+- Open counts open issues across the repository. Bugs counts the subset labeled `bug`. Both exclude pull requests and closed issues. Reports without the label count only toward Open. Totals exclude projects with Issues disabled.
+- Each workflow contributes its latest push run for the tracked branch and SHA. The policy check has its own column. For multiple other workflows the link prioritizes failures, interruptions and pending runs. A failed run with cancellations and no failed jobs is shown as stopped.
+- The baseline column counts commits ahead of the [lock](../manifest.lock.json). Commits unique to the baseline appear as a negative count. The workflow leaves the baseline unchanged and does not verify compatibility.
+- When a lookup fails, the row shows ⚠️ with its previous values or `?` on the first run. Totals exclude these rows. If all lookups fail, the workflow reports an error and preserves both READMEs. It writes only to kirima-meta.
+
+To refresh locally, run `python3 scripts/update_repository_status.py` with Python 3.11 or later and an authenticated GitHub CLI. The script updates both READMEs. Only the workflow commits and pushes.
+
 ## Running periodic reviews
 
 ![A local read-only review starts with evidence from base clones, runs after human permission, and produces reports for human review](diagrams/review-flow.en.svg)
@@ -170,6 +182,7 @@ Exit codes are 0 for success, 10 for a failed check or build, 20 for a policy vi
 | `.claude/settings.json` | Claude Code permissions for protecting operations such as lock, approval, and PR merge |
 | `AI_POLICY.md` / `AI_POLICY.ja.md` | Shared policy for AI-assisted changes and reviews |
 | `scripts/check_ai_policy.py` / `.github/workflows/ai-policy.yml` | Policy links and commit checks |
+| `scripts/update_repository_status.py` / `.github/workflows/update-repository-status.yml` | Update both README status tables |
 | `manifest.toml` | Definitions of managed repositories, edited by people |
 | `manifest.lock.json` | Baseline SHAs and verification metadata. Currently records an unverified baseline |
 | `nodes.toml` | Public node configuration example |
