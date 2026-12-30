@@ -2,13 +2,13 @@
 
 [日本語](repositories.md) · [README](../README.md) · [Roadmap](roadmap.en.md) · [Integration specification](../SPEC.en.md)
 
-This page was written on 2026-12-24 from the `main` branch of each repository. kirimasim-uvm-builder was checked on 2026-12-27 and kirimasim-uvm-ddr on 2026-12-30. Stages and counts come from each project's README and plans. kirima-meta has not run the tools to confirm them. The list of managed repositories is defined by [manifest.toml](../manifest.toml), and each project is the authority on its own stage. The Japanese page is the source of record.
+This page was written on 2026-12-24 from the `main` branch of each repository. kirimasim-uvm-builder was checked on 2026-12-27. Both kirimasim-uvm-ddr and kirima-db were checked on 2026-12-30. Stages and counts come from each project's README and plans. kirima-meta has not run the tools to confirm them. The list of managed repositories is defined by [manifest.toml](../manifest.toml), and each project is the authority on its own stage. The Japanese page is the source of record.
 
 ## Overview
 
-![The 19 repositories managed by kirima-meta and their relationships with upstream slang and InFormal](diagrams/related-repositories.en.svg)
+![The 20 repositories managed by kirima-meta and their relationships with upstream slang and InFormal](diagrams/related-repositories.en.svg)
 
-The 19 managed repositories include 17 with names starting with `kirima`, plus `kurochan001/slang` and `lsi-verification-handbook`.
+The 20 managed repositories include 18 with names starting with `kirima`, plus `kurochan001/slang` and `lsi-verification-handbook`.
 
 ## Repositories
 
@@ -20,6 +20,7 @@ The 19 managed repositories include 17 with names starting with `kirima`, plus `
 | Mixed-signal | [kirimasim-ams](https://github.com/kurochan001/kirimasim-ams) | VPI bridge to kirimaspice | M1–M5 complete | M6 (foundations and 0.1.0) is in progress |
 | Mixed-signal | [kirimasim-fmi](https://github.com/kurochan001/kirimasim-fmi) | FMI 3 co-simulation master | M0 complete, mock backend only | M1 (loading FMU files) |
 | Regression | [kirimasim-regress](https://github.com/kurochan001/kirimasim-regress) | Runs verification plans and writes Excel reports | M1 accepted, M2–M8 implemented (M3b support for kirimasim is waiting) | Functional coverage from kirimasim |
+| Run database | [kirima-db](https://github.com/kurochan001/kirima-db) | Collects results, waveforms and coverage in one `.ksdb` per attempt for failure analysis | M1a (single run) and M1b (regression) complete. [Format version 1](https://github.com/kurochan001/kirima-db/blob/main/docs/spec/FORMAT.md) is approved and still subject to change | M1c is planned to import formal verification and kirimasim-unr results |
 | Coverage | [kirimasim-unr](https://github.com/kurochan001/kirimasim-unr) | Sorts missed coverage points | U0–U3c and U4a (register toggles) | U4b (expressions and conditions) and U4c (FSMs) |
 | Formal | [kirimasim-formal](https://github.com/kurochan001/kirimasim-formal) | Fork of InFormal with a bounded model checking CLI | P1 complete | P2 (multi-bit designs and synchronous FIFOs) |
 | Formal | [kirimasim-formal-native](https://github.com/kurochan001/kirimasim-formal-native) | Independent checker built on slang and Z3 | P1.1 complete. P2 examples verified. P3 and experimental k-induction are under way | Wider P3 language support |
@@ -49,9 +50,10 @@ kirimasim-uvm-ddr uses `ddr_mc`, a DDR4 controller with an AXI4 port, to assess 
 | `build` | What `meta.py build` does | Repositories |
 |---|---|---|
 | `cmake` | Configures and builds with CMake | slang, kirimasim, kirimaspice, kirimasim-ams, kirimasim-formal-native |
-| `python` | Checks syntax with `compileall` | kirimasim-fmi, kirimasim-regress, kirimasim-unr, kirimasim-formal-tests, kirimasim-uvm-template, kirimasim-uvm-builder, kirimasim-uvm-ddr |
+| `python` | Checks syntax with `compileall` | kirimasim-fmi, kirimasim-regress, kirima-db, kirimasim-unr, kirimasim-formal-tests, kirimasim-uvm-template, kirimasim-uvm-builder, kirimasim-uvm-ddr |
 | `none` | Nothing | kirimasim-formal, kirima-uvm, kirimasim-vscode, kirimasim-tests, kirimasim-uvm-tests, kirimasim-bench, lsi-verification-handbook |
 
+- In kirima-db, `make` reads kirimasim output and `regress` reads kirimasim-regress output. Both use saved files without invoking the tools. `meta.py build` checks Python syntax only. Comparing the Python and C++ readers also requires a C++20 compiler and zlib.
 - kirimasim-formal needs Rust 1.100.0 and a standalone CaDiCaL. It still compiles when CaDiCaL is missing, but the resulting checker does not work, so the default build leaves it out. `formal_min` in Phase 2b will provide the whole environment.
 - `npm ci` in kirimasim-vscode creates `node_modules` inside the base clone. `vscode_check` in Phase 2b will run in its own worktree.
 - `make standalone` in kirimasim-uvm-builder regenerates `dist/standalone.html` inside the repository. To leave the base clone unchanged, only `compileall` runs.
@@ -64,13 +66,13 @@ The repositories exchange JSON files, and a few TOML files, that carry a format 
 
 | Format | Written by | Read by |
 |---|---|---|
-| `kirimasim.result/1` | kirimasim | regress, unr, uvm-template, uvm-ddr, vscode |
-| `kirimasim.coverage/1` | kirimasim | unr, uvm-template, uvm-ddr, vscode, lsi-verification-handbook |
-| `kirimasim.introspect/1` | kirimasim | unr, uvm-template, uvm-ddr, vscode |
+| `kirimasim.result/1` | kirimasim | kirima-db, regress, unr, uvm-template, uvm-ddr, vscode |
+| `kirimasim.coverage/1` | kirimasim | kirima-db (attachment), unr, uvm-template, uvm-ddr, vscode, lsi-verification-handbook |
+| `kirimasim.introspect/1` | kirimasim | kirima-db, unr, uvm-template, uvm-ddr, vscode |
 | `kirimasim-unr.targets/1` | kirimasim (`unr-targets`), a prototype tool in unr, and uvm-ddr | unr, uvm-template |
 | `kirimasim-formal/1` | kirimasim-formal, kirimasim-formal-native | formal-tests, unr, uvm-template, uvm-ddr, vscode |
 | `kirimasim-regress.formal/1` | unr, uvm-template, uvm-ddr | regress |
-| `kirimasim-regress.results/1`, `.regression/1` | regress | uvm-template, uvm-ddr, vscode |
+| `kirimasim-regress.results/1`, `.regression/1` | regress | kirima-db, uvm-template, uvm-ddr, vscode |
 | `kirimasim-unr.report/1`, `.points/1`, `.manifest/1` | unr | vscode |
 | `kirimasim-uvm-template.create/1` | uvm-template | vscode, uvm-builder |
 | `kirimasim-uvm-template.project/1` (TOML) | uvm-template | vscode, uvm-builder, uvm-ddr |
@@ -116,9 +118,11 @@ A difference is not an error by itself. A verified combination requires integrat
 
 ## Distance from the current lock
 
-Suite `2026.12.3` is an unverified baseline (`baseline: true`) recorded on 2026-12-30 from the tracked branches of all 19 repositories (`kirimasim/93c005b9` for slang and `main` for the others). Compared with `2026.12.2`, DDR is new, 9 revisions changed and 9 stayed the same.
+Suite `2026.12.3` is an unverified baseline (`baseline: true`) recorded on 2026-12-30 from the tracked branches of the 19 repositories managed at the time (`kirimasim/93c005b9` for slang and `main` for the others). Compared with `2026.12.2`, DDR is new, 9 revisions changed and 9 stayed the same.
 
-`sync --locked` synchronizes the 19 source repositories. Each project retains its own dependency pins. For example, the DDR project pins kirimasim `v0.7.5` (`632a8c0b`) in `tools.lock.json`. The suite records kirimasim at `7bcf3120`, 125 commits ahead of that tag.
+The lock does not yet include kirima-db. Use `sync --locked --ref kirima-db=origin/main` to keep the existing 19 revisions fixed and take only kirima-db from the tip of its tracked branch.
+
+Each project retains its own dependency pins. For example, the DDR project pins kirimasim `v0.7.5` (`632a8c0b`) in `tools.lock.json`. The suite records kirimasim at `7bcf3120`, 125 commits ahead of that tag.
 
 | Repository | Current SHA | Previous SHA |
 |---|---|---|
@@ -128,6 +132,7 @@ Suite `2026.12.3` is an unverified baseline (`baseline: true`) recorded on 2026-
 | kirimasim-ams | `533031e3` | Unchanged |
 | kirimasim-fmi | `d5ee92c9` | Unchanged |
 | kirimasim-regress | `33024fa0` | Unchanged |
+| kirima-db | Pending | — |
 | kirimasim-unr | `cf3d3e5e` | Unchanged |
 | kirimasim-formal | `7f1b31b3` | Unchanged |
 | kirimasim-formal-native | `ea9a90ea` | `138922bf` |
@@ -158,6 +163,7 @@ Run `python3 scripts/meta.py status --fetch` for the current differences. The ro
 | kirimasim-bench | ○ | ○ | ○ | — |
 | kirimasim-uvm-template | ○ | ○ | ○ | Daily, and weekly on kirimasim `main` |
 | kirimasim-uvm-builder | ○ | — | ○ | — |
+| kirima-db | ○ | ○ | Push only | Weekly (macOS) |
 | kirimasim-uvm-ddr | ○ | ○ | ○ | Daily (`NIGHTLY=on`), weekly (`KIRIMASIM_MAIN=on`) |
 | kirimasim-unr | — | ○ | — | — |
 | kirimasim-formal | — | — | ○ | Weekly upstream check |
