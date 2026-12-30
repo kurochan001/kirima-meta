@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-[リポジトリの一覧と連携](docs/repositories.md) · [ロードマップ](docs/roadmap.md) · [統合仕様書](SPEC.md) · [引き継ぎ](HANDOFF.md) · [セキュリティ](SECURITY.md)
+[リポジトリの一覧と連携](docs/repositories.md) · [ロードマップ](docs/roadmap.md) · [AI を使う検証の評価案](docs/ai-verification-review.md) · [統合仕様書](SPEC.md) · [引き継ぎ](HANDOFF.md) · [セキュリティ](SECURITY.md)
 
 [![Python 3.11 以上](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](#必要なもの)
 [![既定ノードは macOS arm64](https://img.shields.io/badge/default%20node-macOS%20arm64-000000?logo=apple&logoColor=white)](nodes.toml)
@@ -184,6 +184,7 @@ Codex CLI は ChatGPT ログインを使います。通常の Codex 環境に `r
 | `agents/prompts/` | 親・子エージェントへの指示テンプレート |
 | `docs/repositories.md` | 管理対象の段階、固定している版、受け渡すファイルの形式 |
 | `docs/roadmap.md` | 段階ごとの作業、baseline の手順、決めること |
+| `docs/ai-verification-review.md` | AI が作ったテストの検出力と診断精度の評価案、DDR の実験手順 |
 | `docs/diagrams/` | README、SPEC、docs が参照する SVG 図（日・英） |
 | `reviews/` | 定期レビューのチェックリスト ([コード](reviews/code-checklist.md)、[ドキュメント](reviews/docs-checklist.md)) |
 | `reviews/logs/` | 人間が公開可否を確認した定期レビューの記録（`YYYY-MM.md`） |
