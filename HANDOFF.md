@@ -12,7 +12,8 @@
 | 基準構成 | スイート `2026.12.3` の未検証 baseline。2026-12-30 に DDR を含む 19 件を記録した。kirima-db は次回の記録対象。Known Good の確定は Phase 2a の結合検証の後 | [manifest.lock.json](manifest.lock.json)、[手順](docs/roadmap.md#新しい-baseline-を記録する手順) |
 | Phase 1 の運用 | `doctor`、`sync`、`status`、`build`、根拠データ採取、ローカルの読み取り専用レビューを実装済み。完了条件は、全対象のレビューを 1 回通し、公開可の記録を `reviews/logs/` に載せること | [Phase 1](SPEC.md#phase-1台帳診断ローカルでの読み取り専用レビュー) |
 | Phase 2 の先行実装 | Codex CLI の `review` / `docs-check` を local Transport で実行できる。ChatGPT ログインと実行ルールを起動前に点検し、テスト用 CLI で通し動作を確認済み | [利用手順](README.ja.md#codex-cli-を選ぶ) |
-| Phase 2 以降の開発 | 2a（中核の結合スモーク、`pins`、`verify`、検証済み lock）、2b（追加した領域のスモーク、週次 CI）、2c（`implement`、SSH 経由のタスク実行）の順に進める | [ロードマップ](docs/roadmap.md) |
+| Phase 2a の先行実装 | `meta.py pins`、単体テストの CI、Linux の標準環境、`regress_min` | [固定版の照合](README.ja.md#依存先の固定版を確認する) · [テスト](README.ja.md#テスト) |
+| Phase 2 以降の開発 | 2a（中核の結合スモーク、`verify`、検証済み lock）、2b（追加した領域のスモーク、週次 CI）、2c（`implement`、SSH 経由のタスク実行）の順に進める | [ロードマップ](docs/roadmap.md) |
 
 ## 次の作業
 

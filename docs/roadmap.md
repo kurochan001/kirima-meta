@@ -22,13 +22,13 @@
 |---|---|---|
 | 台帳、同期、ビルド、baseline | 完了 | — |
 | Claude Code と Codex CLI の読み取り専用レビュー | 完了 | — |
-| kirima-meta の main の保護 | 完了 | 各リポジトリとリリースタグの設定は未確認 |
+| kirima-meta の main の保護 | 完了 | 各リポジトリとリリースタグの設定を点検済み。変更は管理者が判断する |
 | 17 リポジトリへの拡張 | 完了 | — |
 | kirimasim-uvm-builder の追加（18 件） | 完了 | — |
 | 18 件の baseline | 完了（スイート `2026.12.2`、2026-12-27、18 件） | — |
 | kirimasim-uvm-ddr の追加と 19 件の baseline | 完了（スイート `2026.12.3`、2026-12-30） | — |
 | kirima-db の追加（20 件） | 台帳に登録済み | マージ後に人が 20 件の baseline を記録する |
-| 全リポジトリのレビューを 1 回 | 未着手 | 公開してよい記録を `reviews/logs/` に載せる |
+| 全リポジトリのレビューを 1 回 | 進行中 | 公開してよい記録を `reviews/logs/` に載せる |
 
 ### 新しい baseline を記録する手順
 
@@ -63,10 +63,10 @@ python3 scripts/meta.py lock --baseline --suite-version <次の版>
 
 | 項目 | 内容 | 先に要るもの |
 |---|---|---|
-| 標準環境 | `env/Dockerfile`。GCC / Clang、CMake、Python、Icarus Verilog | — |
-| 単体テストの CI | kirima-meta の `tests/unit` を PR ごとに実行 | — |
-| 版の食い違いの検査 | `meta.py pins`。各リポジトリの固定版を集め、lock と並べて表示する | 読むファイルの一覧（[今の表](repositories.md#各リポジトリが固定している版)） |
-| 中核のスモーク | `ams_kirimasim`、`ams_iverilog`、`regress_min`、`handbook_all` | 標準環境 |
+| 標準環境 | [env/Dockerfile](../env/Dockerfile) に GCC、Clang、CMake、Python、Icarus Verilog 13.0 を用意 | 実装済み |
+| 単体テストの CI | [unit.yml](../.github/workflows/unit.yml) で PR と `main` への push ごとに `tests/unit` を実行 | 実装済み |
+| 版の食い違いの検査 | `meta.py pins`。各リポジトリの固定版を集め、lock と並べて表示する | [一覧](repositories.md#各リポジトリが固定している版)の管理対象間の参照に対応済み |
+| 中核のスモーク | [regress_min](../README.ja.md#最小の回帰テスト) を先行実装。残りは `ams_kirimasim`、`ams_iverilog`、`handbook_all` | 標準環境と各ツールの依存パッケージ |
 | 検証と lock | `meta.py verify`、`lock --verified-run`、`cleanup`。lock に、通過したスモークの名前を記録する項目を加える | 中核のスモーク |
 | Locked の CI | manifest と lock を変える PR で結合ビルドとスモーク | 検証と lock |
 

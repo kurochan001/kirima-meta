@@ -4,7 +4,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | 1.18 |
+| 版 | 1.19 |
 | 更新日 | 2026-12-30 |
 | 状態 | ドラフト |
 | 対象 | kirima-meta リポジトリと、その管理対象リポジトリ群 |
@@ -33,6 +33,7 @@
 | 1.16 | 2026-12-30 | kirimasim-uvm-ddr を含む 19 件の baseline をスイート 2026.12.3 として記録（9.2、12） |
 | 1.17 | 2026-12-30 | 実行データベース kirima-db を追加。管理対象 20 件と現行 baseline 19 件を区別（2.1、5.2、7.3、9.1、9.2、12、14） |
 | 1.18 | 2026-12-30 | kirima-meta の main で PR を任意とし、人間の依頼による親エージェントの直接 push を許可。force push と削除の禁止は維持（3.1、5.1、7.1、7.3） |
+| 1.19 | 2026-12-30 | 固定版の照合、単体テストの CI、Linux の標準環境、`regress_min` を追加し、設定の点検状況を更新（2.3、4.2、4.6、7.3、10.1、11、12） |
 
 ### 1.2 での主な変更
 
@@ -156,7 +157,7 @@ kirima-meta の肥大化と循環依存を防ぐため、次の事項は本リ�
 
 - lock の SHA は、各リポジトリが固定している版を書き換えない。lock は「この組で結合検証を行う（行った）」という記録である。
 - slang の lock は、kirimasim が固定しているタグに合わせる。kirimasim-formal-native など、ほかの使う側が違う版を固定していてもよいが、違いは [固定している版の一覧](docs/repositories.md#各リポジトリが固定している版) に記録する。
-- 固定版を集めて lock と並べる `meta.py pins` を Phase 2a で導入する（10.1）。版の違いは警告として示し、合否は結合スモークで決める。
+- `meta.py pins` は[一覧](docs/repositories.md#各リポジトリが固定している版)にある管理対象間の参照を、基準 clone の HEAD から取得する（10.1）。`--repo` は固定する側を選ぶ。SHA を直接比較し、タグだけを指定した参照は手元でコミットに解決する。main 追従、lock 未記録、タグ未取得を区別する。版の違いは警告として示し、合否は結合スモークで決める。
 
 ## 3. 全体アーキテクチャ
 
@@ -299,7 +300,7 @@ stateDiagram-v2
 - 境界 E2E スモークテスト（`tests/smoke/`）：数分以内に終わる最小構成の結合テストを置く。
   - `ams_kirimasim`：kirimasim + kirimasim-ams + kirimaspice の最小ミックスドシグナル疎通
   - `ams_iverilog`：Icarus Verilog + kirimasim-ams + kirimaspice の互換性疎通
-  - `regress_min`：kirimasim-regress による最小検証計画の実行と Excel レポート出力
+  - [`regress_min`](tests/smoke/regress_min/run.py)：kirimasim-regress がハンドブックの登録表から生成する Icarus 用の計画から 1 件を実行し、試験名と合否、Excel 報告書の出力を確認する
   - `handbook_all`：lsi-verification-handbook 内の実行可能 RTL サンプル全件の回帰実行
   - `formal_min`：kirimasim-formal-tests の最小の試験群（7 条件）による、2 つの検査器と反例再生の疎通
   - `unr_min`：kirimasim-unr の受け入れ試験のうち、kirimasim と 2 つの検査器を使うもの
@@ -543,7 +544,7 @@ stateDiagram-v2
 - 各管理対象リポジトリの main は PR を必須とし、force push と削除を禁止する。
 - リリースタグ（`v*`、`kirimasim-*` など）：作成・更新・削除を制限
 - `agent/**`：作成と push を許可（定期的に `meta.py cleanup` で削除する）
-- 2026-12-30 に kirima-meta の `Protect main` から PR 必須の条件だけを外した。各管理対象リポジトリの設定は、Phase 2a までに確認する。
+- 2026-12-30 に kirima-meta の `Protect main` から PR 必須の条件だけを外した。同日、各管理対象リポジトリのブランチとタグの設定を点検した。
 - bypass リストは空にする。所有者を bypass に入れると、所有者の認証情報を使った push が保護をすり抜けるためである。
 
 各管理対象リポジトリと kirima-meta で、次のセキュリティ機能も有効にする。フォーク（slang、kirimasim-formal）も対象とする。
@@ -1019,11 +1020,11 @@ contract.md には次の項目を書く。
 | `meta.py sync` | ローカルの基準 clone を clone / fetch / checkout する | `--locked` または `--latest`、`--node <name>`、`--repo <name>`、`--ref REPO=REF`、`--fetch-upstream` |
 | `meta.py build` | ローカルで依存順にビルドする。`--repo` で対象を指定した場合は、その対象を依存順に並べて処理する | `--node <name>`、`--repo <name>`、`--jobs <n>`、`--dry-run`、`--keep-going` |
 | `meta.py status` | lock、HEAD、ローカルのリモート追跡 ref の差と、manifest の I/F 宣言の整合を表示する。`--fetch` で表示前に追跡先を更新できる | `--node <name>`、`--fetch`、`--json` |
+| `meta.py pins` | 固定版と lock の差を警告する（2.3）。差だけなら終了コード 0、対象ファイルを読めない、または解析できないときは 10 | `--node <name>`、`--repo <name>`、`--json` |
 | `meta.py lock` | 人間の端末確認後に未検証の基準を記録し、ブランチと PR の作成手順を表示する | `--baseline`、`--suite-version <ver>`、`--node <name>` |
 
 | Phase 2 の予定 | 動作 | 主なオプション |
 |---|---|---|
-| `meta.py pins` | 各リポジトリが固定している相手の版を集め、lock と並べて違いを警告する（2.3） | `--repo <name>`、`--json` |
 | `meta.py verify` | 全必須プラットフォームで候補リビジョンの結合ビルドと境界スモークを実行する | `--latest` / `--from-run <run_id>` |
 | `meta.py build --smoke` | ビルドに境界スモークを組み合わせる | `--smoke` |
 | `meta.py lock --verified-run` | 端末での対話確認を経て、検証済み SHA を記録し、`lock/<suite_version>` ブランチと PR を作る | `--verified-run <run_id>`、`--suite-version <ver>` |
@@ -1067,10 +1068,11 @@ Phase 2 の実装タスクに向けた worker の処理順序を次に示す。
 
 ## 11. 定期運用・自動化サイクル
 
-GitHub Actions を使う項目は導入予定である。手元での定期レビューは [README の手順](README.ja.md#定期レビューの使い方) で実行する。
+GitHub Actions には単体テストを導入し、ほかの項目は今後追加する。手元での定期レビューは [README の手順](README.ja.md#定期レビューの使い方) で実行する。
 
 | 頻度 | 起動 | 実行場所 | 内容 | 出力・アクション |
 |---|---|---|---|---|
+| PR と main への push ごと | `pull_request` / `push` | GitHub Actions（Linux と macOS のホストランナー） | `tests/unit` | 単体テストの結果 |
 | PR ごと | manifest.toml / manifest.lock.json の変更 | GitHub Actions（Linux と macOS のホストランナー） | Locked 構成の一括ビルドと境界スモーク | 全通過でマージ可 |
 | 週次 | cron | GitHub Actions | Bleeding-edge での結合ビルドとスモーク、ハンドブック実行 | 失敗時に Issue を自動作成 |
 | 週次 | cron | GitHub Actions | MikePopoloski/slang の新タグと差の確認、`git cherry` による取り込み判定 | 更新を検知したらフォーク棚卸し Issue に追記 |
@@ -1092,7 +1094,9 @@ GitHub Actions を使う項目は導入予定である。手元での定期レ�
 | 20 リポジトリの台帳、ローカル同期・ビルド、baseline | 利用可能。スイート 2026.12.3 に kirima-db を除く 19 件を未検証の baseline として記録した。SSH ノードには `doctor` の点検用プローブを送信できる |
 | Claude Code の `review` / `docs-check` | local Transport で利用可能 |
 | Codex CLI の `review` / `docs-check` | Phase 2c の先行実装。local Transport とテスト用 CLI で通し動作を確認 |
-| 中核の結合スモーク、版の食い違いの検査、検証済み lock、Locked の CI | Phase 2a の導入項目 |
+| 版の食い違いの検査、単体テストの CI、Linux の標準環境 | Phase 2a の先行実装。`meta.py pins`、[unit.yml](.github/workflows/unit.yml)、[Dockerfile](env/Dockerfile) |
+| 中核の結合スモークのうち `regress_min` | [単独で実行可能](README.ja.md#最小の回帰テスト) |
+| 残りの中核の結合スモーク、検証済み lock、Locked の CI | Phase 2a の導入項目 |
 | フォーマル、カバレッジ、UVM、検証環境のスモーク、週次 CI | Phase 2b の導入項目 |
 | SSH タスク実行、`implement`、OpenCode | Phase 2c の導入項目 |
 | antigravity、patch-relay、品質・性能集計、FMI の結合検証 | Phase 3 の導入項目 |

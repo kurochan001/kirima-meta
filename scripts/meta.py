@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """kirima-meta 統合管理 CLI（SPEC.md 10.1）。
 
-Phase 1 で実装しているサブコマンド:
+実装済みのサブコマンド:
   doctor            全ノードの点検（ssh ノードにはプローブを送る）
   sync              基準 clone の一括 clone / fetch / checkout（手元のノード）
   status            lock 済み SHA と追従ブランチ最新との差、I/F バージョンの照合
+  pins              各リポジトリで固定した依存先の版と lock の照合
   build             依存順の一括ビルド（手元のノード）
   lock --baseline   初回の基準を「未検証」として manifest.lock.json に記録
 
@@ -38,7 +39,7 @@ SCRIPTS_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPTS_DIR))
 
 from lib import exitcodes as ec  # noqa: E402
-from lib import gitutil, probe  # noqa: E402
+from lib import gitutil, pins, probe  # noqa: E402
 from lib.agentcfg import backend_env_overrides, build_agent_env, load_agent_config  # noqa: E402
 from lib.exitcodes import KirimaError  # noqa: E402
 from lib.human import require_human_confirmation  # noqa: E402
@@ -482,6 +483,34 @@ def cmd_status(ctx: Ctx, args: argparse.Namespace) -> int:
 
 
 # ---------------------------------------------------------------------------
+# pins
+# ---------------------------------------------------------------------------
+
+def cmd_pins(ctx: Ctx, args: argparse.Namespace) -> int:
+    manifest = load_manifest(ctx.manifest_path)
+    node = select_local_node(load_nodes(ctx.nodes_path), args.node)
+    lock = load_lock(ctx.lock_path) or {}
+    entries, errors = pins.collect(node.workspace_root / "repos", manifest.select(args.repo),
+                                   set(manifest.repos), lock.get("repos", {}))
+    if args.json:
+        print(json.dumps({"node": node.name, "suite_version": lock.get("suite_version"),
+                          "pins": entries, "errors": errors}, ensure_ascii=False, indent=2))
+    else:
+        print(f"lock: {lock.get('suite_version') or '未記録'}")
+        rows = [[p["repo"], p["source"], p["target"],
+                 "-" if p["ref"] == p["commit"] else p["ref"],
+                 short(p["commit"]), short(p["lock"]), p["status"]] for p in entries]
+        print_table(["repo", "source", "target", "tag/branch", "commit", "lock", "status"], rows)
+        if any(p["status"] != "match" for p in entries):
+            print("警告: lock と異なる版、または一致を確認できない参照があります。")
+        if not entries and not errors:
+            print("指定したリポジトリに検査対象のファイルはありません。")
+        for error in errors:
+            print(f"エラー: {error}", file=sys.stderr)
+    return ec.CHECK_FAILED if errors else ec.OK
+
+
+# ---------------------------------------------------------------------------
 # build
 # ---------------------------------------------------------------------------
 
@@ -643,7 +672,7 @@ class Parser(argparse.ArgumentParser):
 
 
 def build_parser() -> Parser:
-    p = Parser(prog="meta.py", description="kirima-meta 統合管理 CLI（Phase 1）")
+    p = Parser(prog="meta.py", description="kirima-meta 統合管理 CLI")
     p.add_argument("--root", type=Path, default=DEFAULT_ROOT, help="kirima-meta のルート（既定: このスクリプトの親）")
     sub = p.add_subparsers(dest="cmd", required=True, metavar="<command>")
 
@@ -665,6 +694,11 @@ def build_parser() -> Parser:
     st.add_argument("--fetch", action="store_true", help="表示の前に origin を fetch する")
     st.add_argument("--json", action="store_true", help="結果を JSON で表示する")
 
+    pn = sub.add_parser("pins", help="管理対象の依存先の固定版と lock を照合する")
+    pn.add_argument("--node", help="ノード名")
+    pn.add_argument("--repo", action="append", help="版を固定する側のリポジトリ（複数指定可）")
+    pn.add_argument("--json", action="store_true", help="結果を JSON で表示する")
+
     b = sub.add_parser("build", help="依存順に一括ビルドする（手元のノード）")
     b.add_argument("--node", help="ノード名")
     b.add_argument("--repo", action="append", help="対象リポジトリ（複数指定可、既定: 全部）")
@@ -683,6 +717,7 @@ HANDLERS = {
     "doctor": cmd_doctor,
     "sync": cmd_sync,
     "status": cmd_status,
+    "pins": cmd_pins,
     "build": cmd_build,
     "lock": cmd_lock,
 }

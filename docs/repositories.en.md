@@ -93,6 +93,7 @@ The table shows dependency versions specified in the sources recorded for suite 
 | kirimasim | slang | `kirimasim-93c005b9-15` (`9ab65473`) | `cmake/Dependencies.cmake` |
 | kirimasim-formal-native | slang | `kirimasim-8970e0b1-1` (`1340a98f`) | `CMakeLists.txt` |
 | kirimasim-formal-native | formal-tests | `43058a89` | `.github/workflows/native.yml` |
+| kirimasim-formal-tests | slang | `1340a98f` | `versions.json` |
 | kirimasim-formal-tests | kirimasim | `2772e55f` | `versions.json` |
 | kirimasim-formal-tests | formal, formal-native | `97fcdeb5`, `2d85e596` | `versions.json` |
 | kirimasim-ams | kirimasim | `v0.5.0` (`ec31382c`), `main` in Nightly | `.github/workflows/ci.yml`, `nightly.yml` |
@@ -114,7 +115,7 @@ The table shows three differences.
 - The table lists five kirimasim pins, `v0.5.0`, `2772e55f`, `v0.7.1`, `v0.7.4` and the DDR project's `v0.7.5`.
 - formal-tests and uvm-template pin different versions of the two checkers. The versions that passed the shared tests are not the ones the template uses.
 
-A difference is not an error by itself. A verified combination requires integration tests on one set of versions. Phase 2a includes `meta.py pins`, a check that collects these versions and lists them side by side. [Roadmap](roadmap.en.md#phase-2a-core-integration-verification)
+A difference is not an error by itself. A verified combination requires integration tests on one set of versions. [`meta.py pins`](../README.md#check-dependency-pins) compares the references between managed repositories in this table with the lock. It excludes external dependencies such as Accellera UVM. [Roadmap](roadmap.en.md#phase-2a-core-integration-verification)
 
 ## Distance from the current lock
 

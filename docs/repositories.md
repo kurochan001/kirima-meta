@@ -93,6 +93,7 @@ kirimasim-uvm-ddr では、AXI4 ポートを持つ `ddr_mc` を題材に、実�
 | kirimasim | slang | `kirimasim-93c005b9-15`（`9ab65473`） | `cmake/Dependencies.cmake` |
 | kirimasim-formal-native | slang | `kirimasim-8970e0b1-1`（`1340a98f`） | `CMakeLists.txt` |
 | kirimasim-formal-native | formal-tests | `43058a89` | `.github/workflows/native.yml` |
+| kirimasim-formal-tests | slang | `1340a98f` | `versions.json` |
 | kirimasim-formal-tests | kirimasim | `2772e55f` | `versions.json` |
 | kirimasim-formal-tests | formal、formal-native | `97fcdeb5`、`2d85e596` | `versions.json` |
 | kirimasim-ams | kirimasim | `v0.5.0`（`ec31382c`）。Nightly は `main` | `.github/workflows/ci.yml`、`nightly.yml` |
@@ -114,7 +115,7 @@ kirimasim-uvm-ddr では、AXI4 ポートを持つ `ddr_mc` を題材に、実�
 - 表には kirimasim の固定版が 5 つあります。`v0.5.0`、`2772e55f`、`v0.7.1`、`v0.7.4` と、DDR が使う `v0.7.5` です。
 - 2 つの検査器の版が、formal-tests と uvm-template で違います。 共通試験に合格した版と、テンプレートが使う版が同じではありません。
 
-版の違いは、それだけでは誤りではありません。検証済みの組み合わせを決めるには、同じ版の組で結合テストを通す必要があります。版を集めて並べる検査は、Phase 2a の `meta.py pins` として計画しています。[ロードマップ](roadmap.md#phase-2a中核の結合検証)
+版の違いは、それだけでは誤りではありません。検証済みの組み合わせを決めるには、同じ版の組で結合テストを通す必要があります。[`meta.py pins`](../README.ja.md#依存先の固定版を確認する) で、表のうち管理対象どうしの参照を lock と照合できます。外部の Accellera UVM は対象外です。[ロードマップ](roadmap.md#phase-2a中核の結合検証)
 
 ## 現在の lock との差
 

@@ -12,7 +12,8 @@ The project rules are in `AGENTS.md`. The Japanese specification is the source o
 | Baseline | Suite `2026.12.3` is an unverified baseline of 19 repositories including DDR, recorded on 2026-12-30. The next baseline will include kirima-db. A Known Good configuration follows integration verification in Phase 2a | [Current lock](manifest.lock.json), [procedure](docs/roadmap.en.md#recording-a-new-baseline) |
 | Phase 1 operations | `doctor`, `sync`, `status`, `build`, evidence collection, and local read-only reviews are implemented. The exit criterion is a read-only review of every managed repository, with the approved record in `reviews/logs/` | [Phase 1](SPEC.en.md#phase-1-inventory-diagnostics-and-local-read-only-reviews) |
 | Early Phase 2 work | Codex CLI can run `review` and `docs-check` through local transport. The worker checks ChatGPT sign-in and execution rules before launch. Both modes were tested end to end with a fixture CLI | [Selecting Codex CLI](README.md#selecting-codex-cli) |
-| Later development | Work proceeds through 2a (core smoke tests, `pins`, `verify`, verified locks), 2b (smoke tests for the added areas, weekly CI) and 2c (`implement`, SSH task execution) | [Roadmap](docs/roadmap.en.md) |
+| Early Phase 2a work | `meta.py pins`, unit test CI, the Linux environment and `regress_min` | [Pin checks](README.md#check-dependency-pins) · [Tests](README.md#tests) |
+| Later development | Work proceeds through 2a (core smoke tests, `verify`, verified locks), 2b (smoke tests for the added areas, weekly CI) and 2c (`implement`, SSH task execution) | [Roadmap](docs/roadmap.en.md) |
 
 ## Next steps
 

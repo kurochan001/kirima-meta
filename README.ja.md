@@ -35,7 +35,7 @@ kirima シリーズ 20 リポジトリのリビジョン、ビルド、横断レ
 
 ![Phase 1 から Phase 3 までの 5 段階。Phase 1 で kirima-db を追加。20 件の基準版の記録と全件レビューが残る。](docs/diagrams/roadmap.svg)
 
-次は kirima-db を含む 20 件の baseline を記録し、全件の読み取り専用レビューを行います。その後、中核から順に結合検証を入れます。 [作業の順序と完了条件](docs/roadmap.md)
+kirima-db を含む 20 件の baseline の記録と、全件の読み取り専用レビューの取りまとめが残っています。結合検証は中核から順に進めています。 [作業の順序と完了条件](docs/roadmap.md)
 
 ## 公開範囲と安全上の注意
 
@@ -51,9 +51,21 @@ kirima シリーズ 20 リポジトリのリビジョン、ビルド、横断レ
 | 基準構成を再現してビルドする | ローカルで同期、SHA と I/F 宣言の照合、依存順ビルド | `meta.py sync` / `status` / `build` |
 | コードと文書を点検する | ローカルで Claude Code または Codex CLI による読み取り専用レビュー | `dispatch.py review` / `run` |
 | 未検証の基準を記録する | 人間が端末で確認し、基準 clone の SHA と必要なタグを記録 | `meta.py lock --baseline` |
-| 結合検証と実装を自動化する | Phase 2 以降で導入する `pins`、`verify`、`cleanup`、SSH 経由のタスク実行、`implement`、週次 CI | [ロードマップ](docs/roadmap.md) |
+| 依存先の版を比べる | 手元の基準 clone から固定版を読み、lock との差を表示 | `meta.py pins` |
+| 結合検証と実装を自動化する | Phase 2 以降で導入する `verify`、`cleanup`、SSH 経由のタスク実行、`implement`、週次 CI | [ロードマップ](docs/roadmap.md) |
 
 スイート `2026.12.3` は、2026-12-30 に `kirimasim-uvm-ddr` を含む 19 リポジトリの版を記録した未検証の baseline です（`baseline: true`）。`kirima-db` はまだ記録されていません。Known Good の確定にはマージ後の結合検証が必要です。 [現在の lock](manifest.lock.json) · [lock の仕様](SPEC.md#92-manifestlockjson)
+
+## 依存先の固定版を確認する
+
+```bash
+python3 scripts/meta.py pins
+python3 scripts/meta.py pins --repo kirimasim-ams --json
+```
+
+`--repo` は版を固定している側を指定します。複数回指定できます。[対象ファイル](docs/repositories.md#各リポジトリが固定している版) は基準 clone の HEAD から読み、作業中の変更は含めません。タグは手元でコミットに解決します。通信やリポジトリの変更は行いません。
+
+`match` は lock と一致、`different` は版の違い、`floating` は main 追従、`no-lock` は比較先が未記録、`unresolved` はタグを手元で解決できない場合です。差や比較できない参照は警告で、互換性の判定は結合テストで行います。対象ファイルの読み取り・解析に失敗した場合は、取得できた結果を残して終了コード 10 を返します。JSON には `pins`、`errors`、ノード名、スイートの版を含めます。
 
 ## 定期レビューの使い方
 
@@ -199,9 +211,25 @@ Codex CLI は ChatGPT ログインを使います。通常の Codex 環境に `r
 
 ## テスト
 
+[単体テストの CI](.github/workflows/unit.yml) は PR と `main` への push で実行します。Linux では Python 3.11、macOS では 3.14 を使います。手元では次のコマンドで実行できます。
+
 ```bash
 python3 -m unittest discover -s tests/unit
 ```
+
+[Linux の標準環境](env/Dockerfile) は `docker build -t kirima-meta:phase2a - < env/Dockerfile` で作れます。ビルド中に Icarus Verilog 13.0 で小さな回路をコンパイルし、`vvp` の出力を確認します。子リポジトリの取得と結合テストは別途行います。
+
+### 最小の回帰テスト
+
+[regress_min](tests/smoke/regress_min/run.py) はハンドブックの登録表と kirimasim-regress の計画生成器を使います。検証用に用意した両リポジトリのコピー、Icarus Verilog（`iverilog` と `vvp`）、kirimasim-regress が必要とする openpyxl 3.1.5 以上 3.2 未満を含む Python 環境を使ってください。子リポジトリのコードを実行するため、認証情報のない隔離環境で行います。
+
+Docker では、`docker build --target regress -t kirima-meta:regress - < env/Dockerfile` で回帰用の Python 環境を追加できます。ハンドブックの Icarus 用の全件を確認するときは `--target handbook` を指定します。この環境ではハンドブックが記録する Icarus 14.0 開発版（`ca6b8d37`）を優先します。いずれも検証対象のソースは別に用意します。
+
+```bash
+python3 tests/smoke/regress_min/run.py --regress ./kirimasim-regress --handbook ./lsi-verification-handbook
+```
+
+既定では Icarus 用の計画の先頭 1 件を実行し、試験名、合否、Excel 報告書のブックとシートの有無を確認します。`runs/regress-min-*/` に計画と実行結果を残します。`--all-icarus` は同じ計画にある Icarus 用の全件を実行する追加検査です。ほかのツールが必要な RTL 例を含む `handbook_all` は今後実装します。
 
 ## ライセンス
 

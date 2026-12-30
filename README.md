@@ -35,7 +35,7 @@ The stage of each project, the versions it pins, and the file formats it exchang
 
 ![Five stages from Phase 1 to Phase 3. Phase 1 added kirima-db. A baseline and review covering all 20 repositories remain.](docs/diagrams/roadmap.en.svg)
 
-The next steps are to record a baseline for all 20 repositories including kirima-db and run the first full read-only review. Integration verification then starts with the core. [Order of work and exit criteria](docs/roadmap.en.md)
+Recording a baseline for all 20 repositories including kirima-db and consolidating the first full read-only review remain in Phase 1. Integration verification has started with the core. [Order of work and exit criteria](docs/roadmap.en.md)
 
 ## Public scope and security
 
@@ -51,9 +51,21 @@ Keep machine-specific settings, credentials, and run logs private. External agen
 | Reproduce and build a baseline | Sync local clones, compare SHAs and interface declarations, and build in dependency order | `meta.py sync` / `status` / `build` |
 | Review code and documentation | Run local read-only reviews with Claude Code or Codex CLI | `dispatch.py review` / `run` |
 | Record an unverified baseline | Confirm in a terminal and record the SHAs and required tags of the base clones | `meta.py lock --baseline` |
-| Automate integration verification and implementation | Phase 2 and later cover `pins`, `verify`, `cleanup`, SSH task execution, `implement`, and weekly CI | [Roadmap](docs/roadmap.en.md) |
+| Compare dependency versions | Read the pinned revisions of managed dependencies from local base clones and compare them with the lock | `meta.py pins` |
+| Automate integration verification and implementation | Phase 2 and later cover `verify`, `cleanup`, SSH task execution, `implement`, and weekly CI | [Roadmap](docs/roadmap.en.md) |
 
 Suite `2026.12.3` is an unverified baseline (`baseline: true`) recorded on 2026-12-30 for 19 repositories, including `kirimasim-uvm-ddr`. The lock does not yet include `kirima-db`. Establishing a Known Good configuration requires post-merge integration verification. [Current lock](manifest.lock.json) · [Lock specification](SPEC.en.md#92-manifestlockjson)
+
+## Check dependency pins
+
+```bash
+python3 scripts/meta.py pins
+python3 scripts/meta.py pins --repo kirimasim-ams --json
+```
+
+Use `--repo` once per project that declares a pin. The command reads the [listed files](docs/repositories.en.md#versions-pinned-by-each-repository) at HEAD in local base clones, excluding uncommitted changes. It resolves tags locally without fetching or modifying repositories.
+
+Each entry shows a match (`match`), a different revision (`different`), a tracked main branch (`floating`), a missing lock entry (`no-lock`), or a tag unavailable locally (`unresolved`). Differences and unavailable comparisons are warnings. Integration tests determine compatibility. When a required file cannot be read or parsed, the command keeps the other results and exits with code 10. JSON output includes `pins`, `errors`, the node name and the suite version.
 
 ## Running periodic reviews
 
@@ -197,9 +209,25 @@ Exit codes are 0 for success, 10 for a failed check or build, 20 for a policy vi
 
 ## Tests
 
+[Unit test CI](.github/workflows/unit.yml) runs on PRs and pushes to `main` with Python 3.11 on Linux and 3.14 on macOS. Run the same tests locally with the following command.
+
 ```bash
 python3 -m unittest discover -s tests/unit
 ```
+
+Build the [Linux environment](env/Dockerfile) with `docker build -t kirima-meta:phase2a - < env/Dockerfile`. The build compiles a small design with Icarus Verilog 13.0 and checks the output of `vvp`. Fetching the managed repositories and running integration tests are separate steps.
+
+### Minimal regression
+
+[regress_min](tests/smoke/regress_min/run.py) uses the handbook registry and the plan generator from kirimasim-regress. Use test copies of both repositories, Icarus Verilog (`iverilog` and `vvp`), and a Python environment with the openpyxl dependency of kirimasim-regress (at least 3.1.5 and below 3.2). Run the test in an isolated environment without credentials because it executes code from both repositories.
+
+To include the Python dependencies for regression, build with `docker build --target regress -t kirima-meta:regress - < env/Dockerfile`. For the full Icarus selection, use `--target handbook`. This puts the Icarus 14.0 development revision recorded by the handbook (`ca6b8d37`) first on PATH. Both targets require separate copies of the repositories being tested.
+
+```bash
+python3 tests/smoke/regress_min/run.py --regress ./kirimasim-regress --handbook ./lsi-verification-handbook
+```
+
+The default runs the first test in the generated Icarus plan. It checks the test name, verdict, and presence of a workbook and sheet in the Excel report. Plans and results stay in `runs/regress-min-*/`. Use `--all-icarus` to run the full Icarus selection. The broader `handbook_all` smoke test is still planned.
 
 ## License
 

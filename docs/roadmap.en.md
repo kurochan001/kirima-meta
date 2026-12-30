@@ -22,13 +22,13 @@ Status: in progress.
 |---|---|---|
 | Inventory, sync, builds and baseline | Done | — |
 | Read-only reviews with Claude Code and Codex CLI | Done | — |
-| Protection of main in kirima-meta | Done | Settings of the other repositories and of release tags have not been checked |
+| Protection of main in kirima-meta | Done | Repository and release tag settings have been checked. Administrators decide on any changes |
 | Extension to 17 repositories | Done | — |
 | Addition of kirimasim-uvm-builder (18 repositories) | Done | — |
 | Baseline for 18 repositories | Done (suite `2026.12.2`, 2026-12-27, 18 repositories) | — |
 | Addition of kirimasim-uvm-ddr and baseline for all 19 repositories | Done (suite `2026.12.3`, 2026-12-30) | — |
 | Addition of kirima-db (20 repositories) | In the manifest | A person records the 20-repository baseline after merge |
-| One review of every repository | Not started | Place the approved record in `reviews/logs/` |
+| One review of every repository | In progress | Place the approved record in `reviews/logs/` |
 
 ### Recording a new baseline
 
@@ -63,10 +63,10 @@ This stage produces the first verified lock.
 
 | Item | Content | Needs first |
 |---|---|---|
-| Standard environment | `env/Dockerfile` with GCC / Clang, CMake, Python and Icarus Verilog | — |
-| CI for unit tests | Run `tests/unit` of kirima-meta on every PR | — |
-| Version pin check | `meta.py pins` collects the versions pinned by each repository and lists them next to the lock | A list of files to read ([current table](repositories.en.md#versions-pinned-by-each-repository)) |
-| Core smoke tests | `ams_kirimasim`, `ams_iverilog`, `regress_min`, `handbook_all` | Standard environment |
+| Standard environment | [env/Dockerfile](../env/Dockerfile) with GCC, Clang, CMake, Python and Icarus Verilog 13.0 | Implemented |
+| CI for unit tests | [unit.yml](../.github/workflows/unit.yml) runs `tests/unit` on PRs and pushes to `main` | Implemented |
+| Version pin check | `meta.py pins` collects the versions pinned by each repository and lists them next to the lock | Covers references between managed repositories in the [current table](repositories.en.md#versions-pinned-by-each-repository) |
+| Core smoke tests | [regress_min](../README.md#minimal-regression) is available. `ams_kirimasim`, `ams_iverilog` and `handbook_all` remain | Standard environment and tool dependencies |
 | Verification and lock | `meta.py verify`, `lock --verified-run`, `cleanup`. Add a field to the lock that names the smoke tests that passed | Core smoke tests |
 | Locked CI | Integration build and smoke tests on PRs that change the manifest or lock | Verification and lock |
 
