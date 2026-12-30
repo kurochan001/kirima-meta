@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.21 |
+| Version | 1.22 |
 | Updated | 2026-12-30 |
 | Status | Draft |
 | Scope | kirima-meta and its managed repositories |
@@ -36,6 +36,7 @@ The Japanese specification is the source of record. The roadmap shows which feat
 | 1.19 | 2026-12-30 | Added dependency pin checks, unit test CI, the Linux environment and `regress_min`. Updated the status of the settings review (sections 2.3, 4.2, 4.6, 7.3, 10.1, 11 and 12) |
 | 1.20 | 2026-12-30 | Documented M1c formal and UNR imports in kirima-db and linked to the user guide and current progress (sections 2.1, 3, 11 and 12) |
 | 1.21 | 2026-12-30 | Added kirima-lint for static analysis. The manifest covers 21 repositories and the current baseline covers 19 (sections 2.1, 5.2, 7.3, 9.1, 9.2, 12 and 14) |
+| 1.22 | 2026-12-30 | Introduced shared AI policy 1.0 and checks for policy links and commit trailers (5.2, 11, 12) |
 
 ### Main changes in 1.2
 
@@ -360,6 +361,8 @@ Start the review locally. Keep drafts in `reviews/private/` and publish only rec
 - The worker agent acts in its repository worktree under the Task Packet and that repository's `AGENTS.md`. It edits, unit-tests, updates documentation, or reviews as requested, then reports the result. Its access is limited to the target repository. `worker_exec.py` handles committing and pushing.
 
 ### 5.2 Shared instruction files
+
+The [shared AI policy](AI_POLICY.md) applies in kirima-meta. Each project records adoption and local requirements in its own policy. Link it from the README and agent instructions. For new AI-assisted changes use `Assisted-by: <tool>:<model and version>`. Record only actual human decisions and reviews. Keep changes to existing expected results separate from implementation. Upstream obligations, project restrictions and the human approval gates in section 7.2 remain in force. [Adoption and checks](docs/ai-policy.en.md)
 
 - Use `AGENTS.md` as the canonical file for build and test commands, coding style, interface constraints, and prohibited actions. Codex CLI, OpenCode, and Antigravity CLI read it directly.
 - Use a thin `CLAUDE.md` wrapper with `@AGENTS.md` plus any Claude Code-specific instructions. The import is required where `CLAUDE.md` is present. Starting with Claude Code v2.1.277, it can read `AGENTS.md` directly when the wrapper is absent. Repositories that need no Claude-specific guidance can omit the wrapper.
@@ -1035,11 +1038,14 @@ Reserve 1 and 2 for Python's uncaught exceptions and argparse errors and classif
 
 ## 11. Recurring operations and automation
 
-GitHub Actions runs unit tests. Other workflows are planned. Use the local review procedure for recurring reviews today. [Review procedure](docs/usage.en.md#running-periodic-reviews)
+[AI policy CI](.github/workflows/ai-policy.yml) checks both policy files and their links on pushes to `main` and on pull requests. It checks declared trailers on commits in the event range and cannot infer undisclosed use. See the [local checks](docs/ai-policy.en.md).
+
+GitHub Actions runs unit tests and AI policy checks. The remaining workflows are planned. Use the local review procedure for recurring reviews today. [Review procedure](docs/usage.en.md#running-periodic-reviews)
 
 | Frequency | Trigger | Location | Work | Output or action |
 |---|---|---|---|---|
 | Each PR and push to main | `pull_request` / `push` | GitHub-hosted Linux and macOS runners | `tests/unit` | Unit test results |
+| Each PR and push to main | `pull_request` / `push` | GitHub-hosted Linux runner | `scripts/check_ai_policy.py --shared` with the event SHAs | Policy link and trailer checks |
 | Each relevant PR | Change to `manifest.toml` or `manifest.lock.json` | GitHub Actions on GitHub-hosted Linux and macOS runners | Locked build and interface smoke tests | Merge after all checks pass |
 | Weekly | cron | GitHub Actions | Integration build, smoke tests, and handbook verification at the latest tracked revisions | Open an issue on failure |
 | Weekly | cron | GitHub Actions | Check upstream slang tags and differences, and use `git cherry` for patch matches | Update the fork tracking issue when changes are found |
@@ -1072,6 +1078,7 @@ The roadmap page covers the order of work, prerequisites, and the steps to take 
 
 ### Phase 1: Inventory, diagnostics, and local read-only reviews
 
+- A2 starts with the common AI policy and commit checks in kirima-meta. Adoption is verified separately for each managed repository.
 - Initialize kirima-meta with its README, specification, agent rules, manifest, node and agent settings, and slang patch register.
 - Provide `meta.py doctor`, `sync`, `status`, `build`, and `lock --baseline`.
 - Provide `collect-diff.py` and evidence collection.

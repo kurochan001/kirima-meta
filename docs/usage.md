@@ -161,11 +161,15 @@ python3 tests/smoke/regress_min/run.py --regress ./kirimasim-regress --handbook 
 
 ## ファイル構成
 
+[AI 開発方針の導入と検査](ai-policy.md)
+
 | パス | 内容 |
 |---|---|
 | `SPEC.md` / `SPEC.en.md` | 統合仕様書（日・英） |
 | `AGENTS.md` / `CLAUDE.md` | エージェント向けのルール（`CLAUDE.md` は `AGENTS.md` を取り込む） |
 | `.claude/settings.json` | Claude Code の権限設定（lock・approve・PR マージなどを禁止） |
+| `AI_POLICY.md` / `AI_POLICY.ja.md` | AI を使う開発とレビューの共通方針 |
+| `scripts/check_ai_policy.py` / `.github/workflows/ai-policy.yml` | 方針への参照とコミットの検査 |
 | `manifest.toml` | 管理対象リポジトリの定義（人が編集） |
 | `manifest.lock.json` | 基準構成の SHA と検証情報。現在は未検証 baseline を記録 |
 | `nodes.toml` | 公開用の実行ノード定義例 |

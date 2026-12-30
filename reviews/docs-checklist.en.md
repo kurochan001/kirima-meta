@@ -31,6 +31,10 @@ Use this checklist for read-only documentation reviews with `mode = "docs-check"
 - Compare requirements such as Python, Git, and CMake with `nodes.toml` and the README.
 - Check that commands can be copied and that placeholders are identified.
 
+## AI-assisted work
+
+- Check the README disclosure, declared policy version, links in both languages and consistency with local and upstream instructions. Distinguish pending adoption from a violation of an adopted rule.
+
 ## Finding severity
 
 - **High** for instructions that cannot be followed or incorrect guidance that could harm a user.

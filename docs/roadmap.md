@@ -103,7 +103,7 @@ python3 scripts/meta.py lock --baseline --suite-version <次の版>
 
 ## AI を使う開発の補強（提案）
 
-状態：提案です。まだ承認されていません。承認した項目は、[SPEC 12 章](../SPEC.md#12-段階的導入ロードマップ) に反映してから始めます。
+A2 の[共通 AI 開発方針](../AI_POLICY.ja.md)とコミットの検査を先行導入します。残る提案は未承認です。[SPEC 12 章](../SPEC.md#12-段階的導入ロードマップ)を参照してください。
 
 権限の分離、作業ごとのセッション分け、クリーンルーム、期待値の変更の承認（kirimasim の [check_expected_change.py](https://github.com/kurochan001/kirimasim/blob/main/tools/check_expected_change.py)）は、すでにあります。足りないのは、AI の出力を人が確かめた記録、AI がツールを使う入口、AI の作業を測る仕組みです。
 
@@ -112,7 +112,7 @@ python3 scripts/meta.py lock --baseline --suite-version <次の版>
 | 番号 | 項目 | 今の状態 | 完了条件 | 作業する場所 |
 |---|---|---|---|---|
 | A1 | 期待値を人が抜き取って確かめる | kirimasim-tests の期待値は、すべて AI が規格と照合したもの（`:spec_check: ai`）。抜き取りのツールはあるが、`coverage/human-review.json` に判定が 1 件もない | [最初の 62 本](#a1最初の-62-本)の判定を記録し、誤り率の上限を公開する | kirimasim-tests |
-| A2 | AI の利用の記録をそろえる | `Assisted-by` の決まりが 6 リポジトリにない（kirima-uvm、kirimasim-tests、kirimasim-uvm-tests、kirimasim-uvm-builder、kirimasim-vscode、lsi-verification-handbook）。どれも 2026-12-15 以降のコミットに `Co-Authored-By` がある。モデル名の表記も分かれている（`claude-opus-5-5` と `Claude Opus 5.5` など）。定期レビューの Report は、モデルを `default` と記録する | 共通の決まりを kirima-meta に 1 つ置き、各リポジトリから参照する。`collect-diff.py` がモデルごとのコミット数を出し、Report に実際のモデル名が残る | kirima-meta、左の 6 リポジトリ |
+| A2 | AI 利用の記録をそろえる | kirima-meta に[方針 1.0 と CI](ai-policy.md)を導入。採用状況は各リポジトリで確認する | 各追従先で方針の参照、固有規則、トレーラー検査を確認する。モデル別の件数集計とレビューで実際に使ったモデルの識別は後続の作業 | kirima-meta と全管理対象 |
 | A3 | 診断を機械が読める形で出す | `--diag-format=json` は [CLI の仕様](https://github.com/kurochan001/kirimasim/blob/main/docs/spec/CLI.ja.md)にあるが、未実装 | エラーと警告の ID、位置、規格の節番号を JSON で読める | kirimasim |
 | A4 | AI エージェントの入口を作る | kirimasim の [P14 の計画](https://github.com/kurochan001/kirimasim/blob/main/docs/notes/p14-integrated-debug-plan.ja.md#対象外)は、MCP サーバーを対象外とし、別の提案に回している。MCP サーバーがあるのは、InFormal から受け継いだ kirimasim-formal だけ | [条件](#a4入口の条件)を満たすサーバーで、DDR のミュータント 1 件の失敗を、結果ファイルから失敗した検査と時刻までたどれる | 新しいリポジトリ（仮称 kirima-mcp） |
 | A5 | AI の作業を同じ問題で測り直す | [試行の記録](https://github.com/kurochan001/kirimasim-uvm-template/blob/main/docs/ai/TRIALS.ja.md)は 13 件で、多くが 1 セッションだけ。モデルを替えたときに測り直す決まりがない | [条件](#a5測り方)に沿って 2 つのモデルを比べた記録がある | kirimasim-uvm-template、kirimasim-uvm-ddr |
@@ -121,10 +121,10 @@ python3 scripts/meta.py lock --baseline --suite-version <次の版>
 
 ### 順序
 
-単体テスト CI は導入済みです。Phase 1 の全件レビューを終えてから次に進む計画です。A1 は先行できます。
+単体テスト CI は導入済みです。Phase 1 の全件レビューと並行して、A1 と A2 を進められます。
 
 1. A1：規格を読む人の作業で、AI には任せられません。
-2. A2：Phase 2a と並行して進めます。
+2. A2 は着手済みです。kirima-meta、既存方針のある 2 件、その他の順に進めます。
 3. A3：A4 が使うので、先に実装します。
 4. A4：Phase 2a の検証済み lock ができてから始めます。
 5. A5、A6、A7：Phase 2b と並行して進めます。互いに依存しません。
@@ -200,7 +200,7 @@ kirimasim-uvm-tests の 2,829 件も、照合したのは AI だけです。抜�
 - kirimaspice の C API に版の番号を置くか。今の `transient.h` には版を表すマクロも関数もなく、`capi = "1"` は `manifest.toml` の宣言だけです
 - `uvm_min` で使う Accellera UVM の取得を、CI で自動にするか、手元に置いたものを使うか
 - 21 リポジトリの必須プラットフォーム。kirimasim-formal の README が確認済みとしているのは Linux x86-64 だけです
-- [AI を使う開発の補強](#ai-を使う開発の補強提案) の A1〜A7 のうち、どれを始めるか
+- [AI を使う開発の補強](#ai-を使う開発の補強提案) の残る提案のうち、どれを始めるか
 - 抜き打ちテスト（A6）をだれが書くか。実装と同じ AI が書くと、規格の同じ読み違いが入ることがあります
 
 ほかの未決事項は [SPEC 14 章](../SPEC.md#14-未決事項) にあります。

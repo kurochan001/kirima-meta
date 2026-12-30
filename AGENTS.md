@@ -2,6 +2,13 @@
 
 このファイルは、kirima-meta で動くエージェント（Claude Code、Codex CLI、OpenCode、Antigravity CLI）に共通のルールです。詳しい仕様は `SPEC.md` を正とします。
 
+## AI を使う開発とレビュー
+
+- [共通方針の正本](AI_POLICY.md)と[日本語版](AI_POLICY.ja.md)に従います。子リポジトリの固有規則、上流の寄稿条件と承認手順も維持します。
+- AI が作成を支援した新しいコミットには、本文と空行で区切って `Assisted-by: <ツール>:<モデルと版>` を付けます。モデルを確認できないときは `unknown` とし、AI を共同著者や承認者にしません。人による承認やレビューを推定しません。
+- 既存の期待値の変更・削除・緩和は実装と別コミットにし、理由と独立した根拠を記録して人の承認を受けます。実装担当には GPL・LGPL のソースを渡しません。
+- `python3 scripts/check_ai_policy.py --shared` で文書を検査します。新規コミットの検査は[導入手順](docs/ai-policy.md)に従います。
+
 ## このリポジトリの役割
 
 - 次の 21 リポジトリを横断して管理するメタリポジトリです。正本は `manifest.toml`、段階や連携は [docs/repositories.md](docs/repositories.md) にあります。

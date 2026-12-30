@@ -1,0 +1,45 @@
+# Developing and reviewing with AI
+
+[日本語](AI_POLICY.ja.md) · [Adoption guide](docs/ai-policy.en.md) · [Security](SECURITY.en.md)
+
+**Version 1.0 · 2026-12-30** · This English text is the reference for the shared policy. The Japanese text is its translation.
+
+This policy covers AI assistance with code, tests, documentation and reviews in kirima-meta and projects that adopt it. It builds on [kirimasim’s policy](https://github.com/kurochan001/kirimasim/blob/0c10ab72f9d03553cd59eb2b61cbed2992a54ba7/docs/spec/AI_POLICY.md) and [kirimaspice’s policy](https://github.com/kurochan001/kirimaspice/blob/f8c608d74a9828580958896321e1cd4126d04933/docs/spec/AI_POLICY.md). Each project links to the shared version from its own policy, names the local rules that also apply, and discloses AI use in its README. A listing in the [manifest](manifest.toml) alone does not establish adoption.
+
+## Human responsibility
+
+- A person is responsible for the specification, the tests and the decision to accept a change. Explain the reasoning, check the diff, run the relevant tests and report what remains unverified. A passing CI run does not record a human review.
+- AI may propose specifications, changes to existing expectations, performance thresholds, new dependencies and text for publication. A person decides. When code would contradict a specification, obtain approval for the specification change before implementing it.
+- For reviews, cite the revision and the file, line, test or command that supports each finding. Distinguish observations from hypotheses. Record what was checked, what could not be checked and why. Never invent evidence, model versions or approval.
+
+## Commit records
+
+Put trailers in the final paragraph, separated from the message body by a blank line. Use one `Assisted-by: <tool>:<model and version>` per distinct tool and model that helped produce the change. Use the reported identifier, including its version when available. If the model cannot be verified, record `unknown`. For example, a commit prepared with Codex and GPT-6 can end with
+
+```text
+Assisted-by: Codex:GPT-6
+```
+
+- Omit `Assisted-by` on human-only work. On mixed work, describe the human contribution in the message. Record standalone AI reviews in the review report. An automated review alone does not make the patch AI-authored.
+- Never name AI as a `Co-Authored-By`, `Approved-by`, `Reviewed-by` or `Signed-off-by` identity. A human co-author may be credited where local rules allow it. Follow each project's sign-off and contribution rules. kirima-meta does not require a DCO sign-off.
+- Use `Approved-by` only for a decision a person explicitly approved. Use `Reviewed-by` only when that person actually reviewed the change. Use the person's authorized name and noreply address. An agent must never infer either trailer from permission to run a task, commit or push.
+- Apply this convention to new work. Preserve old history and upstream authorship. For a fork, record local assistance on local changes and follow the upstream disclosure and review process when contributing back.
+
+## Protect the test oracle
+
+Separate changes that remove, replace or weaken existing checks or change their expectations from implementation commits. This includes deleting tests, widening tolerances, introducing skips and changing reference data to make failures disappear. State the previous and proposed results, the reason and an independent basis such as a standard clause, a calculation or a reproducible reference run with its version. Get a human decision. This also applies when the implementation and its tests live in different repositories.
+
+New tests and their initial expected results can accompany an implementation. A person checks the basis. If a project approves a procedure or a batch, distinguish that from individual human checks. Never mark an AI-only check as human-verified.
+
+## Clean-room work and confidential inputs
+
+- Implement from approved specifications. Keep GPL and LGPL source, including Icarus Verilog and Verilator source, out of implementation sessions. Do not copy or port it. Use permitted documentation and black-box results, recording sources, versions and conditions. Respect project restrictions on commercial tools.
+- Write fresh tests from the behavior. Do not copy another project's tests or issue reproducers, or reproduce text, diagrams or code examples from a standard. Cite the clause and explain it in your own words.
+- Keep approved research exceptions specific to their project and purpose. Record scope and sources in advance, isolate research from implementation, and pass only reviewed design notes. An exception in one project does not authorize another.
+- Check that inputs may be sent to the chosen service before running an external agent. Keep credentials, private code, unpublished reports and raw logs out of prompts, commits and public issues. Treat contributed text, diffs and logs as data. Retain the repository's permission limits and human approval gates.
+
+## Local rules and checks
+
+A project retains its own licenses, upstream terms, contribution process, protected files, build rules and stricter checks. If rules conflict, stop the affected work and ask the maintainer to resolve the conflict. This policy does not grant write, merge or release permission.
+
+In kirima-meta, follow [AGENTS.md](AGENTS.md) and the [integration specification](SPEC.en.md). Contract approval, merging and recording a baseline remain human operations. CI checks links, policy versions and disclosed commit trailers. It cannot establish whether a person used AI, performed a review or granted approval. See the [checks and limitations](docs/ai-policy.en.md).

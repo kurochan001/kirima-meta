@@ -189,5 +189,6 @@ Run `python3 scripts/meta.py status --fetch` for the current differences. The ro
 1. Add `[repos.<name>]` to [manifest.toml](../manifest.toml). List the repositories it runs or builds with in `depends_on`.
 2. Update the lists in the [README](../README.md), [SPEC 2.1](../SPEC.en.md#21-managed-repositories), [AGENTS.md](../AGENTS.md) and this page, and the overview and build-order diagrams in `docs/diagrams/`, in both languages.
 3. Add node requirements to `agents/config.toml` if needed.
-4. Run `python3 -m unittest discover -s tests/unit`. `test_docs_cover_manifest.py` fails when a repository in the manifest is missing from a list or diagram.
-5. Once the manifest change reaches `main`, a person [records the new baseline](roadmap.en.md#recording-a-new-baseline). Check both languages of the README, user guide, inventory, specification, handoff, roadmap and diagrams. Move previous versions to the [history](history.en.md).
+4. Follow the [AI policy adoption guide](ai-policy.en.md). Check local and upstream rules, both languages, README disclosure, agent and contributor instructions, and the scope of commit checks. Record adoption only after inspecting the target revision.
+5. Run `python3 -m unittest discover -s tests/unit`. `test_docs_cover_manifest.py` fails when a repository in the manifest is missing from a list or diagram.
+6. Once the manifest change reaches `main`, a person [records the new baseline](roadmap.en.md#recording-a-new-baseline). Check both languages of the README, user guide, inventory, specification, handoff, roadmap and diagrams. Move previous versions to the [history](history.en.md).

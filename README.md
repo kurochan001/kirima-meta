@@ -11,6 +11,8 @@
 
 kirima-meta coordinates **21 repositories** for SystemVerilog, SPICE, UVM, formal verification and related tools. Each project keeps its own source code. Use this repository to compare revisions, sync local clones, build in dependency order and run read-only reviews of code and documentation.
 
+We use AI to help write and review code, tests and documentation. People make specification and acceptance decisions. [AI policy](AI_POLICY.md) · [Adoption and CI](docs/ai-policy.en.md)
+
 ## Current status
 
 As of 2026-12-30, [baseline `2026.12.3`](manifest.lock.json) records **19 of the 21 repositories** in the [manifest](manifest.toml). The baseline does not yet include `kirima-db` or `kirima-lint`. Integration verification of this combination is still pending.
@@ -71,6 +73,8 @@ Use `python3 scripts/dispatch.py review --repo kirimasim --since v0.7.5 --kind a
 ## Tests
 
 Run `python3 -m unittest discover -s tests/unit` locally. GitHub Actions runs the suite on Linux and macOS for pull requests and pushes to `main`. [Latest runs](https://github.com/kurochan001/kirima-meta/actions/workflows/unit.yml)
+
+Run `python3 scripts/check_ai_policy.py --shared` to check the English and Japanese policies and links. The [AI policy workflow](.github/workflows/ai-policy.yml) also checks trailers in new commits.
 
 ### Minimal regression
 

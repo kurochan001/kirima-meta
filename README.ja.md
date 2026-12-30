@@ -11,6 +11,8 @@
 
 kirima-meta は、SystemVerilog、SPICE、UVM、形式検証などに使う **21 リポジトリ**をまとめて管理します。各ツールのソースは元のリポジトリにあり、ここから版の確認、同期、依存順のビルド、コードと文書の読み取り専用レビューを行えます。
 
+コード、テスト、文書の作成とレビューに AI を利用しています。仕様と変更の採否は人が決めます。[AI 開発方針](AI_POLICY.ja.md) · [導入と CI](docs/ai-policy.md)
+
 ## 現在の状況
 
 2026-12-30 現在、[管理台帳](manifest.toml)の 21 件のうち **19 件**が[基準版 `2026.12.3`](manifest.lock.json) に記録されています。`kirima-db` と `kirima-lint` は未収録です。この基準版は未検証で、組み合わせの動作保証はありません。
@@ -71,6 +73,8 @@ python3 scripts/meta.py build --dry-run
 ## テスト
 
 `python3 -m unittest discover -s tests/unit` で単体テストを実行します。GitHub Actions では PR と `main` への push 時に Linux と macOS で実行します。[最新の実行結果](https://github.com/kurochan001/kirima-meta/actions/workflows/unit.yml)
+
+`python3 scripts/check_ai_policy.py --shared` で日英の方針と参照を確認できます。[AI 方針の CI](.github/workflows/ai-policy.yml) では新規コミットのトレーラーも検査します。
 
 ### 最小の回帰テスト
 

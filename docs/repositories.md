@@ -189,5 +189,6 @@ kirimasim-uvm-ddr では、AXI4 ポートを持つ `ddr_mc` を題材に、実�
 1. [manifest.toml](../manifest.toml) に `[repos.<名前>]` を加える。`depends_on` には、実行やビルドで使うリポジトリを書く。
 2. [README](../README.ja.md)、[SPEC 2.1](../SPEC.md#21-管理対象一覧)、[AGENTS.md](../AGENTS.md)、この文書の一覧と、`docs/diagrams/` の構成図・ビルド順の図を日英とも直す。
 3. 必要なら `agents/config.toml` に、実装やレビューを任せるノードの条件を加える。
-4. `python3 -m unittest discover -s tests/unit` を実行する。一覧と図に manifest のリポジトリ名が抜けていると、`test_docs_cover_manifest.py` が失敗する。
-5. 台帳の変更を `main` に反映した後、人が[新しい基準版を記録](roadmap.md#新しい-baseline-を記録する手順)する。日英の README、操作ガイド、一覧、仕様書、引き継ぎ、ロードマップと図を確認し、古い版についての記録を[変更履歴](history.md)へ移す。
+4. [AI 方針の導入手順](ai-policy.md)に沿い、上流と固有の規定、日英の方針、README の開示、エージェントと寄稿者の手順、コミット検査の範囲を確認する。対象の版を確認してから採用を記録する。
+5. `python3 -m unittest discover -s tests/unit` を実行する。一覧と図に manifest のリポジトリ名が抜けていると、`test_docs_cover_manifest.py` が失敗する。
+6. 台帳の変更を `main` に反映した後、人が[新しい基準版を記録](roadmap.md#新しい-baseline-を記録する手順)する。日英の README、操作ガイド、一覧、仕様書、引き継ぎ、ロードマップと図を確認し、古い版についての記録を[変更履歴](history.md)へ移す。

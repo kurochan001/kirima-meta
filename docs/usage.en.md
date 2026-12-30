@@ -161,11 +161,15 @@ Exit codes are 0 for success, 10 for a failed check or build, 20 for a policy vi
 
 ## Repository layout
 
+[AI policy and local checks](ai-policy.en.md)
+
 | Path | Purpose |
 |---|---|
 | `SPEC.md` / `SPEC.en.md` | Integration specification in Japanese and English |
 | `AGENTS.md` / `CLAUDE.md` | Agent rules. `CLAUDE.md` imports `AGENTS.md` |
 | `.claude/settings.json` | Claude Code permissions for protecting operations such as lock, approval, and PR merge |
+| `AI_POLICY.md` / `AI_POLICY.ja.md` | Shared policy for AI-assisted changes and reviews |
+| `scripts/check_ai_policy.py` / `.github/workflows/ai-policy.yml` | Policy links and commit checks |
 | `manifest.toml` | Definitions of managed repositories, edited by people |
 | `manifest.lock.json` | Baseline SHAs and verification metadata. Currently records an unverified baseline |
 | `nodes.toml` | Public node configuration example |

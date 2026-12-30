@@ -4,7 +4,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | 1.21 |
+| 版 | 1.22 |
 | 更新日 | 2026-12-30 |
 | 状態 | ドラフト |
 | 対象 | kirima-meta リポジトリと、その管理対象リポジトリ群 |
@@ -36,6 +36,7 @@
 | 1.19 | 2026-12-30 | 固定版の照合、単体テストの CI、Linux の標準環境、`regress_min` を追加し、設定の点検状況を更新（2.3、4.2、4.6、7.3、10.1、11、12） |
 | 1.20 | 2026-12-30 | kirima-db の形式検証・UNR の取り込み（M1c）を反映し、操作ガイドと現状に合わせて参照先を更新（2.1、3、11、12） |
 | 1.21 | 2026-12-30 | 静的検査の kirima-lint を追加。管理対象 21 件と現行の基準版 19 件を区別（2.1、5.2、7.3、9.1、9.2、12、14） |
+| 1.22 | 2026-12-30 | 共通 AI 開発方針 1.0 と、文書の参照・コミットのトレーラーの検査を追加（5.2、11、12） |
 
 ### 1.2 での主な変更
 
@@ -377,6 +378,8 @@ stateDiagram-v2
   - 他のリポジトリにはアクセスしない。
 
 ### 5.2 指示ファイルの統一（4 ツール共通）
+
+kirima-meta には[共通 AI 開発方針](AI_POLICY.ja.md)を適用する。各プロジェクトは採用版と固有規則を自分の方針に記録し、README とエージェント向け手順から参照する。AI が作成を支援した新しい変更には `Assisted-by: <ツール>:<モデルと版>` を付ける。人による判断とレビューは実際に行われた場合だけ記録する。既存の期待値の変更は実装と別のコミットにする。上流の条件、個別の制限と 7.2 の承認ゲートは維持する。[導入と検査](docs/ai-policy.md)
 
 二重管理を避けるため、kirima-meta と全管理対象リポジトリで次の構成を標準とする。
 
@@ -1071,11 +1074,14 @@ Phase 2 の実装タスクに向けた worker の処理順序を次に示す。
 
 ## 11. 定期運用・自動化サイクル
 
-GitHub Actions には単体テストを導入し、ほかの項目は今後追加する。手元での定期レビューは [操作ガイドの手順](docs/usage.md#定期レビューの使い方) で実行する。
+[AI 方針の CI](.github/workflows/ai-policy.yml) は `main` への push と PR で日英の方針と参照を検査し、対象範囲のコミットについて申告されたトレーラーを検査する。未申告の AI 利用は判定できない。[手元の検査](docs/ai-policy.md)
+
+GitHub Actions では単体テストと AI 方針の検査を行う。残りの自動化は今後追加する。手元での定期レビューは [操作ガイドの手順](docs/usage.md#定期レビューの使い方) で実行する。
 
 | 頻度 | 起動 | 実行場所 | 内容 | 出力・アクション |
 |---|---|---|---|---|
 | PR と main への push ごと | `pull_request` / `push` | GitHub Actions（Linux と macOS のホストランナー） | `tests/unit` | 単体テストの結果 |
+| PR と main への push ごと | `pull_request` / `push` | GitHub Actions（Linux） | `scripts/check_ai_policy.py --shared` と対象の SHA | 方針の参照とトレーラーの検査結果 |
 | PR ごと | manifest.toml / manifest.lock.json の変更 | GitHub Actions（Linux と macOS のホストランナー） | Locked 構成の一括ビルドと境界スモーク | 全通過でマージ可 |
 | 週次 | cron | GitHub Actions | Bleeding-edge での結合ビルドとスモーク、ハンドブック実行 | 失敗時に Issue を自動作成 |
 | 週次 | cron | GitHub Actions | MikePopoloski/slang の新タグと差の確認、`git cherry` による取り込み判定 | 更新を検知したらフォーク棚卸し Issue に追記 |
@@ -1108,6 +1114,7 @@ GitHub Actions には単体テストを導入し、ほかの項目は今後追�
 
 ### Phase 1：台帳・診断・ローカルでの読み取り専用レビュー
 
+- A2 のうち、共通 AI 開発方針とコミット検査を kirima-meta に先行導入する。管理対象への反映はリポジトリ別に確認する。
 - kirima-meta リポジトリの初期化と、README.md / SPEC.md / AGENTS.md / CLAUDE.md / manifest.toml / nodes.toml / agents/config.toml / tracking/slang-patches.toml の整備
 - `meta.py` の doctor / sync / status / build と、`lock --baseline`（初回の基準記録）
 - `collect-diff.py` と根拠データの採取

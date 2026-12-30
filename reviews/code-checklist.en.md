@@ -40,6 +40,10 @@ Use this checklist for read-only code reviews with `mode = "review"`. Cite the r
 - Check additions to external dependencies for licensing and maintainability.
 - Check that documentation reflects changes in required tools, including CMake and Python versions.
 
+## AI-assisted work
+
+- Check whether changes to existing expectations are justified separately from implementation. Verify the basis for new tests. Do not infer human approval or AI use from missing trailers.
+
 ## Finding severity
 
 - **High** for runtime errors, data corruption, security problems, or breaking interface changes.
