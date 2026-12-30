@@ -29,11 +29,12 @@
 
 - `scripts/meta.py lock` と `scripts/dispatch.py approve`（人間の承認ゲート、SPEC.md 7.2）
 - PR のマージ（`gh pr merge` など）
-- main ブランチやタグへの push、force push、`git reset --hard`
+- 子リポジトリの main への push、タグへの push、force push、`git reset --hard`
 - エージェント CLI の権限を外すオプション（`--dangerously-skip-permissions`、`--permission-mode bypassPermissions`、`--sandbox danger-full-access`、`--dangerously-bypass-approvals-and-sandbox`、opencode の `--auto`）
 
 ## 実行してよいこと
 
+- 人間から push を依頼されたときは、kirima-meta の `main` に直接コミットし、通常の `git push origin main` で反映できます。PR は任意です。拒否された場合はリモートの差分を確認し、force push はしません。
 - `python3 scripts/meta.py doctor` と `python3 scripts/meta.py status`（`status --fetch` はリモートからの取得を伴います）
 - `python3 scripts/meta.py sync` と `python3 scripts/meta.py build` は、人間に頼まれたときだけ実行します。
 - 単体テスト：`python3 -m unittest discover -s tests/unit`

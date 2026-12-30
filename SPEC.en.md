@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.17 |
+| Version | 1.18 |
 | Updated | 2026-12-30 |
 | Status | Draft |
 | Scope | kirima-meta and its managed repositories |
@@ -32,6 +32,7 @@ The Japanese specification is the source of record. The roadmap shows which feat
 | 1.15 | 2026-12-30 | Added kirimasim-uvm-ddr to assess the tools in practice. Distinguished the 19 managed repositories from the 18 in the current baseline (sections 2.1, 5.2, 7.3, 9.1, 9.2, 12 and 14) |
 | 1.16 | 2026-12-30 | Recorded baseline 2026.12.3 for all 19 repositories including kirimasim-uvm-ddr (sections 9.2 and 12) |
 | 1.17 | 2026-12-30 | Added kirima-db for run databases. Distinguished the 20 managed repositories from the 19 in the current baseline (sections 2.1, 5.2, 7.3, 9.1, 9.2, 12 and 14) |
+| 1.18 | 2026-12-30 | Made PRs optional on main in kirima-meta. The parent agent may push directly at a person's request. Force pushes and deletion remain blocked (sections 3.1, 5.1, 7.1 and 7.3) |
 
 ### Main changes in 1.2
 
@@ -163,7 +164,7 @@ The parent agent makes decisions, the dispatcher provides deterministic control,
 
 ### 3.1 Design principles
 
-1. LLMs make judgments and edit. Deterministic scripts build, inspect, commit, push, synchronize, and record approvals.
+1. When executing a Task Packet, LLMs make judgments and edit. Deterministic scripts build, inspect, commit, push, synchronize, and record approvals. Section 5.1 covers updates to kirima-meta itself.
 2. Enforce safety with permissions, sandboxing, credential controls, and server-side protection. Prompt guidance supports these controls.
 3. Keep transports and adapters independent. Every combination uses the same Task Packet and Result Report formats.
 4. Use normalized structured outcomes from the adapter alongside the CLI exit code.
@@ -351,6 +352,7 @@ Start the review locally. Keep drafts in `reviews/private/` and publish only rec
 ### 5.1 Parent and worker responsibilities
 
 - The parent agent works in kirima-meta. It analyzes impact, drafts `contract.md`, opens Task Packets, diagnoses integration test results, and consolidates cross-repository reviews. It writes within the kirima-meta worktree and reads Result Reports, evidence, and read-only base clones to inspect managed repositories. People run `dispatch.py approve`, `meta.py lock`, and PR merges. The project rules record this boundary, and approval and lock require interactive confirmation. [AGENTS.md](AGENTS.md)
+  - When a person requests a push, the parent agent may commit directly to `main` in kirima-meta and use a regular push. PRs are optional.
 - The worker agent acts in its repository worktree under the Task Packet and that repository's `AGENTS.md`. It edits, unit-tests, updates documentation, or reviews as requested, then reports the result. Its access is limited to the target repository. `worker_exec.py` handles committing and pushing.
 
 ### 5.2 Shared instruction files
@@ -468,6 +470,8 @@ Include `task_id` in paths so separate tasks within one Run have distinct locati
 
 ### 7.1 Protecting main and tags
 
+The following controls apply to tasks in child repositories. Users with write access to kirima-meta can push directly to its `main` branch without opening a PR. Section 5.1 specifies when the parent agent may do so.
+
 | Layer | Control | Protects against |
 |---|---|---|
 | Responsibility | Agents edit, then the worker commits and pushes. Codex keeps `.git` read-only in its sandbox | Accidental agent commits |
@@ -497,10 +501,11 @@ An agent with filesystem access may be able to use an unencrypted SSH key on dis
 
 Configure these rulesets in kirima-meta and its managed repositories.
 
-- Require PRs on main and block force pushes and deletions.
+- In kirima-meta, make PRs optional on main and block force pushes and deletion.
+- In each managed repository, require PRs on main and block force pushes and deletion.
 - Restrict creation, updates, and deletion of release tags such as `v*` and `kirimasim-*`.
 - Allow creation and pushes under `agent/**`. The planned `meta.py cleanup` removes these branches periodically.
-- On 2026-12-24, main in kirima-meta has an active ruleset that requires PRs and blocks force pushes and deletion. The settings of the managed repositories are to be checked by Phase 2a.
+- On 2026-12-30, kirima-meta removed only the PR requirement from `Protect main`. Check the settings of the managed repositories by Phase 2a.
 - Leave the bypass list empty so owner credentials also follow the protections.
 
 Also enable these security features in kirima-meta and each managed repository, including the forks slang and kirimasim-formal.

@@ -14,11 +14,12 @@ kirima-meta 上で動く親エージェントの役割と制約です（SPEC.md 
 - kirima-meta の作業ツリーだけ
 - workspace_root 配下（基準 clone、worktree、ビルド出力）には書かない
 - manifest.lock.json は直接編集しない（meta.py lock だけが書く）
+- 人間から push を依頼されたときは、kirima-meta の main に直接コミットして通常の push ができる（PR は任意）
 
 ## 実行してはいけないこと
 
 - dispatch.py approve、meta.py lock、PR のマージ（人間の承認ゲート）
-- main ブランチやタグへの push、force push
+- 子リポジトリの main への push、タグへの push、force push
 - エージェント CLI の権限を外すオプション
 
 ## 契約先行開発の流れ（SPEC.md 3.3）
