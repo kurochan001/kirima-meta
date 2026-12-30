@@ -12,6 +12,10 @@ kirima-meta coordinates development tools. Treat read-only tool settings, enviro
 - External LLM CLIs may send source and evidence to their service. Only supply code and documentation approved for that service.
 - Inspect third-party code, pull requests, configurations, and Task Packets before execution. Use accounts with only the credentials needed for the work.
 
+## Handling incoming commercial output
+
+Do not use output or diagnostics from [covered commercial products](AI_POLICY.md#commercial-simulators-and-other-commercial-programs), even privately. Avoid downloading attachments or fetching linked results. Pause affected work before sending material to AI. Without reproducing the content, ask the contributor to remove it and provide a minimal example they wrote or a clause reference. Notify maintainers privately if confidential information is involved.
+
 ## Running read-only reviews
 
 `dispatch.py review --dry-run` generates evidence and Task Packets without starting an agent. Before a full run, a person confirms that the target source and evidence can be shared with the service.
@@ -21,6 +25,7 @@ For Codex CLI, the worker checks ChatGPT sign-in and execution rules under `CODE
 ## Pre-publication checklist for owners
 
 - [ ] Inspect current files, the history of all branches and tags, and commit author and committer information.
+- [ ] Confirm the sources of verification evidence and exclude commercial results, third-party summaries and links to attachments containing them.
 - [ ] Inspect issue and pull request text, comments, diffs, releases, Actions logs, and artifacts.
 - [ ] Confirm that managed repository names, SHAs, and roadmap information can be published.
 - [ ] Choose a public license and confirm how third-party material will be handled. Apply the license explicitly when publishing the repository.

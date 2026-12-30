@@ -13,6 +13,8 @@ kirima-meta は、SystemVerilog、SPICE、UVM、形式検証などに使う **21
 
 コード、テスト、文書の作成とレビューに AI を利用しています。仕様と変更の採否は人が決めます。[AI 開発方針](AI_POLICY.ja.md) · [導入と CI](docs/ai-policy.md)
 
+商用シミュレータや比較・検証用の商用プログラムは実行・比較・リバースエンジニアリングをせず、出力も使いません。報告には規格の節番号と自作の再現例を添え、これらの製品の結果は第三者のものや匿名化した要約も含めて除いてください。[Issue の種類を選ぶ](https://github.com/kurochan001/kirima-meta/issues/new/choose) · [投稿時の注意](AI_POLICY.ja.md#商用シミュレータと商用プログラム)
+
 ## 現在の状況
 
 2026-12-30 現在、[管理台帳](manifest.toml)の 21 件のうち **19 件**が[基準版 `2026.12.3`](manifest.lock.json) に記録されています。`kirima-db` と `kirima-lint` は未収録です。この基準版は未検証で、組み合わせの動作保証はありません。

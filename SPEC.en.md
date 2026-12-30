@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.22 |
+| Version | 1.23 |
 | Updated | 2026-12-30 |
 | Status | Draft |
 | Scope | kirima-meta and its managed repositories |
@@ -37,6 +37,7 @@ The Japanese specification is the source of record. The roadmap shows which feat
 | 1.20 | 2026-12-30 | Documented M1c formal and UNR imports in kirima-db and linked to the user guide and current progress (sections 2.1, 3, 11 and 12) |
 | 1.21 | 2026-12-30 | Added kirima-lint for static analysis. The manifest covers 21 repositories and the current baseline covers 19 (sections 2.1, 5.2, 7.3, 9.1, 9.2, 12 and 14) |
 | 1.22 | 2026-12-30 | Introduced shared AI policy 1.0 and checks for policy links and commit trailers (5.2, 11, 12) |
+| 1.23 | 2026-12-30 | Adopted AI policy 1.1. Removed the private benchmark exception and specified limits on running, comparing, inspecting and using or posting output from commercial products (1.2, 4.5, 7.4, 11) |
 
 ### Main changes in 1.2
 
@@ -84,7 +85,7 @@ The project excludes the following responsibilities to keep the meta repository 
 - Storing binary artifacts or large logs in Git. Use CI artifacts, releases, or local `runs/` storage.
 - Sharing work directories across machines over NFS, SMB, or similar filesystems.
 - Letting GitHub Actions operate local nodes directly, including through self-hosted runners.
-- Keeping commercial benchmark results in the repository when permission to publish under the tool's terms is unconfirmed.
+- Running, comparing, reverse engineering, inspecting or using output from commercial simulators and other commercial programs for comparison or verification.
 
 ### 1.3 Terminology
 
@@ -344,7 +345,7 @@ Start the review locally. Keep drafts in `reviews/private/` and publish only rec
 - Extract pass, fail, and skip counts, runtime, and peak memory from kirimasim-tests (IEEE 1800-2023), kirimasim-uvm-tests (IEEE 1800.2), kirimasim-bench, and kirimasim-regress. Store JSON or CSV under `tracking/metrics/`.
 - Alert on a conformance test going from pass to fail. For performance, measure N times under identical conditions (default 5). If the median worsens by more than the threshold relative to the previous Known Good median (default +10%), repeat the measurement and alert only when the regression reproduces.
 - Set `[placement] exclusive = true` to dedicate the performance node during the task. Use a fixed node and record the CPU, memory, OS version, compiler and version, build type and flags, and repository SHAs.
-- Keep comparisons with commercial simulators in local `runs/` when permission to publish under their terms is unconfirmed. Limit published comparisons to open-source simulators.
+- Compare runs only with project-approved open-source tools. Do not run or compare [commercial simulators and other commercial programs](AI_POLICY.md#commercial-simulators-and-other-commercial-programs) or ask others to do so. Do not reverse engineer or inspect them internally. Keep their output and diagnostics, including third-party results, aggregates and anonymized summaries, out of `tracking/metrics/`, local `runs/`, run databases, test expectations and AI inputs.
 
 ### 4.6 Standard toolchains and architecture decisions
 
@@ -526,8 +527,9 @@ Also enable these security features in kirima-meta and each managed repository, 
 
 ### 7.4 Information in public repositories
 
+- Decline output or diagnostics from the products covered in section 4.5 in issues, pull requests, comments, discussions, attachments and external links. Avoid quoting or forwarding such material. Ask for clause references and an independently written example.
 - Keep `nodes.toml` generic. Store actual users, hosts, IP addresses, and other machine-specific settings in `nodes.local.toml` outside Git.
-- Keep `runs/`, `reviews/private/`, and `HANDOFF.local.md` private. A person checks published `reviews/logs/` records for confidential data, personal information, private commercial results, and unresolved vulnerabilities.
+- Keep `runs/`, `reviews/private/`, and `HANDOFF.local.md` private. A person checks published `reviews/logs/` records for confidential data, personal information, output or diagnostics from the products covered in section 4.5, and unresolved vulnerabilities.
 - Before publishing, inspect current files, branch and tag histories, commit email addresses, issues, pull requests, releases, and artifacts. Git retains old history after ordinary deletion commits or changes to `.gitignore`.
 - Inspect third-party changes before execution and send external LLMs only approved data. Treat guardrails and redaction as supporting controls. [Security](SECURITY.en.md)
 
@@ -1038,7 +1040,7 @@ Reserve 1 and 2 for Python's uncaught exceptions and argparse errors and classif
 
 ## 11. Recurring operations and automation
 
-[AI policy CI](.github/workflows/ai-policy.yml) checks both policy files and their links on pushes to `main` and on pull requests. It checks declared trailers on commits in the event range and cannot infer undisclosed use. See the [local checks](docs/ai-policy.en.md).
+[AI policy CI](.github/workflows/ai-policy.yml) checks both policy files, including the commercial product rules and links, on pushes to `main` and on pull requests. It checks declared trailers on commits in the event range and cannot determine undisclosed AI use, execution history or the origin of results. See the [local checks](docs/ai-policy.en.md).
 
 GitHub Actions runs unit tests and AI policy checks. The remaining workflows are planned. Use the local review procedure for recurring reviews today. [Review procedure](docs/usage.en.md#running-periodic-reviews)
 

@@ -11,6 +11,28 @@ Start with kirima-meta. Review the existing approved policies in kirimasim and k
 3. Disclose AI use and link to the local policy from the README in each available language. Connect agent and contributor instructions. Preserve upstream files in forks and explain local obligations separately.
 4. Have a person review the exact changes to agent instructions and CI. Use the project's own integration process. Check the new commit range and run the project's existing tests. Record the adopted revision and CI result when the tracked branch actually contains them.
 
+## Commercial products in version 1.1
+
+The [shared rules](../AI_POLICY.md#commercial-simulators-and-other-commercial-programs) extend [kirimasim's development policy](https://github.com/kurochan001/kirimasim/blob/0c10ab72f9d03553cd59eb2b61cbed2992a54ba7/docs/spec/AI_POLICY.md#L63) and [posting rules](https://github.com/kurochan001/kirimasim/blob/0c10ab72f9d03553cd59eb2b61cbed2992a54ba7/CONTRIBUTING.md) to other commercial programs used for comparison or verification. They also apply to work without AI. Check each repository as follows.
+
+- State the prohibitions on running, comparing, requesting runs, inspecting internals, reverse engineering and using output in both policies. Keep stricter local rules and upstream contribution terms.
+- Explain in the README, contributor and agent guidance and issue forms that third-party results, anonymized excerpts, attachments and links are also excluded. Identify rules specific to fork changes.
+- Check the origin of database records, test expectations, benchmarks, fixtures and AI inputs. Exclude results of unknown origin. Follow the [handling procedure](../SECURITY.en.md#handling-incoming-commercial-output) if such material arrives.
+- CI checks the heading and wording of the restrictions in both languages. A person checks the tools used and the origin of evidence. Record the adopted revision and results in [#22](https://github.com/kurochan001/kirima-meta/issues/22).
+
+## Issue forms
+
+Following [kirimasim's forms](https://github.com/kurochan001/kirimasim/tree/0c10ab72f9d03553cd59eb2b61cbed2992a54ba7/.github/ISSUE_TEMPLATE), disable blank issues and start each form with the same bilingual notice and mandatory confirmation. Contributors confirm that they will also exclude commercial output and diagnostics from comments and attachments. [Report vulnerabilities privately](../SECURITY.en.md).
+
+| Purpose | Information requested |
+|---|---|
+| [Bug report](../.github/ISSUE_TEMPLATE/bug_report.yml) | Reproduction steps, original input, actual and expected behavior, versions and environment |
+| [Feature request](../.github/ISSUE_TEMPLATE/feature_request.yml) | Requested feature, use case and example |
+| [Specification proposal](../.github/ISSUE_TEMPLATE/spec_proposal.yml) | Document, section, proposed change, evidence and impact |
+| [Expected value change](../.github/ISSUE_TEMPLATE/expected_value_change.yml) | Current and proposed values, reason and independent evidence. Commit separately from implementation. |
+
+Retain project terminology, question forms, standard editions and restrictions on eligible tools. Verify the forms and required confirmation on the default branch after adoption. For forks with issues disabled or a different tracked branch, record patch validation and form availability separately. The checkbox records the submitter's confirmation. It cannot filter comments or submissions via the API.
+
 ## Checks
 
 From the root of kirima-meta, check the documents alone or add a commit range. The second command uses the most recent commit as an example.

@@ -9,8 +9,23 @@ from pathlib import Path
 
 # 各プロジェクトでも単独で動くよう、終了値は SPEC 10.3 に合わせる。
 CHECK_FAILED, INTERNAL_ERROR = 10, 50
-VERSION = "1.0"
+VERSION = "1.1"
 COMMON = "https://github.com/kurochan001/kirima-meta/blob/main/"
+# 文言の脱落を検出する。実際に何を実行したか、出力の由来は判定しない。
+COMMERCIAL_RULES = {
+    "": (
+        "## Commercial simulators and other commercial programs",
+        "Do not run or compare these products or ask others to do so.",
+        "Do not reverse engineer, decompile, disassemble or inspect their internals.",
+        "Do not use their output or diagnostics.",
+    ),
+    ".ja": (
+        "## 商用シミュレータと商用プログラム",
+        "実行も比較もせず、第三者にも依頼しません。",
+        "リバースエンジニアリング、逆コンパイル、逆アセンブル、内部の調査を行いません。",
+        "出力や診断を利用しません。",
+    ),
+}
 AI_NAME = re.compile(
     r"(?:claude(?:\s+(?:code|opus|sonnet|haiku))?|codex|openai|chatgpt|gpt|"
     r"(?:github\s+)?copilot|gemini|opencode|antigravity|cursor|aider)"
@@ -90,6 +105,14 @@ def document_problems(root: Path, *, shared: bool) -> list[str]:
                 continue
             text = path.read_text(encoding="utf-8")
             problems.extend(f"{filename} に {term} がありません" for term in terms if term not in text)
+            if filename == policy:
+                heading, *clauses = COMMERCIAL_RULES[suffix]
+                _, found, rest = text.partition(f"\n{heading}\n")
+                if not found:
+                    problems.append(f"{policy} に {heading} がありません")
+                    continue
+                section = rest.partition("\n## ")[0]
+                problems.extend(f"{policy} の規定に「{s}」がありません" for s in clauses if s not in section)
     agents = root / "AGENTS.md"
     if not agents.is_file() or agents.is_symlink() or "](AI_POLICY.md)" not in agents.read_text(encoding="utf-8"):
         problems.append("AGENTS.md から AI_POLICY.md を参照してください")

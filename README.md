@@ -13,6 +13,8 @@ kirima-meta coordinates **21 repositories** for SystemVerilog, SPICE, UVM, forma
 
 We use AI to help write and review code, tests and documentation. People make specification and acceptance decisions. [AI policy](AI_POLICY.md) · [Adoption and CI](docs/ai-policy.en.md)
 
+Our verification and comparison work excludes commercial simulators and other commercial programs. We do not run them, reverse engineer them or use their output. Report problems with clause references and your own reproducer. Exclude third-party results and anonymized summaries from these products. [Choose an issue form](https://github.com/kurochan001/kirima-meta/issues/new/choose) · [Reporting rules](AI_POLICY.md#commercial-simulators-and-other-commercial-programs)
+
 ## Current status
 
 As of 2026-12-30, [baseline `2026.12.3`](manifest.lock.json) records **19 of the 21 repositories** in the [manifest](manifest.toml). The baseline does not yet include `kirima-db` or `kirima-lint`. Integration verification of this combination is still pending.

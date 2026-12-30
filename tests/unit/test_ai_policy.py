@@ -8,12 +8,41 @@ from pathlib import Path
 
 from _helpers import ROOT, run_git
 from check_ai_policy import (
-    COMMON, VERSION, commit_problems, document_problems, trailer_problems,
+    COMMERCIAL_RULES, COMMON, VERSION, commit_problems, document_problems, trailer_problems,
 )
 from lib.manifest import load_manifest
 
 
 class PolicyFilesTest(unittest.TestCase):
+    def test_issue_forms_share_the_posting_notice_and_mandatory_confirmation(self):
+        forms = ROOT / ".github" / "ISSUE_TEMPLATE"
+        config = (forms / "config.yml").read_text(encoding="utf-8")
+        self.assertIn("blank_issues_enabled: false", config.splitlines())
+        topics = {
+            "bug_report": ["what-happened", "expected", "environment"],
+            "feature_request": ["feature", "reason", "example"],
+            "spec_proposal": ["document", "related-sections", "proposal", "rationale", "example"],
+            "expected_value_change": ["expectation", "values", "reason", "evidence"],
+        }
+        notices = set()
+        for topic, fields in topics.items():
+            with self.subTest(topic=topic):
+                text = (forms / f"{topic}.yml").read_text(encoding="utf-8")
+                self.assertEqual(re.findall(r"^    id: (.+)$", text, re.M), ["posting-policy", *fields])
+                notice, checkbox, *_ = text.split("\n  - type: ")[1:]
+                self.assertTrue(notice.startswith("markdown\n"))
+                self.assertTrue(checkbox.startswith("checkboxes\n    id: posting-policy\n"))
+                self.assertIn("          required: true", checkbox.splitlines())
+                self.assertIn("コメント・添付", checkbox)
+                self.assertIn("comments and attachments", checkbox)
+                notices.add((notice, checkbox))
+                for term in ("商用シミュレータ", "商用プログラム", "リバースエンジニアリング",
+                             "第三者の結果", "匿名化した抜粋", "自作の最小例", "third-party results",
+                             "reverse engineer", "ask others", "minimal example",
+                             COMMON + "AI_POLICY.md#", COMMON + "AI_POLICY.ja.md#"):
+                    self.assertIn(term, notice)
+        self.assertEqual(len(notices), 1)
+
     def test_shared_policy_and_instructions(self):
         self.assertEqual(document_problems(ROOT, shared=True), [])
         names = set(load_manifest(ROOT / "manifest.toml").repos)
@@ -30,7 +59,8 @@ class PolicyFilesTest(unittest.TestCase):
                 peer = "AI_POLICY.md" if suffix else "AI_POLICY.ja.md"
                 (root / name).write_text(
                     f"**{version} · date**\n[peer]({peer}) [shared]({COMMON}{name})\n"
-                    "Assisted-by: Codex:GPT-6\nCo-Authored-By\n", encoding="utf-8",
+                    "Assisted-by: Codex:GPT-6\nCo-Authored-By\n\n"
+                    + "\n".join(COMMERCIAL_RULES[suffix]) + "\n", encoding="utf-8",
                 )
                 (root / f"README{suffix}.md").write_text(f"[AI]({name})", encoding="utf-8")
             self.assertIn("AGENTS.md", document_problems(root, shared=False)[0])
@@ -42,6 +72,26 @@ class PolicyFilesTest(unittest.TestCase):
             self.assertEqual(len(document_problems(root, shared=False)), 2)
             ja.unlink()
             self.assertIn(ja.name, document_problems(root, shared=False)[0])
+
+    def test_commercial_rules_are_required_in_each_language_and_in_the_right_section(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ("AGENTS.md", "README.md", "README.ja.md", "AI_POLICY.md", "AI_POLICY.ja.md"):
+                (root / name).write_bytes((ROOT / name).read_bytes())
+            for suffix, clauses in COMMERCIAL_RULES.items():
+                path = root / f"AI_POLICY{suffix}.md"
+                original = path.read_text(encoding="utf-8")
+                for clause in clauses:
+                    with self.subTest(filename=path.name, clause=clause):
+                        edited = original.replace(clause, "", 1)
+                        if not clause.startswith("## "):
+                            edited += f"\n## Appendix\n\n{clause}\n"
+                        path.write_text(edited, encoding="utf-8")
+                        problems = document_problems(root, shared=True)
+                        self.assertEqual(len(problems), 1)
+                        self.assertIn(path.name, problems[0])
+                        self.assertIn(clause, problems[0])
+                path.write_text(original, encoding="utf-8")
 
 
 class TrailerTest(unittest.TestCase):

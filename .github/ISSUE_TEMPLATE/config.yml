@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: "使い方と手順 / Usage and procedures"
+    url: https://github.com/kurochan001/kirima-meta/blob/main/docs/usage.md
+    about: "操作方法と検査手順はガイドをご覧ください。 / See the guide for usage and checks."
+  - name: "脆弱性の報告 / Security vulnerability"
+    url: https://github.com/kurochan001/kirima-meta/security/policy
+    about: "公開 Issue に書かず、セキュリティ方針に沿って非公開で報告してください。 / Follow the security policy to report privately."
