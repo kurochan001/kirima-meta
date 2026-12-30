@@ -2,7 +2,7 @@
 
 [日本語](README.ja.md)
 
-[Managed repositories](docs/repositories.en.md) · [Roadmap](docs/roadmap.en.md) · [Integration specification](SPEC.en.md) · [Handoff](HANDOFF.en.md) · [Security](SECURITY.en.md)
+[Managed repositories](docs/repositories.en.md) · [Roadmap](docs/roadmap.en.md) · [Evaluating AI-assisted verification](docs/ai-verification-review.en.md) · [Integration specification](SPEC.en.md) · [Handoff](HANDOFF.en.md) · [Security](SECURITY.en.md)
 
 [![Python 3.11 or later](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](#requirements)
 [![Default node is macOS arm64](https://img.shields.io/badge/default%20node-macOS%20arm64-000000?logo=apple&logoColor=white)](nodes.toml)
@@ -183,6 +183,7 @@ Exit codes are 0 for success, 10 for a failed check or build, 20 for a policy vi
 | `agents/prompts/` | Prompts for the parent and worker agents |
 | `docs/repositories.en.md` | Stages, pinned versions, and file formats of the managed repositories |
 | `docs/roadmap.en.md` | Work in each phase, the baseline procedure, and open decisions |
+| `docs/ai-verification-review.en.md` | Proposed evaluation of AI-generated tests and diagnoses, including a DDR experiment |
 | `docs/diagrams/` | SVGs used by the README, specification, and docs in Japanese and English |
 | `reviews/` | Periodic review checklists ([code](reviews/code-checklist.en.md), [documentation](reviews/docs-checklist.en.md)) |
 | `reviews/logs/` | Review records approved for publication (`YYYY-MM.md`) |
