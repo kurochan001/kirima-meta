@@ -56,6 +56,16 @@ class DocsCoverManifestTest(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertIn(f"badge/repositories-{len(self.names)}-", (ROOT / path).read_text(encoding="utf-8"))
 
+    def test_readmes_link_to_both_versions_of_ai_review(self):
+        for readme, review, translation in (
+            ("README.ja.md", "ai-verification-review.md", "ai-verification-review.en.md"),
+            ("README.md", "ai-verification-review.en.md", "ai-verification-review.md"),
+        ):
+            with self.subTest(readme=readme):
+                self.assertIn(f"](docs/{review})", (ROOT / readme).read_text(encoding="utf-8"))
+                text = (ROOT / "docs" / review).read_text(encoding="utf-8")
+                self.assertIn(f"]({translation})", text)
+
 
 class SlangPatchesTest(unittest.TestCase):
     def test_register_matches_tracked_branch(self):
