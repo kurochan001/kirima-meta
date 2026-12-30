@@ -51,6 +51,13 @@ class DocsCoverManifestTest(unittest.TestCase):
         japanese = {p.name.removesuffix(".svg") for p in DIAGRAMS.glob("*.svg") if not p.name.endswith(".en.svg")}
         self.assertEqual(japanese, english)
 
+    def test_readmes_embed_the_matching_overview(self):
+        for readme, suffix in (("README.ja.md", ".svg"), ("README.md", ".en.svg")):
+            with self.subTest(readme=readme):
+                text = (ROOT / readme).read_text(encoding="utf-8")
+                images = re.findall(r"!\[[^\]]*\]\(([^)]+)\)", text)
+                self.assertIn(f"docs/diagrams/related-repositories{suffix}", images)
+
     def test_readme_badge_count(self):
         for path in ("README.md", "README.ja.md"):
             with self.subTest(path=path):

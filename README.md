@@ -14,16 +14,16 @@ kirima-meta manages revisions, builds, and cross-repository reviews for the 20 r
 
 ## System overview
 
-![The 20 repositories managed by kirima-meta and their relationships with upstream slang and InFormal, the test suites, formal verification, VPI, the C API, and planned FMI integration](docs/diagrams/related-repositories.en.svg)
+![Overview of the 20 repositories managed by kirima-meta. The run database kirima-db imports kirimasim runs and kirimasim-regress results.](docs/diagrams/related-repositories.en.svg)
 
-The teal outline shows the repositories managed by kirima-meta.
+The teal outline shows the repositories managed by kirima-meta. Arrows point from each tool to what it uses. At the lower right, `kirima-db make` reads the output of a single `kirimasim` run and `kirima-db regress` reads the results from `kirimasim-regress`.
 
 | Area | Repositories | What they do |
 |---|---|---|
 | Core | [kirimasim](https://github.com/kurochan001/kirimasim), [kirimaspice](https://github.com/kurochan001/kirimaspice), [slang fork](https://github.com/kurochan001/slang) | SystemVerilog and SPICE simulation |
 | Mixed-signal and co-simulation | [kirimasim-ams](https://github.com/kurochan001/kirimasim-ams), [kirimasim-fmi](https://github.com/kurochan001/kirimasim-fmi) | Connect digital and analog simulation, FMI 3 co-simulation |
 | Regression and coverage | [kirimasim-regress](https://github.com/kurochan001/kirimasim-regress), [kirimasim-unr](https://github.com/kurochan001/kirimasim-unr) | Run and report verification plans, sort missed coverage |
-| Run database | [kirima-db](https://github.com/kurochan001/kirima-db) | Collect results, waveforms and coverage for each kirimasim run or kirimasim-regress attempt to investigate failures |
+| Run database | [kirima-db](https://github.com/kurochan001/kirima-db) | Collect results, waveforms and coverage in a separate `.ksdb` directory for each attempt to investigate failures |
 | Formal verification | [kirimasim-formal](https://github.com/kurochan001/kirimasim-formal), [kirimasim-formal-native](https://github.com/kurochan001/kirimasim-formal-native), [kirimasim-formal-tests](https://github.com/kurochan001/kirimasim-formal-tests) | Two bounded model checkers with different engines and their shared tests |
 | UVM and editor | [kirima-uvm](https://github.com/kurochan001/kirima-uvm), [kirimasim-uvm-template](https://github.com/kurochan001/kirimasim-uvm-template), [kirimasim-uvm-builder](https://github.com/kurochan001/kirimasim-uvm-builder), [kirimasim-vscode](https://github.com/kurochan001/kirimasim-vscode) | UVM library, verification environment template, UVM project kits made in the browser, and VS Code extension to run tools and compare results |
 | Practical evaluation | [kirimasim-uvm-ddr](https://github.com/kurochan001/kirimasim-uvm-ddr) | Verify a DDR4 memory controller with an AXI4 port in a realistic UVM environment to uncover [bugs, missing features and performance issues](https://github.com/kurochan001/kirimasim-uvm-ddr/blob/main/docs/ddr/PLAN.md#what-the-tools-lack) in the kirimasim tools |
@@ -33,7 +33,7 @@ The stage of each project, the versions it pins, and the file formats it exchang
 
 ## Plan
 
-![Five stages from Phase 1 to Phase 3, with Phase 1 in progress](docs/diagrams/roadmap.en.svg)
+![Five stages from Phase 1 to Phase 3. Phase 1 added kirima-db. A baseline and review covering all 20 repositories remain.](docs/diagrams/roadmap.en.svg)
 
 The next steps are to record a baseline for all 20 repositories including kirima-db and run the first full read-only review. Integration verification then starts with the core. [Order of work and exit criteria](docs/roadmap.en.md)
 

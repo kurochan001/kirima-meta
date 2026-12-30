@@ -3,7 +3,7 @@
   <!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
   <!-- Adapted from kirimasim/docs/diagrams/related-repositories.svg at 2fc029a5. Redrawn for the 20 repositories in manifest.toml. -->
   <title id="title">kirima シリーズの全体構成</title>
-  <desc id="description">kirima-meta は青緑の枠内の 20 リポジトリについて、リビジョン管理、基準 clone の同期とビルド、横断レビューを行う。中央の kirimasim は kurochan001/slang をフロントエンドに使う。左のテスト・実行例・測定の 4 リポジトリと kirimasim-regress は kirimasim を実行する。kirima-uvm は公式版との比較に kirimasim-uvm-tests を使う。右のフォーマル検証では、kirimasim-formal-native も同じ slang のフォークを使い、kirimasim-formal-tests が 2 つの検査器を照合して反例を kirimasim で再生する。kirimasim-unr は 2 つの検査器で到達例と証明を探し、kirimasim の結果ファイルとカバレッジを読む。kirima-db は kirimasim と kirimasim-regress の出力から試行ごとに実行データベースを作る。下段では kirimasim-ams が VPI で kirimasim に読み込まれ、kirimaspice の C API を呼ぶ。kirimasim-fmi との連携は計画中。kirimasim-uvm-template と kirimasim-vscode は、上の各ツールをまとめて使う。kirimasim-vscode と、ブラウザで UVM 案件のキットを作る kirimasim-uvm-builder は、kirimasim-uvm-template で案件を作成する。最下段の kirimasim-uvm-ddr はテンプレートから作成した UVM 検証のサンプル。AXI4 ポートを持つ DDR4 メモリコントローラを題材に、kirimasim シリーズの実用性を評価し、不具合や不足機能、性能上の課題を洗い出す。上流の slang と InFormal は管理範囲外にある。</desc>
+  <desc id="description">kirima-meta は青緑の枠内の 20 リポジトリについて、リビジョン管理、基準 clone の同期とビルド、横断レビューを行う。中央の kirimasim は kurochan001/slang をフロントエンドに使う。左のテスト・実行例・測定の 4 リポジトリと kirimasim-regress は kirimasim を実行する。kirima-uvm は公式版との比較に kirimasim-uvm-tests を使う。右のフォーマル検証では、kirimasim-formal-native も同じ slang のフォークを使い、kirimasim-formal-tests が 2 つの検査器を照合して反例を kirimasim で再生する。kirimasim-unr は 2 つの検査器で到達例と証明を探し、kirimasim の結果ファイルとカバレッジを読む。kirima-db make は kirimasim の単独実行の結果を読む。kirima-db regress は kirimasim-regress の回帰結果を読み、試行ごとに実行データベースを作る。下段では kirimasim-ams が VPI で kirimasim に読み込まれ、kirimaspice の C API を呼ぶ。kirimasim-fmi との連携は計画中。kirimasim-uvm-template と kirimasim-vscode は、上の各ツールをまとめて使う。kirimasim-vscode と、ブラウザで UVM 案件のキットを作る kirimasim-uvm-builder は、kirimasim-uvm-template で案件を作成する。最下段の kirimasim-uvm-ddr はテンプレートから作成した UVM 検証のサンプル。AXI4 ポートを持つ DDR4 メモリコントローラを題材に、kirimasim シリーズの実用性を評価し、不具合や不足機能、性能上の課題を洗い出す。上流の slang と InFormal は管理範囲外にある。</desc>
   <style>
     text { font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans CJK JP", "Yu Gothic", sans-serif; fill: #152a37; }
     .heading { font-size: 26px; font-weight: 700; }
@@ -82,9 +82,12 @@
   <path class="link" d="M897 440 L804 440"/>
   <path class="head" d="M804 435 V445 L795 440 Z"/>
   <text x="840" y="432" class="edge mid">再生</text>
-  <path class="link" d="M885 727 H840 V644"/>
-  <path class="link" d="M1045 772 V783 H195 V781"/>
-  <path class="head" d="M190 781 H200 L195 772 Z"/>
+  <path class="link" d="M897 727 H840 V644"/>
+  <text x="863" y="719" class="edge mid code">make</text>
+  <path class="link" d="M1045 760 V783 H195 V769"/>
+  <path class="head" d="M190 769 H200 L195 760 Z"/>
+  <rect x="580" y="774" width="80" height="18" fill="#f6fbfa"/>
+  <text x="620" y="787" class="edge mid code">regress</text>
   <path class="link" d="M885 644 L840 644 L840 470 L804 470"/>
   <path class="head" d="M804 465 V475 L795 470 Z"/>
   <text x="848" y="540" class="edge">結果を読む</text>
@@ -165,7 +168,7 @@
   <text x="1045" y="661.7" class="detail mid">到達可能・不能・未決着に分類</text>
   <rect x="897" y="694" width="296" height="66" rx="12" class="tool"/>
   <text x="1045" y="724" class="label mid">kirima-db</text>
-  <text x="1045" y="742" class="detail mid">単独実行・回帰の結果を試行ごとに保存</text>
+  <text x="1045" y="742" class="detail mid">試行ごとに実行データベース（.ksdb）を作成</text>
   <rect x="47" y="826" width="316" height="60" rx="12" class="env"/>
   <text x="205" y="852.98" class="label mid">kirimasim-uvm-builder</text>
   <text x="205" y="870.7" class="detail mid">ブラウザで UVM 案件の ZIP を作る</text>

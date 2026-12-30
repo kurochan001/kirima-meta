@@ -3,7 +3,7 @@
   <!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
   <!-- Adapted from kirimasim/docs/diagrams/related-repositories.svg at 2fc029a5. Redrawn for the 20 repositories in manifest.toml. -->
   <title id="title">kirima suite overview</title>
-  <desc id="description">kirima-meta manages revisions, base clones, builds and cross-repository reviews for the 20 repositories inside the teal outline. kirimasim, in the center, uses kurochan001/slang as its front end. The four test, example and benchmark repositories on the left and kirimasim-regress run kirimasim. kirima-uvm is compared with the official library through kirimasim-uvm-tests. In the formal verification group on the right, kirimasim-formal-native uses the same slang fork, and kirimasim-formal-tests checks both checkers against shared expected results and replays counterexamples in kirimasim. kirimasim-unr asks both checkers for witnesses and proofs and reads the result and coverage files of kirimasim. kirima-db collects the outputs of kirimasim and kirimasim-regress in a database for each attempt. Below, kirimasim loads kirimasim-ams through VPI, and kirimasim-ams calls the C API of kirimaspice. Integration with kirimasim-fmi is planned. kirimasim-uvm-template and kirimasim-vscode use the tools above together. kirimasim-vscode and kirimasim-uvm-builder, which builds UVM project kits in the browser, create projects from kirimasim-uvm-template. At the bottom, kirimasim-uvm-ddr is a UVM project created from the template. It verifies a DDR4 memory controller with an AXI4 port to assess the kirimasim tools in practice and uncover bugs, missing features and performance issues. Upstream slang and InFormal are outside the managed scope.</desc>
+  <desc id="description">kirima-meta manages revisions, base clones, builds and cross-repository reviews for the 20 repositories inside the teal outline. kirimasim, in the center, uses kurochan001/slang as its front end. The four test, example and benchmark repositories on the left and kirimasim-regress run kirimasim. kirima-uvm is compared with the official library through kirimasim-uvm-tests. In the formal verification group on the right, kirimasim-formal-native uses the same slang fork, and kirimasim-formal-tests checks both checkers against shared expected results and replays counterexamples in kirimasim. kirimasim-unr asks both checkers for witnesses and proofs and reads the result and coverage files of kirimasim. kirima-db make reads a single kirimasim run. kirima-db regress reads kirimasim-regress results and creates one database per attempt. Below, kirimasim loads kirimasim-ams through VPI, and kirimasim-ams calls the C API of kirimaspice. Integration with kirimasim-fmi is planned. kirimasim-uvm-template and kirimasim-vscode use the tools above together. kirimasim-vscode and kirimasim-uvm-builder, which builds UVM project kits in the browser, create projects from kirimasim-uvm-template. At the bottom, kirimasim-uvm-ddr is a UVM project created from the template. It verifies a DDR4 memory controller with an AXI4 port to assess the kirimasim tools in practice and uncover bugs, missing features and performance issues. Upstream slang and InFormal are outside the managed scope.</desc>
   <style>
     text { font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans CJK JP", "Yu Gothic", sans-serif; fill: #152a37; }
     .heading { font-size: 26px; font-weight: 700; }
@@ -82,9 +82,12 @@
   <path class="link" d="M897 440 L804 440"/>
   <path class="head" d="M804 435 V445 L795 440 Z"/>
   <text x="840" y="432" class="edge mid">replays</text>
-  <path class="link" d="M885 727 H840 V644"/>
-  <path class="link" d="M1045 772 V783 H195 V781"/>
-  <path class="head" d="M190 781 H200 L195 772 Z"/>
+  <path class="link" d="M897 727 H840 V644"/>
+  <text x="863" y="719" class="edge mid code">make</text>
+  <path class="link" d="M1045 760 V783 H195 V769"/>
+  <path class="head" d="M190 769 H200 L195 760 Z"/>
+  <rect x="580" y="774" width="80" height="18" fill="#f6fbfa"/>
+  <text x="620" y="787" class="edge mid code">regress</text>
   <path class="link" d="M885 644 L840 644 L840 470 L804 470"/>
   <path class="head" d="M804 465 V475 L795 470 Z"/>
   <text x="848" y="540" class="edge">reads results</text>
@@ -165,7 +168,7 @@
   <text x="1045" y="661.7" class="detail mid">Reachable, unreachable, undecided</text>
   <rect x="897" y="694" width="296" height="66" rx="12" class="tool"/>
   <text x="1045" y="724" class="label mid">kirima-db</text>
-  <text x="1045" y="742" class="detail mid">Stores run and regression data per attempt</text>
+  <text x="1045" y="742" class="detail mid">One run database (.ksdb) per attempt</text>
   <rect x="47" y="826" width="316" height="60" rx="12" class="env"/>
   <text x="205" y="852.98" class="label mid">kirimasim-uvm-builder</text>
   <text x="205" y="870.7" class="detail mid">UVM project kits (ZIP) in the browser</text>
