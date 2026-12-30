@@ -11,7 +11,7 @@
 
 kirima-meta coordinates **21 repositories** for SystemVerilog, SPICE, UVM, formal verification and related tools. Each project keeps its own source code. Use this repository to compare revisions, sync local clones, build in dependency order and run read-only reviews of code and documentation.
 
-We use AI to help write and review code, tests and documentation. People make specification and acceptance decisions. [AI policy](AI_POLICY.md) · [Adoption and CI](docs/ai-policy.en.md)
+We use AI to help write and review code, tests and documentation. People make specification and acceptance decisions. [AI policy](AI_POLICY.md) · [Policy 1.1 and CI across the 21 projects](docs/ai-policy.en.md)
 
 Our verification and comparison work excludes commercial simulators and other commercial programs. We do not run them, reverse engineer them or use their output. Report problems with clause references and your own reproducer. Exclude third-party results and anonymized summaries from these products. [Choose an issue form](https://github.com/kurochan001/kirima-meta/issues/new/choose) · [Reporting rules](AI_POLICY.md#commercial-simulators-and-other-commercial-programs)
 
@@ -76,7 +76,7 @@ Use `python3 scripts/dispatch.py review --repo kirimasim --since v0.7.5 --kind a
 
 Run `python3 -m unittest discover -s tests/unit` locally. GitHub Actions runs the suite on Linux and macOS for pull requests and pushes to `main`. [Latest runs](https://github.com/kurochan001/kirima-meta/actions/workflows/unit.yml)
 
-Run `python3 scripts/check_ai_policy.py --shared` to check the English and Japanese policies and links. The [AI policy workflow](.github/workflows/ai-policy.yml) also checks trailers in new commits.
+Run `python3 scripts/check_ai_policy.py --shared` to check the English and Japanese policies and links. There are 84 issue forms across the 20 managed projects with Issues enabled. The slang fork has Issues disabled. The [AI policy workflow](.github/workflows/ai-policy.yml) also checks trailers in new commits.
 
 ### Minimal regression
 

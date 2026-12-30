@@ -88,7 +88,7 @@ Exit criterion: create a verified lock that covers all 21 repositories.
 
 - SSH task execution, `implement` for Codex CLI and the OpenCode adapter
 - Stable implementation in one repository first, followed by multi-repository DAG runs and automatic repair
-- `AGENTS.md` for the repositories that lack it ([current status](repositories.en.md#instruction-files-and-automated-checks))
+- Review the build steps, test commands and interface constraints in `AGENTS.md` ([inventory](repositories.en.md#instruction-files-and-automated-checks))
 - Issues for periodic reviews
 
 Exit criterion: complete one two-stage cycle from kirimaspice to kirimasim-ams, covering implementation, integration smoke tests, PRs, post-merge verification and the lock.
@@ -103,7 +103,7 @@ Exit criterion: monthly regression detection runs without false alarms, and anti
 
 ## Strengthening AI-assisted development (proposal)
 
-The [shared AI policy](../AI_POLICY.md) and commit checks in A2 are being introduced first. The remaining proposals await approval. See [SPEC section 12](../SPEC.en.md#12-phased-roadmap).
+The [shared AI policy](../AI_POLICY.md) and commit checks in A2 are in place. The remaining proposals await approval. See [SPEC section 12](../SPEC.en.md#12-phased-roadmap).
 
 Separated permissions, separate sessions for separate tasks, the clean-room rule and approval of changed expectations ([check_expected_change.py](https://github.com/kurochan001/kirimasim/blob/main/tools/check_expected_change.py) in kirimasim) are already in place. What is missing is a record of people checking AI output, a way for AI agents to use the tools, and a way to measure the work of AI.
 
@@ -112,7 +112,7 @@ The "Today" column was written on 2026-12-30 from the documents, test headers an
 | No. | Item | Today | Exit criterion | Where |
 |---|---|---|---|---|
 | A1 | People check a sample of expected results | AI checked every expectation in kirimasim-tests against the standard (`:spec_check: ai`). A sampling tool exists, but `coverage/human-review.json` holds no verdicts | Record verdicts for the [first 62 tests](#a1-the-first-62-tests) and publish the bound on the error rate | kirimasim-tests |
-| A2 | Record AI use consistently | [Policy 1.1 and CI](ai-policy.en.md) in kirima-meta. Adoption is tracked per repository | Verify links, project rules and trailer checks on each branch. Model counts and identification of the actual review model remain follow-up work | kirima-meta and all managed repositories |
+| A2 | Record AI use consistently | [Policy 1.1, issue forms and CI](ai-policy.en.md) in kirima-meta and all 21 projects | Count usage by model and identify the models used in reviews | kirima-meta and all managed repositories |
 | A3 | Machine-readable diagnostics | `--diag-format=json` is in the [CLI specification](https://github.com/kurochan001/kirimasim/blob/main/docs/spec/CLI.md) but is not implemented | The ID, position and clause number of each error and warning can be read as JSON | kirimasim |
 | A4 | An entry point for AI agents | The [P14 plan](https://github.com/kurochan001/kirimasim/blob/main/docs/notes/p14-integrated-debug-plan.md#out-of-scope) of kirimasim leaves an MCP server out of scope, for a separate proposal. Only kirimasim-formal has an MCP server, inherited from InFormal | A server that meets the [conditions](#a4-conditions-for-the-entry-point) lets an agent trace the failure of one DDR mutant from the result file to the failed check and its time | A new repository (working name kirima-mcp) |
 | A5 | Measure AI work again on the same problems | The [trial record](https://github.com/kurochan001/kirimasim-uvm-template/blob/main/docs/ai/TRIALS.md) has 13 entries, most of them from a single session. No rule asks for a new measurement when the model changes | A record compares two models under the [conditions](#a5-how-to-measure) | kirimasim-uvm-template, kirimasim-uvm-ddr |
@@ -124,7 +124,7 @@ The "Today" column was written on 2026-12-30 from the documents, test headers an
 Unit test CI is in place. A1 and A2 can proceed alongside the full Phase 1 review.
 
 1. A1: this is work for a person who reads the standard. It cannot be given to AI.
-2. A2 is underway. Start with kirima-meta, then review the two existing policies and extend coverage to the other projects.
+2. The shared policy and commit checks in A2 are in place across all repositories. The reporting method remains open.
 3. A3: before A4, which uses it.
 4. A4: after the first verified lock of Phase 2a.
 5. A5, A6 and A7: alongside Phase 2b. They do not depend on each other.

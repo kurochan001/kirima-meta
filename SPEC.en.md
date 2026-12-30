@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.23 |
+| Version | 1.24 |
 | Updated | 2026-12-30 |
 | Status | Draft |
 | Scope | kirima-meta and its managed repositories |
@@ -38,6 +38,7 @@ The Japanese specification is the source of record. The roadmap shows which feat
 | 1.21 | 2026-12-30 | Added kirima-lint for static analysis. The manifest covers 21 repositories and the current baseline covers 19 (sections 2.1, 5.2, 7.3, 9.1, 9.2, 12 and 14) |
 | 1.22 | 2026-12-30 | Introduced shared AI policy 1.0 and checks for policy links and commit trailers (5.2, 11, 12) |
 | 1.23 | 2026-12-30 | Adopted AI policy 1.1. Removed the private benchmark exception and specified limits on running, comparing, inspecting and using or posting output from commercial products (1.2, 4.5, 7.4, 11) |
+| 1.24 | 2026-12-30 | Recorded policy 1.1 and commit checks across all 21 tracked projects and updated the instruction file inventory (5.2, 12) |
 
 ### Main changes in 1.2
 
@@ -367,7 +368,7 @@ The [shared AI policy](AI_POLICY.md) applies in kirima-meta. Each project record
 
 - Use `AGENTS.md` as the canonical file for build and test commands, coding style, interface constraints, and prohibited actions. Codex CLI, OpenCode, and Antigravity CLI read it directly.
 - Use a thin `CLAUDE.md` wrapper with `@AGENTS.md` plus any Claude Code-specific instructions. The import is required where `CLAUDE.md` is present. Starting with Claude Code v2.1.277, it can read `AGENTS.md` directly when the wrapper is absent. Repositories that need no Claude-specific guidance can omit the wrapper.
-- The inventory lists `AGENTS.md` in 10 of the 21 repositories, including kirima-db. The others need it by Phase 2c, when agents start implementing changes. [Current status](docs/repositories.en.md#instruction-files-and-automated-checks)
+- All 21 tracked branches have `AGENTS.md`. Review their build steps, test commands and interface constraints before Phase 2c. [Current status](docs/repositories.en.md#instruction-files-and-automated-checks)
 - Standardize on `AGENTS.md` for Antigravity. Its `GEMINI.md` support is for backwards compatibility.
 - Claude Code reads applicable files in parent directories. Antigravity also reads parent rules through its repository root. Put worktrees outside other repositories to avoid inheriting their instructions (6.2).
 
@@ -1080,7 +1081,7 @@ The roadmap page covers the order of work, prerequisites, and the steps to take 
 
 ### Phase 1: Inventory, diagnostics, and local read-only reviews
 
-- A2 starts with the common AI policy and commit checks in kirima-meta. Adoption is verified separately for each managed repository.
+- The [shared AI policy 1.1 and commit checks](docs/ai-policy.en.md) in A2 are in place in kirima-meta and all 21 tracked projects.
 - Initialize kirima-meta with its README, specification, agent rules, manifest, node and agent settings, and slang patch register.
 - Provide `meta.py doctor`, `sync`, `status`, `build`, and `lock --baseline`.
 - Provide `collect-diff.py` and evidence collection.
@@ -1107,7 +1108,7 @@ The roadmap page covers the order of work, prerequisites, and the steps to take 
 
 - Add SSH transport, Codex `implement`, and an OpenCode adapter. Read-only Codex support was implemented early.
 - Stabilize implementation in a single repository before enabling cross-repository DAG execution, git-branch synchronization, and automatic repair loops.
-- Add `AGENTS.md` where it is missing, and open recurring review issues.
+- Review the instructions and constraints in `AGENTS.md` and open recurring review issues.
 - The exit criterion is a complete two-stage kirimaspice → kirimasim-ams Run from implementation and smoke tests through PRs, post-merge verification, and lock.
 
 ### Phase 3: Antigravity, quality trends, and FMI

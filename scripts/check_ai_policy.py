@@ -91,7 +91,7 @@ def document_problems(root: Path, *, shared: bool) -> list[str]:
         policy = f"AI_POLICY{suffix}.md"
         peer = "AI_POLICY.md" if suffix else "AI_POLICY.ja.md"
         readme = f"README{suffix}.md"
-        required = {policy: [f"**{version} ·", f"]({peer})", "Assisted-by:", "Co-Authored-By"]}
+        required = {policy: [f"]({peer})", "Assisted-by:", "Co-Authored-By"]}
         if shared:
             required[policy].extend(["Approved-by", "Reviewed-by", "GPL", "LGPL"])
         else:
@@ -106,6 +106,9 @@ def document_problems(root: Path, *, shared: bool) -> list[str]:
             text = path.read_text(encoding="utf-8")
             problems.extend(f"{filename} に {term} がありません" for term in terms if term not in text)
             if filename == policy:
+                # UVM テンプレートと DDR の文書規約では太字を使わない。
+                if not re.search(rf"^(?:\*\*)?{re.escape(version)} · ", text, re.MULTILINE):
+                    problems.append(f"{filename} に {version} の版表示がありません")
                 heading, *clauses = COMMERCIAL_RULES[suffix]
                 _, found, rest = text.partition(f"\n{heading}\n")
                 if not found:

@@ -88,7 +88,7 @@ python3 scripts/meta.py lock --baseline --suite-version <次の版>
 
 - SSH でのタスク実行、Codex CLI の `implement`、OpenCode アダプタ
 - 1 つのリポジトリでの実装を安定させてから、複数リポジトリの DAG 実行と自動修復へ進む
-- `AGENTS.md` がないリポジトリの整備（[今の状況](repositories.md#指示ファイルと自動検査)）
+- `AGENTS.md` のビルド手順・テスト・境界の制約を点検（[整備状況](repositories.md#指示ファイルと自動検査)）
 - 定期レビューの Issue 起票
 
 完了条件：kirimaspice → kirimasim-ams の 2 段で、実装、結合スモーク、PR、マージ後の検証、lock までを 1 周できること。
@@ -103,7 +103,7 @@ python3 scripts/meta.py lock --baseline --suite-version <次の版>
 
 ## AI を使う開発の補強（提案）
 
-A2 の[共通 AI 開発方針](../AI_POLICY.ja.md)とコミットの検査を先行導入します。残る提案は未承認です。[SPEC 12 章](../SPEC.md#12-段階的導入ロードマップ)を参照してください。
+A2 の[共通 AI 開発方針](../AI_POLICY.ja.md)とコミットの検査を導入しました。残る提案は未承認です。[SPEC 12 章](../SPEC.md#12-段階的導入ロードマップ)を参照してください。
 
 権限の分離、作業ごとのセッション分け、クリーンルーム、期待値の変更の承認（kirimasim の [check_expected_change.py](https://github.com/kurochan001/kirimasim/blob/main/tools/check_expected_change.py)）は、すでにあります。足りないのは、AI の出力を人が確かめた記録、AI がツールを使う入口、AI の作業を測る仕組みです。
 
@@ -112,7 +112,7 @@ A2 の[共通 AI 開発方針](../AI_POLICY.ja.md)とコミットの検査を先
 | 番号 | 項目 | 今の状態 | 完了条件 | 作業する場所 |
 |---|---|---|---|---|
 | A1 | 期待値を人が抜き取って確かめる | kirimasim-tests の期待値は、すべて AI が規格と照合したもの（`:spec_check: ai`）。抜き取りのツールはあるが、`coverage/human-review.json` に判定が 1 件もない | [最初の 62 本](#a1最初の-62-本)の判定を記録し、誤り率の上限を公開する | kirimasim-tests |
-| A2 | AI 利用の記録をそろえる | kirima-meta に[方針 1.1 と CI](ai-policy.md)を導入。採用状況は各リポジトリで確認する | 各追従先で方針の参照、固有規則、トレーラー検査を確認する。モデル別の件数集計とレビューで実際に使ったモデルの識別は後続の作業 | kirima-meta と全管理対象 |
+| A2 | AI 利用の記録をそろえる | kirima-meta と管理対象 21 件に[方針 1.1、投稿フォーム、CI](ai-policy.md)を導入 | モデル別の件数集計とレビューで実際に使ったモデルの識別 | kirima-meta と全管理対象 |
 | A3 | 診断を機械が読める形で出す | `--diag-format=json` は [CLI の仕様](https://github.com/kurochan001/kirimasim/blob/main/docs/spec/CLI.ja.md)にあるが、未実装 | エラーと警告の ID、位置、規格の節番号を JSON で読める | kirimasim |
 | A4 | AI エージェントの入口を作る | kirimasim の [P14 の計画](https://github.com/kurochan001/kirimasim/blob/main/docs/notes/p14-integrated-debug-plan.ja.md#対象外)は、MCP サーバーを対象外とし、別の提案に回している。MCP サーバーがあるのは、InFormal から受け継いだ kirimasim-formal だけ | [条件](#a4入口の条件)を満たすサーバーで、DDR のミュータント 1 件の失敗を、結果ファイルから失敗した検査と時刻までたどれる | 新しいリポジトリ（仮称 kirima-mcp） |
 | A5 | AI の作業を同じ問題で測り直す | [試行の記録](https://github.com/kurochan001/kirimasim-uvm-template/blob/main/docs/ai/TRIALS.ja.md)は 13 件で、多くが 1 セッションだけ。モデルを替えたときに測り直す決まりがない | [条件](#a5測り方)に沿って 2 つのモデルを比べた記録がある | kirimasim-uvm-template、kirimasim-uvm-ddr |
@@ -124,7 +124,7 @@ A2 の[共通 AI 開発方針](../AI_POLICY.ja.md)とコミットの検査を先
 単体テスト CI は導入済みです。Phase 1 の全件レビューと並行して、A1 と A2 を進められます。
 
 1. A1：規格を読む人の作業で、AI には任せられません。
-2. A2 は着手済みです。kirima-meta、既存方針のある 2 件、その他の順に進めます。
+2. A2 の共通方針とコミット検査は全件に導入済みです。集計方法は別途検討します。
 3. A3：A4 が使うので、先に実装します。
 4. A4：Phase 2a の検証済み lock ができてから始めます。
 5. A5、A6、A7：Phase 2b と並行して進めます。互いに依存しません。

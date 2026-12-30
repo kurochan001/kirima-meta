@@ -155,7 +155,7 @@ Run `python3 scripts/meta.py status --fetch` for the current differences. The ro
 
 ## Instruction files and automated checks
 
-[SPEC 5.2](../SPEC.en.md#52-shared-instruction-files) makes `AGENTS.md` the standard source of rules. The missing files need to be added by Phase 2c, when agents start implementing changes.
+[SPEC 5.2](../SPEC.en.md#52-shared-instruction-files) defines `AGENTS.md` as the standard source of rules. Each tracked branch has `AGENTS.md` and [policy CI](ai-policy.en.md). Before Phase 2c, review the build instructions, test commands and interface constraints in these files.
 
 | Repository | `AGENTS.md` | `CLAUDE.md` | CI on push or PR | Scheduled runs |
 |---|:---:|:---:|:---:|---|
@@ -167,22 +167,22 @@ Run `python3 scripts/meta.py status --fetch` for the current differences. The ro
 | kirimasim-bench | ○ | ○ | ○ | — |
 | kirimasim-uvm-template | ○ | ○ | ○ | Daily, and weekly on kirimasim `main` |
 | kirimasim-uvm-builder | ○ | — | ○ | — |
-| kirima-db | ○ | ○ | Push only | Weekly (macOS) |
+| kirima-db | ○ | ○ | ○ | Weekly (macOS) |
 | kirimasim-uvm-ddr | ○ | ○ | ○ | Daily (`NIGHTLY=on`), weekly (`KIRIMASIM_MAIN=on`) |
-| kirima-lint | — | — | — | — |
-| kirimasim-unr | — | ○ | — | — |
-| kirimasim-formal | — | — | ○ | Weekly upstream check |
-| kirimasim-formal-native | — | ○ | ○ | — |
-| kirimasim-formal-tests | — | ○ | ○ | — |
-| kirimasim-vscode | — | ○ | ○ | — |
-| lsi-verification-handbook | — | ○ | ○ | Daily |
-| kirimasim-tests | — | — | ○ | Daily, and weekly for speed |
-| kirimasim-uvm-tests | — | — | ○ | Daily and weekly |
-| kirima-uvm | — | — | ○ | — |
-| slang | — | — | As upstream | — |
+| kirima-lint | ○ | — | Policy only | — |
+| kirimasim-unr | ○ | ○ | Policy only | — |
+| kirimasim-formal | ○ | — | ○ | Weekly upstream check |
+| kirimasim-formal-native | ○ | ○ | ○ | — |
+| kirimasim-formal-tests | ○ | ○ | ○ | — |
+| kirimasim-vscode | ○ | ○ | ○ | — |
+| lsi-verification-handbook | ○ | ○ | ○ | Daily |
+| kirimasim-tests | ○ | — | ○ | Daily, and weekly for speed |
+| kirimasim-uvm-tests | ○ | — | ○ | Daily and weekly |
+| kirima-uvm | ○ | — | ○ | — |
+| slang | ○ | — | Upstream and policy | — |
 
 - An upstream check keeps `CLAUDE.md` untracked in kirimasim-formal, so its rules are in `HANDOFF.md`.
-- kirimasim-unr has no GitHub Actions workflow and is checked locally with `check.sh`.
+- kirimasim-unr checks the policy on GitHub Actions and runs its tool tests locally with `check.sh`.
 
 ## Adding or changing a repository
 

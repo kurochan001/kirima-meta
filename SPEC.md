@@ -4,7 +4,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | 1.23 |
+| 版 | 1.24 |
 | 更新日 | 2026-12-30 |
 | 状態 | ドラフト |
 | 対象 | kirima-meta リポジトリと、その管理対象リポジトリ群 |
@@ -38,6 +38,7 @@
 | 1.21 | 2026-12-30 | 静的検査の kirima-lint を追加。管理対象 21 件と現行の基準版 19 件を区別（2.1、5.2、7.3、9.1、9.2、12、14） |
 | 1.22 | 2026-12-30 | 共通 AI 開発方針 1.0 と、文書の参照・コミットのトレーラーの検査を追加（5.2、11、12） |
 | 1.23 | 2026-12-30 | 共通 AI 開発方針 1.1 に合わせて、商用製品との比較結果を非公開で保持する例外を廃止。実行・比較・内部調査・出力利用と投稿に関する制限を明記（1.2、4.5、7.4、11） |
+| 1.24 | 2026-12-30 | 管理対象 21 件への共通方針 1.1 とコミット検査の導入を記録し、指示ファイルの整備状況を更新（5.2、12） |
 
 ### 1.2 での主な変更
 
@@ -388,7 +389,7 @@ kirima-meta には[共通 AI 開発方針](AI_POLICY.ja.md)を適用する。各
 - `CLAUDE.md`（薄いラッパー）：`@AGENTS.md` で正本を取り込み、Claude Code 固有の補足だけを書く。
   - `CLAUDE.md` があるディレクトリでは、Claude Code は `AGENTS.md` を自動では読まない。このため取り込みの行は必須とする。
   - Claude Code v2.1.277 以降は、`CLAUDE.md` がなければ `AGENTS.md` を直接読む。固有の補足が要らないリポジトリでは `CLAUDE.md` を置かなくてよい。
-- 一覧の調査時点で、kirima-db を含む 21 リポジトリのうち 10 件に `AGENTS.md` がある。残りは、実装を任せる Phase 2c までにそろえる。 [整備の状況](docs/repositories.md#指示ファイルと自動検査)
+- 管理対象 21 件の追従先すべてに `AGENTS.md` がある。Phase 2c までに、ビルド・テスト手順と境界ごとの制約を点検する。[整備の状況](docs/repositories.md#指示ファイルと自動検査)
 - `GEMINI.md`：作らない。Antigravity は `AGENTS.md` を読む（`GEMINI.md` は後方互換のための読み込み）。
 - 上位ディレクトリの読み込みに注意する：Claude Code は作業ディレクトリとその上位ディレクトリの `CLAUDE.md` / `AGENTS.md` を読み込み、Antigravity も作業フォルダの上位（リポジトリルートまで）のルールを読む。このため worktree を他のリポジトリの中に置かない（6.2）。
 
@@ -1116,7 +1117,7 @@ GitHub Actions では単体テストと AI 方針の検査を行う。残りの�
 
 ### Phase 1：台帳・診断・ローカルでの読み取り専用レビュー
 
-- A2 のうち、共通 AI 開発方針とコミット検査を kirima-meta に先行導入する。管理対象への反映はリポジトリ別に確認する。
+- A2 の[共通 AI 開発方針 1.1 とコミット検査](docs/ai-policy.md)を kirima-meta と管理対象 21 件に導入済み。
 - kirima-meta リポジトリの初期化と、README.md / SPEC.md / AGENTS.md / CLAUDE.md / manifest.toml / nodes.toml / agents/config.toml / tracking/slang-patches.toml の整備
 - `meta.py` の doctor / sync / status / build と、`lock --baseline`（初回の基準記録）
 - `collect-diff.py` と根拠データの採取
@@ -1143,7 +1144,7 @@ GitHub Actions では単体テストと AI 方針の検査を行う。残りの�
 
 - ssh Transport、codex アダプタの `implement` 対応、opencode アダプタ。codex の読み取り専用対応は先行実装済み
 - 単一リポジトリでの implement を安定させてから、複数リポジトリの DAG 実行、git-branch 同期、自動修復ループを有効化
-- `AGENTS.md` のないリポジトリの整備と、定期レビュー Issue の起票
+- `AGENTS.md` の手順と制約の点検、定期レビュー Issue の起票
 - 完了条件：kirimaspice → kirimasim-ams の 2 段 DAG で、実装、結合スモーク、PR、マージ後検証、lock までを 1 周できること
 
 ### Phase 3：antigravity・品質トレンド・FMI

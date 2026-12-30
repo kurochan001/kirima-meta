@@ -155,7 +155,7 @@ kirimasim-uvm-ddr では、AXI4 ポートを持つ `ddr_mc` を題材に、実�
 
 ## 指示ファイルと自動検査
 
-[SPEC 5.2](../SPEC.md#52-指示ファイルの統一4-ツール共通) は、`AGENTS.md` を正本にする構成を標準としています。実装を任せる Phase 2c までに、不足をそろえます。
+[SPEC 5.2](../SPEC.md#52-指示ファイルの統一4-ツール共通) は `AGENTS.md` を正本とする構成を標準としています。すべての追従先に `AGENTS.md` と [AI 方針の CI](ai-policy.md) があります。Phase 2c までに、ビルド・テスト手順と境界ごとの制約の記載を点検します。
 
 | リポジトリ | `AGENTS.md` | `CLAUDE.md` | push・PR の CI | 定期実行 |
 |---|:---:|:---:|:---:|---|
@@ -167,22 +167,22 @@ kirimasim-uvm-ddr では、AXI4 ポートを持つ `ddr_mc` を題材に、実�
 | kirimasim-bench | ○ | ○ | ○ | — |
 | kirimasim-uvm-template | ○ | ○ | ○ | 毎日、週次（kirimasim の `main`） |
 | kirimasim-uvm-builder | ○ | — | ○ | — |
-| kirima-db | ○ | ○ | push のみ | 週次（macOS） |
+| kirima-db | ○ | ○ | ○ | 週次（macOS） |
 | kirimasim-uvm-ddr | ○ | ○ | ○ | 毎日（`NIGHTLY=on`）、週次（`KIRIMASIM_MAIN=on`） |
-| kirima-lint | — | — | — | — |
-| kirimasim-unr | — | ○ | — | — |
-| kirimasim-formal | — | — | ○ | 週次（上流の確認） |
-| kirimasim-formal-native | — | ○ | ○ | — |
-| kirimasim-formal-tests | — | ○ | ○ | — |
-| kirimasim-vscode | — | ○ | ○ | — |
-| lsi-verification-handbook | — | ○ | ○ | 毎日 |
-| kirimasim-tests | — | — | ○ | 毎日、週次（速度） |
-| kirimasim-uvm-tests | — | — | ○ | 毎日、週次 |
-| kirima-uvm | — | — | ○ | — |
-| slang | — | — | 上流のまま | — |
+| kirima-lint | ○ | — | 方針のみ | — |
+| kirimasim-unr | ○ | ○ | 方針のみ | — |
+| kirimasim-formal | ○ | — | ○ | 週次（上流の確認） |
+| kirimasim-formal-native | ○ | ○ | ○ | — |
+| kirimasim-formal-tests | ○ | ○ | ○ | — |
+| kirimasim-vscode | ○ | ○ | ○ | — |
+| lsi-verification-handbook | ○ | ○ | ○ | 毎日 |
+| kirimasim-tests | ○ | — | ○ | 毎日、週次（速度） |
+| kirimasim-uvm-tests | ○ | — | ○ | 毎日、週次 |
+| kirima-uvm | ○ | — | ○ | — |
+| slang | ○ | — | 上流の検査と方針 | — |
 
 - kirimasim-formal は、上流の検査が `CLAUDE.md` を追跡対象外とするため、決まりを `HANDOFF.md` に置いています。
-- kirimasim-unr には GitHub Actions がなく、手元の `check.sh` で確かめています。
+- kirimasim-unr は、方針を GitHub Actions で、ツール本体を手元の `check.sh` で検査します。
 
 ## リポジトリを追加・変更するとき
 

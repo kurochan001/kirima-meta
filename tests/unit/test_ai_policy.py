@@ -46,10 +46,27 @@ class PolicyFilesTest(unittest.TestCase):
     def test_shared_policy_and_instructions(self):
         self.assertEqual(document_problems(ROOT, shared=True), [])
         names = set(load_manifest(ROOT / "manifest.toml").repos)
+        inventories = []
         for path in ("docs/ai-policy.md", "docs/ai-policy.en.md"):
             text = (ROOT / path).read_text(encoding="utf-8")
             rows = re.findall(r"^\| `([\w-]+)` \|", text, re.M)
             self.assertCountEqual(rows, names, path)
+            inventory = {}
+            for name in rows:
+                row = next(line for line in text.splitlines() if line.startswith(f"| `{name}` |"))
+                urls = re.findall(r"\]\((https://github\.com/[^)]+)\)", row)
+                project = f"https://github.com/kurochan001/{name}"
+                self.assertGreaterEqual(len(urls), 3, name)
+                self.assertRegex(urls[0], rf"^{re.escape(project)}/commit/[0-9a-f]{{40}}$")
+                self.assertRegex(urls[1], rf"^{re.escape(project)}/actions/runs/[0-9]+$")
+                if name == "slang":
+                    sha = urls[0].rsplit("/", 1)[1]
+                    self.assertEqual(urls[2], f"{project}/tree/{sha}/.github/ISSUE_TEMPLATE")
+                else:
+                    self.assertEqual(urls[2], f"{project}/issues/new/choose")
+                inventory[name] = urls[:3]
+            inventories.append(inventory)
+        self.assertEqual(*inventories)
 
     def test_local_policy_has_both_versions_and_points_to_the_correct_language(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -66,7 +83,15 @@ class PolicyFilesTest(unittest.TestCase):
             self.assertIn("AGENTS.md", document_problems(root, shared=False)[0])
             (root / "AGENTS.md").write_text("[AI](AI_POLICY.md)\n", encoding="utf-8")
             self.assertEqual(document_problems(root, shared=False), [])
+            for name in ("AI_POLICY.md", "AI_POLICY.ja.md"):
+                path = root / name
+                path.write_text(path.read_text(encoding="utf-8").replace("**", ""), encoding="utf-8")
+            self.assertEqual(document_problems(root, shared=False), [])
             ja = root / "AI_POLICY.ja.md"
+            plain = ja.read_text(encoding="utf-8")
+            ja.write_text("以前の版 " + plain, encoding="utf-8")
+            self.assertEqual(len(document_problems(root, shared=False)), 1)
+            ja.write_text(plain, encoding="utf-8")
             ja.write_text(ja.read_text(encoding="utf-8").replace(VERSION, "0.0")
                           .replace(COMMON + ja.name, COMMON + "AI_POLICY.md"), encoding="utf-8")
             self.assertEqual(len(document_problems(root, shared=False)), 2)

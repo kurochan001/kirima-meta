@@ -11,7 +11,7 @@
 
 kirima-meta は、SystemVerilog、SPICE、UVM、形式検証などに使う **21 リポジトリ**をまとめて管理します。各ツールのソースは元のリポジトリにあり、ここから版の確認、同期、依存順のビルド、コードと文書の読み取り専用レビューを行えます。
 
-コード、テスト、文書の作成とレビューに AI を利用しています。仕様と変更の採否は人が決めます。[AI 開発方針](AI_POLICY.ja.md) · [導入と CI](docs/ai-policy.md)
+コード、テスト、文書の作成とレビューに AI を利用しています。仕様と変更の採否は人が決めます。[AI 開発方針](AI_POLICY.ja.md) · [管理対象 21 件の方針 1.1 と CI](docs/ai-policy.md)
 
 商用シミュレータや比較・検証用の商用プログラムは実行・比較・リバースエンジニアリングをせず、出力も使いません。報告には規格の節番号と自作の再現例を添え、これらの製品の結果は第三者のものや匿名化した要約も含めて除いてください。[Issue の種類を選ぶ](https://github.com/kurochan001/kirima-meta/issues/new/choose) · [投稿時の注意](AI_POLICY.ja.md#商用シミュレータと商用プログラム)
 
@@ -76,7 +76,7 @@ python3 scripts/meta.py build --dry-run
 
 `python3 -m unittest discover -s tests/unit` で単体テストを実行します。GitHub Actions では PR と `main` への push 時に Linux と macOS で実行します。[最新の実行結果](https://github.com/kurochan001/kirima-meta/actions/workflows/unit.yml)
 
-`python3 scripts/check_ai_policy.py --shared` で日英の方針と参照を確認できます。[AI 方針の CI](.github/workflows/ai-policy.yml) では新規コミットのトレーラーも検査します。
+`python3 scripts/check_ai_policy.py --shared` で日英の方針と参照を確認できます。管理対象では 20 件で計 84 の Issue フォームを利用できます。slang は Issues が無効です。[AI 方針の CI](.github/workflows/ai-policy.yml) では新規コミットのトレーラーも検査します。
 
 ### 最小の回帰テスト
 
