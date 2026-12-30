@@ -28,6 +28,8 @@ kirima-meta は、SystemVerilog、SPICE、UVM、形式検証などに使う **21
 
 [6時間ごとに確認](https://github.com/kurochan001/kirima-meta/actions/workflows/update-repository-status.yml)し、内容が変わったときに更新します。未解決の Issue のうち、`bug` ラベル付きの件数を Bug 欄に示します。どちらも PR を除き、数字から一覧を開けます。
 
+[AI 方針の合格条件と自動検査の限界](docs/ai-policy.md#ai-方針の合格条件) · [表の集計方法](docs/usage.md#リポジトリ状況表)
+
 <!-- repository-status:start -->
 最終更新 2026-12-30 19:43 UTC
 
@@ -58,7 +60,7 @@ kirima-meta は、SystemVerilog、SPICE、UVM、形式検証などに使う **21
 | [kirimasim-uvm-ddr](https://github.com/kurochan001/kirimasim-uvm-ddr) | [0](https://github.com/kurochan001/kirimasim-uvm-ddr/issues?q=is%3Aissue+is%3Aopen) | [0](https://github.com/kurochan001/kirimasim-uvm-ddr/issues?q=is%3Aissue+is%3Aopen+label%3Abug) | [d9b9fbe5](https://github.com/kurochan001/kirimasim-uvm-ddr/commit/d9b9fbe5e105eb9ce0ca0f7fdbb78c374ba348e8) | 2026-12-30 | — | [🟠 中断](https://github.com/kurochan001/kirimasim-uvm-ddr/actions/runs/52695539950) | [🟢 合格](https://github.com/kurochan001/kirimasim-uvm-ddr/actions/runs/52695540116) | +3 |
 <!-- repository-status:end -->
 
-CI と AI 方針は追従先の最新コミットに対する push 時の検査結果です。基準版との差は追加コミット数（分岐時は基準版側の件数も併記）です。— は該当する公開版や検査がないことを示します。[集計方法](docs/usage.md#リポジトリ状況表)
+CI と AI 方針は追従先の最新コミットに対する push 時の検査結果です。基準版との差は追加コミット数（分岐時は基準版側の件数も併記）です。— は該当する公開版や検査がないことを示します。
 
 ## はじめかた
 

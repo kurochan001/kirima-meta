@@ -33,6 +33,20 @@ Following [kirimasim's forms](https://github.com/kurochan001/kirimasim/tree/0c10
 
 Retain project terminology, question forms, standard editions and restrictions on eligible tools. Verify the forms and required confirmation on the default branch after adoption. For forks with issues disabled or a different tracked branch, record patch validation and form availability separately. The checkbox records the submitter's confirmation. It cannot filter comments or submissions via the API.
 
+## What a passing AI policy check means
+
+In [Managed repository status](../README.md#managed-repository-status), **🟢 Passed** in the AI policy column means the repository's `ai-policy.yml` workflow succeeded on the push for the latest commit on the tracked branch. Select the result to open that GitHub Actions run.
+
+| Scope | What the automated check covers | What people need to verify |
+|---|---|---|
+| Policy documents | Both language versions identify shared policy 1.1 and link to each other and the shared policy. The README and AGENTS.md reference the local policy. | The translations agree and project rules and exceptions are appropriate. |
+| Commercial simulators and other commercial programs | Both documents include the required wording prohibiting runs, comparisons, requests for others to run products, reverse engineering, internal inspection and use of output or diagnostics. | Which tools were used, where source code and test data came from, and whether any prohibited output was used. |
+| New commits in the push | The checker flags malformed or duplicate `Assisted-by` trailers and known AI identities listed as co-authors, approvers, reviewers or signatories. | AI assistance was disclosed accurately and any claimed human review or approval took place. |
+
+**A commit can pass without an `Assisted-by` trailer.** People who worked without AI can omit it. When AI helped, record the tool and model, for example `Assisted-by: Codex:GPT-6`. The check cannot detect undisclosed AI use or establish compliance with the entire policy.
+
+For an example, see [kirimasim's checker](https://github.com/kurochan001/kirimasim/blob/6a12409685497b487ea7efe04d340241c56ac1d7/.github/scripts/check_ai_policy.py) and [the run for that commit](https://github.com/kurochan001/kirimasim/actions/runs/52765576356).
+
 ## Checks
 
 From the root of kirima-meta, check the documents alone or add a commit range. The second command uses the most recent commit as an example.
@@ -44,7 +58,7 @@ python3 scripts/check_ai_policy.py --shared "$(git rev-parse HEAD^)" "$(git rev-
 
 The [workflow](../.github/workflows/ai-policy.yml) runs with read-only repository access. A push to `main` checks the commits between the previous and pushed tips. A pull request checks the commits reachable from its head but absent from its base. When the previous SHA is all zeros, only the new tip is checked. The document checks read the checked-out tree. For a managed project, copy the [checker](../scripts/check_ai_policy.py) to `.github/scripts/check_ai_policy.py`, omit `--shared` and use the branch in the manifest for pushes. Review and refresh the copy when the shared version changes.
 
-The checker verifies version markers, the paired documents, README and agent links, and the shared URL in a project's policy. It reads Git trailers, checks the `Assisted-by` format and duplicates, and flags recognizable AI identities in human roles. Exit codes are 0 for success, 10 for findings and 50 for an incomplete check. A human-only commit can have no trailers. CI cannot detect undisclosed AI use or verify the identity of a reviewer. Check unusual names, local exceptions and semantic equivalence in review.
+The checker reads only the lines Git recognizes as commit trailers. Exit codes are 0 for success, 10 for findings and 50 for an incomplete check.
 
 ## Adoption across the 21 projects
 

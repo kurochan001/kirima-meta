@@ -28,6 +28,8 @@ As of 2026-12-30, [baseline `2026.12.3`](manifest.lock.json) records **19 of the
 
 [Checked every six hours](https://github.com/kurochan001/kirima-meta/actions/workflows/update-repository-status.yml) and updated when the data changes. Bugs are the open issues labeled `bug`. Both counts exclude pull requests. Select a count to see the matching issues.
 
+[What a passing AI policy check means](docs/ai-policy.en.md#what-a-passing-ai-policy-check-means) · [How the table works](docs/usage.en.md#repository-status-table)
+
 <!-- repository-status:start -->
 Last change 2026-12-30 19:43 UTC
 
@@ -58,7 +60,7 @@ Last change 2026-12-30 19:43 UTC
 | [kirimasim-uvm-ddr](https://github.com/kurochan001/kirimasim-uvm-ddr) | [0](https://github.com/kurochan001/kirimasim-uvm-ddr/issues?q=is%3Aissue+is%3Aopen) | [0](https://github.com/kurochan001/kirimasim-uvm-ddr/issues?q=is%3Aissue+is%3Aopen+label%3Abug) | [d9b9fbe5](https://github.com/kurochan001/kirimasim-uvm-ddr/commit/d9b9fbe5e105eb9ce0ca0f7fdbb78c374ba348e8) | 2026-12-30 | — | [🟠 Stopped](https://github.com/kurochan001/kirimasim-uvm-ddr/actions/runs/52695539950) | [🟢 Passed](https://github.com/kurochan001/kirimasim-uvm-ddr/actions/runs/52695540116) | +3 |
 <!-- repository-status:end -->
 
-CI and AI policy show push checks on the latest tracked commit. The baseline column shows commits ahead and, where applicable, behind. A dash indicates no matching release or check. [How the table works](docs/usage.en.md#repository-status-table)
+CI and AI policy show push checks on the latest tracked commit. The baseline column shows commits ahead and, where applicable, behind. A dash indicates no matching release or check.
 
 ## Getting started
 
