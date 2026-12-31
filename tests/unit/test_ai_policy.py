@@ -15,13 +15,13 @@ from lib.manifest import load_manifest
 
 
 # 見出し、用語、箇条書き、段落を含め、指定された日本語の原文と照合する。
-COMMERCIAL_POLICY_JA = """### 商用シミュレータおよび商用プログラムの取り扱い
+COMMERCIAL_POLICY_JA = """### 商用シミュレータおよびその他の商用EDAツールの取り扱い
 
 商用製品のライセンス契約では、リバースエンジニアリング、競合製品の開発を目的とした利用、比較・評価結果の公開などが制限されている場合があります。
 
 本プロジェクトでは、ライセンス契約への抵触を防ぎ、開発の独立性と検証の再現性を確保するため、個々の製品のライセンス条件にかかわらず、以下の行為を禁止します。
 
-- 商用シミュレータや、比較・検証を目的としたその他の商用プログラムの実行
+- 本プロジェクトの開発・調査・比較・検証を目的として、商用シミュレータやその他の商用EDAツールを実行すること
 - これらの製品との動作・性能・実行結果の比較
 - リバースエンジニアリングや内部動作の調査
 - 上記の行為を第三者に依頼すること
@@ -37,7 +37,10 @@ class PolicyFilesTest(unittest.TestCase):
         for name in ("AI_POLICY.ja.md", "README.ja.md", "AGENTS.md", "docs/ai-policy.md"):
             with self.subTest(document=name):
                 text = (ROOT / name).read_text(encoding="utf-8")
-                self.assertEqual(text.count(COMMERCIAL_POLICY_JA), 1)
+                expected = COMMERCIAL_POLICY_JA
+                if name == "AI_POLICY.ja.md":
+                    expected = expected.replace("### ", "## ", 1)
+                self.assertEqual(text.count(expected), 1)
 
         for path in (ROOT / ".github" / "ISSUE_TEMPLATE").glob("*.yml"):
             if path.name == "config.yml":
@@ -46,6 +49,28 @@ class PolicyFilesTest(unittest.TestCase):
                 text = path.read_text(encoding="utf-8")
                 notice = text.split("      value: |\n", 1)[1].split("\n  - type: ", 1)[0]
                 self.assertEqual(dedent(notice).count(COMMERCIAL_POLICY_JA), 1)
+
+    def test_english_scope_matches_the_policy_in_documents_and_forms(self):
+        policy = (ROOT / "AI_POLICY.md").read_text(encoding="utf-8")
+        heading = "## Use of commercial simulators and other commercial EDA tools"
+        body = policy.split(heading + "\n", 1)[1].split("\n### ", 1)[0].rstrip()
+        self.assertIn(
+            "- Running commercial simulators or other commercial electronic design automation (EDA) tools "
+            "for the purpose of development, investigation, comparison, or verification within this project",
+            body.splitlines(),
+        )
+        shared = "#" + heading + "\n" + body
+        for name in ("README.md", "docs/ai-policy.en.md"):
+            with self.subTest(document=name):
+                self.assertEqual((ROOT / name).read_text(encoding="utf-8").count(shared), 1)
+        for path in (ROOT / ".github" / "ISSUE_TEMPLATE").glob("*.yml"):
+            if path.name == "config.yml":
+                continue
+            with self.subTest(form=path.name):
+                notice = path.read_text(encoding="utf-8").split("      value: |\n", 1)[1]
+                text = dedent(notice.split("\n  - type: ", 1)[0])
+                self.assertEqual(text.count(shared), 1)
+                self.assertLess(text.index(shared), text.index(COMMERCIAL_POLICY_JA))
 
     def test_commercial_policy_explains_why_in_both_languages(self):
         reasons = {
@@ -108,7 +133,7 @@ class PolicyFilesTest(unittest.TestCase):
                 self.assertIn("コメント・添付", checkbox)
                 self.assertIn("comments and attachments", checkbox)
                 notices.add((notice, checkbox))
-                for term in ("商用シミュレータ", "商用プログラム", "リバースエンジニアリング",
+                for term in ("商用シミュレータ", "商用EDAツール", "リバースエンジニアリング",
                              "第三者の結果", "匿名化した抜粋", "自作の最小例", "third-party results",
                              "reverse engineer", "ask others", "minimal example",
                              COMMON + "AI_POLICY.md#", COMMON + "AI_POLICY.ja.md#"):
