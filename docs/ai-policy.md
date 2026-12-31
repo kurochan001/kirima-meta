@@ -22,7 +22,9 @@ kirima-meta と管理対象 21 件の追従先に共通方針 1.1 を導入し�
 
 ## Issue の投稿フォーム
 
-[kirimasim のフォーム](https://github.com/kurochan001/kirimasim/tree/0c10ab72f9d03553cd59eb2b61cbed2992a54ba7/.github/ISSUE_TEMPLATE)に合わせて、空欄からの投稿を無効にし、日英の注意書きと必須の投稿前確認をすべてのフォームの先頭に置きます。コメントや添付にも商用製品の出力・診断を含めないことを確認します。脆弱性は[非公開で報告](../SECURITY.md#脆弱性の報告)してください。
+[kirimasim のフォーム](https://github.com/kurochan001/kirimasim/tree/0c10ab72f9d03553cd59eb2b61cbed2992a54ba7/.github/ISSUE_TEMPLATE)に合わせて、空欄からの投稿を無効にし、注意書きと必須の投稿前確認をすべてのフォームの先頭に置きます。コメントや添付にも商用製品の出力・診断を含めないことを確認します。脆弱性は[非公開で報告](../SECURITY.md#脆弱性の報告)してください。
+
+フォームと問い合わせ先の案内では、英語を先に、日本語を後に書きます。短い項目は「Before posting / 投稿前の確認」のように併記し、長い注意書きは言語ごとに段落を分けます。
 
 | 用途 | 確認する内容 |
 |---|---|

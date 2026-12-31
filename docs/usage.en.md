@@ -1,6 +1,6 @@
 # Using kirima-meta
 
-[日本語](usage.md) · [README](../README.md) · [Managed repositories](repositories.en.md) · [Roadmap](roadmap.en.md) · [History](history.en.md)
+[README](../README.md) · [Managed repositories](repositories.en.md) · [Roadmap](roadmap.en.md) · [History](history.en.md) · [日本語](usage.md)
 
 Run the commands from the root of kirima-meta unless indicated otherwise. Check your configuration and workspace location before syncing the managed repositories.
 

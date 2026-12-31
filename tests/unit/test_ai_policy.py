@@ -14,6 +14,24 @@ from lib.manifest import load_manifest
 
 
 class PolicyFilesTest(unittest.TestCase):
+    def test_bilingual_issue_forms_and_contact_links_put_english_first(self):
+        forms = ROOT / ".github" / "ISSUE_TEMPLATE"
+        japanese = r"[ぁ-ヿ一-龥]"
+        for path in forms.glob("*.yml"):
+            with self.subTest(filename=path.name):
+                text = path.read_text(encoding="utf-8")
+                # 短い項目はスラッシュ、投稿方針へのリンクは中点で区切る。
+                for line in text.splitlines():
+                    pair = re.split(r" / | · ", line, maxsplit=1)
+                    if len(pair) == 2 and re.search(japanese, line):
+                        self.assertNotRegex(pair[0], japanese, line)
+                        self.assertRegex(pair[1], japanese, line)
+                # 注意書きと各フォーム固有の説明は英語の段落から始める。
+                for block in text.split("      value: |\n")[1:]:
+                    body = block.partition("\n  - type: ")[0]
+                    self.assertRegex(body, r"^\s*(?:\*\*)?[A-Za-z]")
+                    self.assertRegex(body, japanese)
+
     def test_issue_forms_share_the_posting_notice_and_mandatory_confirmation(self):
         forms = ROOT / ".github" / "ISSUE_TEMPLATE"
         config = (forms / "config.yml").read_text(encoding="utf-8")

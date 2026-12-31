@@ -1,6 +1,6 @@
 # Managed repositories and how they connect
 
-[日本語](repositories.md) · [README](../README.md) · [Roadmap](roadmap.en.md) · [Integration specification](../SPEC.en.md)
+[README](../README.md) · [Roadmap](roadmap.en.md) · [Integration specification](../SPEC.en.md) · [日本語](repositories.md)
 
 This inventory reflects the branches tracked in the [manifest](../manifest.toml) on 2026-12-30. The project documents describe current work. The [baseline](#distance-from-the-current-lock) lists the specific revisions that kirima-meta recorded. [Previous surveys and baseline history](history.en.md)
 

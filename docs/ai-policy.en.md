@@ -1,6 +1,6 @@
 # Adopting the shared AI policy
 
-[日本語](ai-policy.md) · [Shared policy](../AI_POLICY.md) · [Inventory](repositories.en.md) · [Roadmap](roadmap.en.md)
+[Shared policy](../AI_POLICY.md) · [Inventory](repositories.en.md) · [Roadmap](roadmap.en.md) · [日本語](ai-policy.md)
 
 ## Adoption and updates
 
@@ -23,6 +23,8 @@ The [shared rules](../AI_POLICY.md#commercial-simulators-and-other-commercial-pr
 ## Issue forms
 
 Following [kirimasim's forms](https://github.com/kurochan001/kirimasim/tree/0c10ab72f9d03553cd59eb2b61cbed2992a54ba7/.github/ISSUE_TEMPLATE), disable blank issues and start each form with the same bilingual notice and mandatory confirmation. Contributors confirm that they will also exclude commercial output and diagnostics from comments and attachments. [Report vulnerabilities privately](../SECURITY.en.md).
+
+Put English first and Japanese second in forms and contact links. Separate short labels with a slash, as in “Before posting / 投稿前の確認”. Use separate paragraphs for longer notices.
 
 | Purpose | Information requested |
 |---|---|

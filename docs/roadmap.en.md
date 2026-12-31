@@ -1,6 +1,6 @@
 # kirima-meta roadmap
 
-[日本語](roadmap.md) · [README](../README.md) · [Managed repositories](repositories.en.md) · [Integration specification](../SPEC.en.md) · [History](history.en.md)
+[README](../README.md) · [Managed repositories](repositories.en.md) · [Integration specification](../SPEC.en.md) · [History](history.en.md) · [日本語](roadmap.md)
 
 This is the plan as of 2026-12-30. [SPEC section 12](../SPEC.en.md#12-phased-roadmap) defines the phases and their exit criteria. This page gives the order of work and what each item needs first. It makes no commitment to dates. The Japanese page is the source of record.
 

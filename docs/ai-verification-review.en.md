@@ -1,6 +1,6 @@
 # How much verification can we entrust to AI in the kirima suite?
 
-[日本語](ai-verification-review.md) · [README](../README.md) · [Roadmap](roadmap.en.md)
+[README](../README.md) · [Roadmap](roadmap.en.md) · [日本語](ai-verification-review.md)
 
 **2026-12-30 · Design review and proposal, pending approval**
 

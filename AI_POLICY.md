@@ -1,6 +1,6 @@
 # Developing and reviewing with AI
 
-[日本語](AI_POLICY.ja.md) · [Adoption guide](docs/ai-policy.en.md) · [Security](SECURITY.en.md)
+[Adoption guide](docs/ai-policy.en.md) · [Security](SECURITY.en.md) · [日本語](AI_POLICY.ja.md)
 
 **Version 1.1 · 2026-12-30** · This English text is the reference for the shared policy. The Japanese text is its translation.
 

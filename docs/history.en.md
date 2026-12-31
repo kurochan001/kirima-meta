@@ -1,6 +1,6 @@
 # kirima-meta history
 
-[日本語](history.md) · [Current README](../README.md) · [User guide](usage.en.md) · [Roadmap](roadmap.en.md)
+[Current README](../README.md) · [User guide](usage.en.md) · [Roadmap](roadmap.en.md) · [日本語](history.md)
 
 This page collects the repository counts, baselines and implementation milestones from earlier READMEs, newest first. Each row links to the README at that point on `main`. Use the [user guide](usage.en.md#getting-started) for current sync instructions.
 
