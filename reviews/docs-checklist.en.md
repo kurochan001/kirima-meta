@@ -33,7 +33,7 @@ Use this checklist for read-only documentation reviews with `mode = "docs-check"
 
 ## AI-assisted work
 
-- Check for requests to run commercial products or citations of their results, including issue forms, attachments, links, anonymized summaries and third-party results. Do not reproduce the material in findings.
+- Check for requests to run commercial simulators or other commercial EDA tools or citations of their results, including issue forms, attachments, links, anonymized summaries and third-party results. Do not reproduce the material in findings.
 - Check the README disclosure, declared policy version, links in both languages and consistency with local and upstream instructions. Distinguish pending adoption from a violation of an adopted rule.
 
 ## Finding severity

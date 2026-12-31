@@ -11,22 +11,22 @@ kirima-meta and the tracked branches of all 21 projects use shared policy 1.1. P
 3. Disclose AI use and link to the local policy from the README in each available language. Connect agent and contributor instructions. Preserve upstream files in forks and explain local obligations separately.
 4. Have a person review the exact changes to agent instructions and CI. Use the project's own integration process. Check the new commit range and run the project's existing tests. Record the adopted revision and CI result when the tracked branch actually contains them.
 
-## Commercial products in version 1.1
+## Commercial EDA tools covered by version 1.1
 
-The [shared rules](../AI_POLICY.md#commercial-simulators-and-other-commercial-programs) extend [kirimasim's development policy](https://github.com/kurochan001/kirimasim/blob/0c10ab72f9d03553cd59eb2b61cbed2992a54ba7/docs/spec/AI_POLICY.md#L63) and [posting rules](https://github.com/kurochan001/kirimasim/blob/0c10ab72f9d03553cd59eb2b61cbed2992a54ba7/CONTRIBUTING.md) to other commercial programs used for comparison or verification. They also apply to work without AI. Check each repository as follows.
+The [shared rules](../AI_POLICY.md#use-of-commercial-simulators-and-other-commercial-eda-tools) extend [kirimasim's development policy](https://github.com/kurochan001/kirimasim/blob/0c10ab72f9d03553cd59eb2b61cbed2992a54ba7/docs/spec/AI_POLICY.md#L63) and [posting rules](https://github.com/kurochan001/kirimasim/blob/0c10ab72f9d03553cd59eb2b61cbed2992a54ba7/CONTRIBUTING.md) to commercial simulators and other commercial EDA tools used for development, investigation, comparison or verification within this project. They also apply to work without AI. Check each repository as follows.
 
 - State the prohibitions on running, comparing, requesting runs, inspecting internals, reverse engineering and using output in both policies. Keep stricter local rules and upstream contribution terms.
 - Explain in the README, contributor and agent guidance and issue forms that third-party results, anonymized excerpts, attachments and links are also excluded. Identify rules specific to fork changes.
-- Check the origin of database records, test expectations, benchmarks, fixtures and AI inputs. Exclude results of unknown origin. Follow the [handling procedure](../SECURITY.en.md#handling-incoming-commercial-output) if such material arrives.
+- Check the origin of database records, test expectations, benchmarks, fixtures and AI inputs. Exclude results of unknown origin. Follow the [handling procedure](../SECURITY.en.md#handling-output-from-commercial-eda-tools) if such material arrives.
 - CI checks the heading and wording of the restrictions in both languages. A person checks the tools used and the origin of evidence. Record the adopted revision and results in [#22](https://github.com/kurochan001/kirima-meta/issues/22).
 
-### Use of commercial simulators and other commercial programs
+### Use of commercial simulators and other commercial EDA tools
 
 Commercial software licenses may restrict reverse engineering, use of a product to develop competing products, and publication of comparisons and evaluation results.
 
 To avoid license violations, keep development independent and make verification reproducible, this project prohibits the following activities regardless of the license terms of any individual product.
 
-- Running commercial simulators or other commercial programs for comparison or verification
+- Running commercial simulators or other commercial electronic design automation (EDA) tools for the purpose of development, investigation, comparison, or verification within this project
 - Comparing behavior, performance or results with those of these products
 - Reverse engineering these products or investigating how they work internally
 - Asking a third party to perform any of the above activities
@@ -38,7 +38,7 @@ Base implementation and verification on published standards and specifications, 
 
 ## Issue forms
 
-Following [kirimasim's forms](https://github.com/kurochan001/kirimasim/tree/0c10ab72f9d03553cd59eb2b61cbed2992a54ba7/.github/ISSUE_TEMPLATE), disable blank issues and start each form with the same bilingual notice and mandatory confirmation. Contributors confirm that they will also exclude commercial output and diagnostics from comments and attachments. [Report vulnerabilities privately](../SECURITY.en.md).
+Following [kirimasim's forms](https://github.com/kurochan001/kirimasim/tree/0c10ab72f9d03553cd59eb2b61cbed2992a54ba7/.github/ISSUE_TEMPLATE), disable blank issues and start each form with the same bilingual notice and mandatory confirmation. Contributors confirm that they will also exclude output and diagnostics from covered tools from comments and attachments. [Report vulnerabilities privately](../SECURITY.en.md).
 
 Put English first and Japanese second in forms and contact links. Separate short labels with a slash, as in “Before posting / 投稿前の確認”. Use separate paragraphs for longer notices.
 
@@ -58,7 +58,7 @@ In [Managed repository status](../README.md#managed-repository-status), **🟢 P
 | Scope | What the automated check covers | What people need to verify |
 |---|---|---|
 | Policy documents | Both language versions identify shared policy 1.1 and link to each other and the shared policy. The README and AGENTS.md reference the local policy. | The translations agree and project rules and exceptions are appropriate. |
-| Commercial simulators and other commercial programs | Both documents include the required wording prohibiting runs, comparisons, requests for others to run products, reverse engineering, internal inspection and use of output or diagnostics. | Which tools were used, where source code and test data came from, and whether any prohibited output was used. |
+| Commercial simulators and other commercial EDA tools | Both documents include the required wording prohibiting runs, comparisons, requests for others to run products, reverse engineering, internal inspection and use of output or diagnostics. | Which tools were used, where source code and test data came from, and whether any prohibited output was used. |
 | New commits in the push | The checker flags malformed or duplicate `Assisted-by` trailers and known AI identities listed as co-authors, approvers, reviewers or signatories. | AI assistance was disclosed accurately and any claimed human review or approval took place. |
 
 **A commit can pass without an `Assisted-by` trailer.** People who worked without AI can omit it. When AI helped, record the tool and model, for example `Assisted-by: Codex:GPT-6`. The check cannot detect undisclosed AI use or establish compliance with the entire policy.

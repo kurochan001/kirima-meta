@@ -42,7 +42,7 @@ Use this checklist for read-only code reviews with `mode = "review"`. Cite the r
 
 ## AI-assisted work
 
-- Check the tools used and the sources of expected results. Flag reliance on running, inspecting or reverse engineering commercial products, or using their output, including third-party results and summaries.
+- Check the tools used and the sources of expected results. Flag reliance on running, inspecting or reverse engineering commercial simulators or other commercial EDA tools, or using their output, including third-party results and summaries.
 - Check whether changes to existing expectations are justified separately from implementation. Verify the basis for new tests. Do not infer human approval or AI use from missing trailers.
 
 ## Finding severity
