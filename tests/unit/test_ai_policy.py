@@ -14,6 +14,27 @@ from lib.manifest import load_manifest
 
 
 class PolicyFilesTest(unittest.TestCase):
+    def test_commercial_policy_explains_why_in_both_languages(self):
+        reasons = {
+            "": ("avoid license violations", "keep development independent", "make verification reproducible"),
+            ".ja": ("ライセンス契約への抵触を避け", "開発の独立性", "検証の再現性"),
+        }
+        for suffix, terms in reasons.items():
+            policy = (ROOT / f"AI_POLICY{suffix}.md").read_text(encoding="utf-8")
+            section = policy.split(COMMERCIAL_RULES[suffix][0], 1)[1].split("\n## ", 1)[0]
+            readme = (ROOT / f"README{suffix}.md").read_text(encoding="utf-8")
+            for term in terms:
+                with self.subTest(suffix=suffix, term=term):
+                    self.assertIn(term, section)
+                    self.assertIn(term, readme)
+            for form in (ROOT / ".github" / "ISSUE_TEMPLATE").glob("*.yml"):
+                if form.name == "config.yml":
+                    continue
+                notice = form.read_text(encoding="utf-8").split("\n  - type: ")[1]
+                with self.subTest(suffix=suffix, form=form.name):
+                    for term in terms:
+                        self.assertIn(term, notice)
+
     def test_bilingual_issue_forms_and_contact_links_put_english_first(self):
         forms = ROOT / ".github" / "ISSUE_TEMPLATE"
         japanese = r"[ぁ-ヿ一-龥]"

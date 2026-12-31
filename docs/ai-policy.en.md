@@ -15,6 +15,7 @@ kirima-meta and the tracked branches of all 21 projects use shared policy 1.1. P
 
 The [shared rules](../AI_POLICY.md#commercial-simulators-and-other-commercial-programs) extend [kirimasim's development policy](https://github.com/kurochan001/kirimasim/blob/0c10ab72f9d03553cd59eb2b61cbed2992a54ba7/docs/spec/AI_POLICY.md#L63) and [posting rules](https://github.com/kurochan001/kirimasim/blob/0c10ab72f9d03553cd59eb2b61cbed2992a54ba7/CONTRIBUTING.md) to other commercial programs used for comparison or verification. They also apply to work without AI. Check each repository as follows.
 
+- Explain in the English policy and its Japanese translation that restrictions vary across commercial licenses. We apply the same project rules regardless of individual license terms to avoid license violations, keep development independent and make verification reproducible.
 - State the prohibitions on running, comparing, requesting runs, inspecting internals, reverse engineering and using output in both policies. Keep stricter local rules and upstream contribution terms.
 - Explain in the README, contributor and agent guidance and issue forms that third-party results, anonymized excerpts, attachments and links are also excluded. Identify rules specific to fork changes.
 - Check the origin of database records, test expectations, benchmarks, fixtures and AI inputs. Exclude results of unknown origin. Follow the [handling procedure](../SECURITY.en.md#handling-incoming-commercial-output) if such material arrives.

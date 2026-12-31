@@ -13,7 +13,11 @@ kirima-meta coordinates **21 repositories** for SystemVerilog, SPICE, UVM, forma
 
 We use AI to help write and review code, tests and documentation. People make specification and acceptance decisions. [AI policy](AI_POLICY.md) · [Policy 1.1 and CI across the 21 projects](docs/ai-policy.en.md)
 
-Our verification and comparison work excludes commercial simulators and other commercial programs. We do not run them, reverse engineer them or use their output. Report problems with clause references and your own reproducer. Exclude third-party results and anonymized summaries from these products. [Choose an issue form](https://github.com/kurochan001/kirima-meta/issues/new/choose) · [Reporting rules](AI_POLICY.md#commercial-simulators-and-other-commercial-programs)
+Do not run or compare commercial simulators or other commercial programs used to investigate behavior, compare results or verify a design or implementation. Do not reverse engineer these products, inspect their internals or ask others to perform any of these activities.
+
+Do not use or post their output or diagnostics, including third-party results, anonymized excerpts and summaries. Do not share this material through attachments or external links. This policy helps us avoid license violations, keep development independent and make verification reproducible.
+
+Cite the relevant clause and provide your own minimal example. [Choose an issue form](https://github.com/kurochan001/kirima-meta/issues/new/choose) · [Reporting rules](AI_POLICY.md#commercial-simulators-and-other-commercial-programs)
 
 ## Current status
 
