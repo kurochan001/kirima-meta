@@ -15,11 +15,26 @@ kirima-meta and the tracked branches of all 21 projects use shared policy 1.1. P
 
 The [shared rules](../AI_POLICY.md#commercial-simulators-and-other-commercial-programs) extend [kirimasim's development policy](https://github.com/kurochan001/kirimasim/blob/0c10ab72f9d03553cd59eb2b61cbed2992a54ba7/docs/spec/AI_POLICY.md#L63) and [posting rules](https://github.com/kurochan001/kirimasim/blob/0c10ab72f9d03553cd59eb2b61cbed2992a54ba7/CONTRIBUTING.md) to other commercial programs used for comparison or verification. They also apply to work without AI. Check each repository as follows.
 
-- Explain in the English policy and its Japanese translation that restrictions vary across commercial licenses. We apply the same project rules regardless of individual license terms to avoid license violations, keep development independent and make verification reproducible.
 - State the prohibitions on running, comparing, requesting runs, inspecting internals, reverse engineering and using output in both policies. Keep stricter local rules and upstream contribution terms.
 - Explain in the README, contributor and agent guidance and issue forms that third-party results, anonymized excerpts, attachments and links are also excluded. Identify rules specific to fork changes.
 - Check the origin of database records, test expectations, benchmarks, fixtures and AI inputs. Exclude results of unknown origin. Follow the [handling procedure](../SECURITY.en.md#handling-incoming-commercial-output) if such material arrives.
 - CI checks the heading and wording of the restrictions in both languages. A person checks the tools used and the origin of evidence. Record the adopted revision and results in [#22](https://github.com/kurochan001/kirima-meta/issues/22).
+
+### Use of commercial simulators and other commercial programs
+
+Commercial software licenses may restrict reverse engineering, use of a product to develop competing products, and publication of comparisons and evaluation results.
+
+To avoid license violations, keep development independent and make verification reproducible, this project prohibits the following activities regardless of the license terms of any individual product.
+
+- Running commercial simulators or other commercial programs for comparison or verification
+- Comparing behavior, performance or results with those of these products
+- Reverse engineering these products or investigating how they work internally
+- Asking a third party to perform any of the above activities
+- Using or posting output or diagnostics from these products
+
+This prohibition also covers third-party results, anonymized excerpts and summaries. Sharing this material through file attachments or external links is also prohibited.
+
+Base implementation and verification on published standards and specifications, minimal examples you create to reproduce the behavior, analytical solutions, independent reference models and open-source tools approved by the project.
 
 ## Issue forms
 
