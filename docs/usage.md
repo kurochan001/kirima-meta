@@ -6,7 +6,7 @@
 
 ## 必要なもの
 
-- Python 3.11 以上と標準ライブラリ（管理 CLI 用）。結合試験の依存は[テスト](#テスト)を参照
+- Python 3.12 以上と標準ライブラリ（管理 CLI 用）。結合試験の依存は[テスト](#テスト)を参照
 - Git
 - CMake（`build = "cmake"` のリポジトリをビルドする場合）
 - Claude Code または Codex CLI（読み取り専用レビューを本実行する場合）
@@ -75,7 +75,7 @@ python3 scripts/meta.py pins --repo kirimasim-ams --json
 - 基準版との差は [lock](../manifest.lock.json) のコミットから追従先までの追加件数です。基準版側にしかないコミットは負の件数で併記します。基準版の更新や動作確認は行いません。
 - 取得に失敗した行は ⚠️ と前回値（初回は `?`）を表示し、合計から除きます。全件失敗時は README を維持してエラー終了します。ほかのリポジトリへの書き込みはありません。
 
-手元では認証済みの GitHub CLI と Python 3.11 以上で `python3 scripts/update_repository_status.py` を実行できます。スクリプトは日英 README だけを更新します。コミットと push はワークフロー内で行います。
+手元では認証済みの GitHub CLI と Python 3.12 以上で `python3 scripts/update_repository_status.py` を実行できます。スクリプトは日英 README だけを更新します。コミットと push はワークフロー内で行います。
 
 ## 定期レビューの使い方
 
@@ -122,7 +122,7 @@ Codex CLI は ChatGPT ログインを使います。通常の Codex 環境に `r
 
 ## テスト
 
-[単体テストの CI](../.github/workflows/unit.yml) は PR と `main` への push で実行します。Linux では Python 3.11、macOS では 3.14 を使います。手元では次のコマンドで実行できます。
+[単体テストの CI](../.github/workflows/unit.yml) は PR と `main` への push で実行します。Linux では Python 3.12、macOS では 3.14 を使います。手元では次のコマンドで実行できます。
 
 ```bash
 python3 -m unittest discover -s tests/unit

@@ -10,6 +10,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote, urlencode
 
+if sys.version_info < (3, 12):
+    sys.stderr.write("Python 3.12 以上が必要です\n")
+    sys.exit(50)
+
 from lib import exitcodes
 from lib.manifest import Repo, load_lock, load_manifest
 

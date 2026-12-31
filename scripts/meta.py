@@ -10,14 +10,14 @@
   lock --baseline   初回の基準を「未検証」として manifest.lock.json に記録
 
 Phase 2 以降: verify、lock --verified-run、cleanup、ssh ノードでの sync / build
-Python 3.11 以上の標準ライブラリだけで動く。
+Python 3.12 以上の標準ライブラリだけで動く。
 """
 from __future__ import annotations
 
 import sys
 
-if sys.version_info < (3, 11):
-    sys.stderr.write("meta.py には Python 3.11 以上が必要です\n")
+if sys.version_info < (3, 12):
+    sys.stderr.write("meta.py には Python 3.12 以上が必要です\n")
     sys.exit(50)
 
 import argparse  # noqa: E402
@@ -206,10 +206,10 @@ def evaluate_probe(node: Node, result: dict[str, Any]) -> list[Finding]:
         findings.append(("OK", f"プラットフォーム {actual}"))
 
     py = result.get("python", {})
-    if tuple(py.get("version_info", [0])) >= (3, 11):
+    if tuple(py.get("version_info", [0])) >= (3, 12):
         findings.append(("OK", f"Python {py.get('version')}"))
     else:
-        findings.append(("ERROR", f"Python {py.get('version')}（3.11 以上が必要）"))
+        findings.append(("ERROR", f"Python {py.get('version')}（3.12 以上が必要）"))
 
     def tool_line(name: str) -> str:
         info = tools.get(name, {})

@@ -6,7 +6,7 @@ Run the commands from the root of kirima-meta unless indicated otherwise. Check 
 
 ## Requirements
 
-- Python 3.11 or later and its standard library for the management CLI. See [Tests](#tests) for integration dependencies.
+- Python 3.12 or later and its standard library for the management CLI. See [Tests](#tests) for integration dependencies.
 - Git
 - CMake when building a repository with `build = "cmake"`
 - Claude Code or Codex CLI when running a read-only review
@@ -75,7 +75,7 @@ Each entry shows a match (`match`), a different revision (`different`), a tracke
 - The baseline column counts commits ahead of the [lock](../manifest.lock.json). Commits unique to the baseline appear as a negative count. The workflow leaves the baseline unchanged and does not verify compatibility.
 - When a lookup fails, the row shows ⚠️ with its previous values or `?` on the first run. Totals exclude these rows. If all lookups fail, the workflow reports an error and preserves both READMEs. It writes only to kirima-meta.
 
-To refresh locally, run `python3 scripts/update_repository_status.py` with Python 3.11 or later and an authenticated GitHub CLI. The script updates both READMEs. Only the workflow commits and pushes.
+To refresh locally, run `python3 scripts/update_repository_status.py` with Python 3.12 or later and an authenticated GitHub CLI. The script updates both READMEs. Only the workflow commits and pushes.
 
 ## Running periodic reviews
 
@@ -122,7 +122,7 @@ Check the [security guidance](../SECURITY.en.md) and use subscription sign-in. I
 
 ## Tests
 
-[Unit test CI](../.github/workflows/unit.yml) runs on PRs and pushes to `main` with Python 3.11 on Linux and 3.14 on macOS. Run the same tests locally with the following command.
+[Unit test CI](../.github/workflows/unit.yml) runs on PRs and pushes to `main` with Python 3.12 on Linux and 3.14 on macOS. Run the same tests locally with the following command.
 
 ```bash
 python3 -m unittest discover -s tests/unit

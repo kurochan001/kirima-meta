@@ -13,8 +13,8 @@ from __future__ import annotations
 
 import sys
 
-if sys.version_info < (3, 11):
-    sys.stderr.write("dispatch.py には Python 3.11 以上が必要です\n")
+if sys.version_info < (3, 12):
+    sys.stderr.write("dispatch.py には Python 3.12 以上が必要です\n")
     sys.exit(50)
 
 import argparse  # noqa: E402

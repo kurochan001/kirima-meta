@@ -15,8 +15,11 @@ dispatch.py から呼ばれ、次の順に処理する:
 """
 from __future__ import annotations
 
+import argparse
+import json
 import os
 import shutil
+import string
 import subprocess
 import sys
 import time
@@ -24,23 +27,8 @@ import traceback
 from pathlib import Path
 from typing import Any
 
-if sys.version_info < (3, 11):
-    sys.stderr.write("worker_exec.py には Python 3.11 以上が必要です\n")
-    sys.exit(50)
-
-import argparse  # noqa: E402
-import json  # noqa: E402
-import shutil  # noqa: E402
-import string  # noqa: E402
-import subprocess  # noqa: E402
-import sys  # noqa: E402
-import time  # noqa: E402
-import traceback  # noqa: E402
-from pathlib import Path  # noqa: E402
-from typing import Any  # noqa: E402
-
-if sys.version_info < (3, 11):
-    sys.stderr.write("worker_exec.py には Python 3.11 以上が必要です\n")
+if sys.version_info < (3, 12):
+    sys.stderr.write("worker_exec.py には Python 3.12 以上が必要です\n")
     sys.exit(50)
 
 SCRIPTS_DIR = Path(__file__).resolve().parent

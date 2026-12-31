@@ -4,7 +4,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | 1.26 |
+| 版 | 1.27 |
 | 更新日 | 2026-12-31 |
 | 状態 | ドラフト |
 | 対象 | kirima-meta リポジトリと、その管理対象リポジトリ群 |
@@ -40,6 +40,7 @@
 | 1.23 | 2026-12-30 | 共通 AI 開発方針 1.1 に合わせて、商用製品との比較結果を非公開で保持する例外を廃止。実行・比較・内部調査・出力利用と投稿に関する制限を明記（1.2、4.5、7.4、11） |
 | 1.24 | 2026-12-30 | 管理対象 21 件への共通方針 1.1 とコミット検査の導入を記録し、指示ファイルの整備状況を更新（5.2、12） |
 | 1.25 | 2026-12-30 | GitHub Actions で日英 README の状況表を更新し、未解決 Issue とそのうちの Bug を集計する手順を追加（11） |
+| 1.27 | 2026-12-31 | 管理 CLI と管理対象の Python の最低要件を 3.12 に揃えた。より新しい版を必要とする手順はそのままとする。 |
 | 1.26 | 2026-12-31 | 共通方針の対象を、本プロジェクトの開発・調査・比較・検証に用いる商用シミュレータとその他の商用EDAツールに明確化（1.2、4.5、7.4、11） |
 
 ### 1.2 での主な変更
@@ -504,11 +505,11 @@ kirima-meta には[共通 AI 開発方針](AI_POLICY.ja.md)を適用する。各
 ### 6.4 macOS / Linux 混在環境の対策
 
 - 非対話 SSH の PATH：`nodes.toml` の `env_path` をリモート実行時に明示的に設定し、`/opt/homebrew/bin` やユーザーローカルに入れた各 CLI が見つからない問題を防ぐ。
-- ランナーの移植性：`meta.py`、`dispatch.py`、`worker_exec.py` は Python 3.11 以上の標準ライブラリ（`tomllib`、`json`、`subprocess`、`pathlib`、`concurrent.futures` など）だけで実装し、GNU / BSD のシェルコマンドの差を避ける。acceptance コマンドもシェルを介さずに実行する（9.6）。
+- ランナーの移植性：`meta.py`、`dispatch.py`、`worker_exec.py` は Python 3.12 以上の標準ライブラリ（`tomllib`、`json`、`subprocess`、`pathlib`、`concurrent.futures` など）だけで実装し、GNU / BSD のシェルコマンドの差を避ける。acceptance コマンドもシェルを介さずに実行する（9.6）。
 - ビルドディレクトリ：各ノードのビルド出力先は必ず `build/<os>-<arch>/`（`${BUILD_DIR}`）とし、Mach-O と ELF のバイナリを混在させない。
 - 大文字・小文字の衝突検査：大文字小文字を区別しない APFS で通ったコードが、区別する ext4 で失敗するのを防ぐ。worker_exec の事後検査で、`#include` のパスと実ファイル名の一致、大文字小文字だけが違うファイル名の衝突を調べる。
 - Run の開始前に `meta.py doctor` でノードを点検する。現行の記録先は `runs/doctor/<timestamp>.json` である。SSH ノードには点検用プローブを送る。次の項目には導入予定の検査も含む。
-  - SSH 疎通、Python 3.11 以上、Git / CMake のバージョン
+  - SSH 疎通、Python 3.12 以上、Git / CMake のバージョン
   - `available_backends` に列挙した CLI の存在とバージョン。認証状態の一括点検は Phase 2 の項目である。Codex の ChatGPT ログインは worker が起動直前に点検する
   - agy の `auto` モードと `--sandbox` の実効性（Phase 3）
   - `workspace_root` の配置（6.2 の条件）

@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.26 |
+| Version | 1.27 |
 | Updated | 2026-12-31 |
 | Status | Draft |
 | Scope | kirima-meta and its managed repositories |
@@ -40,6 +40,7 @@ The Japanese specification is the source of record. The roadmap shows which feat
 | 1.23 | 2026-12-30 | Adopted AI policy 1.1. Removed the private benchmark exception and specified limits on running, comparing, inspecting and using or posting output from commercial products (1.2, 4.5, 7.4, 11) |
 | 1.24 | 2026-12-30 | Recorded policy 1.1 and commit checks across all 21 tracked projects and updated the instruction file inventory (5.2, 12) |
 | 1.25 | 2026-12-30 | Added scheduled updates to both README tables, including counts of open issues and the subset labeled bug (11) |
+| 1.27 | 2026-12-31 | Set Python 3.12 as the minimum for the management CLI and managed repositories. Higher requirements still apply. |
 | 1.26 | 2026-12-31 | Clarified that the policy covers commercial simulators and other commercial EDA tools used for project development, investigation, comparison or verification (1.2, 4.5, 7.4, 11) |
 
 ### Main changes in 1.2
@@ -468,11 +469,11 @@ Include `task_id` in paths so separate tasks within one Run have distinct locati
 ### 6.4 Platform differences
 
 - Set `env_path` from `nodes.toml` for non-interactive SSH so it can find CLI binaries under paths such as `/opt/homebrew/bin` and per-user installations.
-- Use the standard library of Python 3.11 or later for `meta.py`, `dispatch.py`, and `worker_exec.py`. Execute acceptance commands directly without a shell so GNU and BSD shell differences do not affect them (9.6).
+- Use the standard library of Python 3.12 or later for `meta.py`, `dispatch.py`, and `worker_exec.py`. Execute acceptance commands directly without a shell so GNU and BSD shell differences do not affect them (9.6).
 - Separate build outputs by platform under `build/<os>-<arch>/` (`${BUILD_DIR}`) to keep Mach-O and ELF artifacts separate.
 - In post-checks, compare include paths with file names and detect file names that differ only by case. This prevents case-insensitive APFS from masking failures on case-sensitive ext4.
 - Run `meta.py doctor` before a Run. It records results under `runs/doctor/<timestamp>.json` and sends a probe to SSH nodes. The following checklist includes planned checks.
-  - SSH connectivity, Python 3.11 or later, and Git and CMake versions.
+  - SSH connectivity, Python 3.12 or later, and Git and CMake versions.
   - Availability and versions of the CLIs listed in `available_backends`. Bulk authentication checks are in Phase 2. The worker already checks Codex ChatGPT sign-in at startup.
   - Effectiveness of agy's `auto` mode and `--sandbox` (Phase 3).
   - Placement of `workspace_root` under 6.2, removal of `strip_env` variables from the agent environment, and free disk space.

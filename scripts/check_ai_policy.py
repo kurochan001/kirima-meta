@@ -146,4 +146,7 @@ def main(args: list[str]) -> int:
 
 
 if __name__ == "__main__":
+    if sys.version_info < (3, 12):
+        sys.stderr.write("Python 3.12 以上が必要です\n")
+        sys.exit(50)
     sys.exit(main(sys.argv[1:]))

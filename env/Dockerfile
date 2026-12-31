@@ -19,7 +19,7 @@ RUN git clone --depth 1 --branch v13_0 https://github.com/steveicarus/iverilog.g
 
 USER ubuntu
 WORKDIR /home/ubuntu
-RUN python3 -c 'import tomllib' && cmake --version && g++ --version && clang++ --version \
+RUN python3 -c 'import sys, tomllib; sys.exit(0 if sys.version_info >= (3, 12) else "Python 3.12+ required")' && cmake --version && g++ --version && clang++ --version \
     && printf '%s\n' 'module smoke; initial $display("PASS"); endmodule' > smoke.sv \
     && iverilog -g2012 -o smoke.vvp smoke.sv \
     && test "$(vvp smoke.vvp)" = PASS \
