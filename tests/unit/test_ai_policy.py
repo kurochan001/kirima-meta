@@ -32,12 +32,23 @@ COMMERCIAL_POLICY_JA = """### 商用シミュレータおよびその他の商�
 実装や検証の根拠には、公開された規格・仕様、自作の最小再現例、解析解、独立した参照モデル、プロジェクトが認めたオープンソースツールを使用してください。"""
 
 
+TOOLS_JA = "プロジェクトが認めたオープンソースツール"
+TOOLS_EN = "open-source tools approved by the project"
+FORM_ROOT = "https://github.com/kurochan001/kirima-meta/blob/main/docs/"
+
+
+def japanese_notice(directory):
+    return COMMERCIAL_POLICY_JA.replace(
+        TOOLS_JA, f"[{TOOLS_JA}]({directory}OPEN_SOURCE_TOOLS.ja.md)"
+    )
+
+
 class PolicyFilesTest(unittest.TestCase):
     def test_commercial_policy_preserves_japanese_wording(self):
         for name in ("AI_POLICY.ja.md", "README.ja.md", "AGENTS.md", "docs/ai-policy.md"):
             with self.subTest(document=name):
                 text = (ROOT / name).read_text(encoding="utf-8")
-                expected = COMMERCIAL_POLICY_JA
+                expected = japanese_notice("" if name.startswith("docs/") else "docs/")
                 if name == "AI_POLICY.ja.md":
                     expected = expected.replace("### ", "## ", 1)
                 self.assertEqual(text.count(expected), 1)
@@ -48,7 +59,7 @@ class PolicyFilesTest(unittest.TestCase):
             with self.subTest(form=path.name):
                 text = path.read_text(encoding="utf-8")
                 notice = text.split("      value: |\n", 1)[1].split("\n  - type: ", 1)[0]
-                self.assertEqual(dedent(notice).count(COMMERCIAL_POLICY_JA), 1)
+                self.assertEqual(dedent(notice).count(japanese_notice(FORM_ROOT)), 1)
 
     def test_english_scope_matches_the_policy_in_documents_and_forms(self):
         policy = (ROOT / "AI_POLICY.md").read_text(encoding="utf-8")
@@ -60,17 +71,50 @@ class PolicyFilesTest(unittest.TestCase):
             body.splitlines(),
         )
         shared = "#" + heading + "\n" + body
+        tool_link = f"[{TOOLS_EN}](docs/OPEN_SOURCE_TOOLS.md)"
+        self.assertEqual(shared.count(tool_link), 1)
         for name in ("README.md", "docs/ai-policy.en.md"):
+            expected = shared if name == "README.md" else shared.replace(
+                tool_link, f"[{TOOLS_EN}](OPEN_SOURCE_TOOLS.md)"
+            )
             with self.subTest(document=name):
-                self.assertEqual((ROOT / name).read_text(encoding="utf-8").count(shared), 1)
+                self.assertEqual((ROOT / name).read_text(encoding="utf-8").count(expected), 1)
         for path in (ROOT / ".github" / "ISSUE_TEMPLATE").glob("*.yml"):
             if path.name == "config.yml":
                 continue
             with self.subTest(form=path.name):
                 notice = path.read_text(encoding="utf-8").split("      value: |\n", 1)[1]
                 text = dedent(notice.split("\n  - type: ", 1)[0])
-                self.assertEqual(text.count(shared), 1)
-                self.assertLess(text.index(shared), text.index(COMMERCIAL_POLICY_JA))
+                expected = shared.replace(tool_link, f"[{TOOLS_EN}]({FORM_ROOT}OPEN_SOURCE_TOOLS.md)")
+                self.assertEqual(text.count(expected), 1)
+                self.assertLess(text.index(expected), text.index(japanese_notice(FORM_ROOT)))
+
+    def test_readme_navigation_precedes_policy_and_overview(self):
+        for suffix, language, guide, overview in (
+            ("", "[日本語](README.ja.md)", "docs/usage.en.md", "## Project overview"),
+            (".ja", "[English](README.md)", "docs/usage.md", "## プロジェクトの概要"),
+        ):
+            with self.subTest(language=language):
+                text = (ROOT / f"README{suffix}.md").read_text(encoding="utf-8")
+                markers = (
+                    "# kirima-meta", f"](AI_POLICY{suffix}.md)", language, guide, "[![",
+                    "#" + COMMERCIAL_RULES[suffix][0], f"](docs/OPEN_SOURCE_TOOLS{suffix}.md)",
+                    overview,
+                )
+                positions = [text.index(marker) for marker in markers]
+                self.assertEqual(positions, sorted(positions))
+                self.assertEqual(text.count(overview), 1)
+
+    def test_tool_guides_link_to_managed_branches_in_both_languages(self):
+        manifest = load_manifest(ROOT / "manifest.toml")
+        for suffix, other in (("", ".ja"), (".ja", "")):
+            path = ROOT / "docs" / f"OPEN_SOURCE_TOOLS{suffix}.md"
+            text = path.read_text(encoding="utf-8")
+            self.assertIn(f"](OPEN_SOURCE_TOOLS{other}.md)", text)
+            for name, repo in manifest.repos.items():
+                with self.subTest(language=suffix, repository=name):
+                    url = f"{repo.url.removesuffix('.git')}/blob/{repo.branch}/docs/{path.name}"
+                    self.assertEqual(text.count(f"[{name}]({url})"), 1)
 
     def test_commercial_policy_explains_why_in_both_languages(self):
         reasons = {
