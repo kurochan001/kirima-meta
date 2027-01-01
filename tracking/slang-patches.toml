@@ -1,9 +1,10 @@
 # kurochan001/slang の独自パッチ台帳（SPEC.md 4.4、9.5）
 #
 # 正本は kirimasim の docs/notes/slang-patches.md。ここは、その表と
-# フォークの履歴から 2026-12-24 に転記したもの（kirimasim 1a0fe8ab、58 件）。
+# フォークの履歴から 2027-01-01 に転記したもの（基準版 2026.12.3、有効 88 件）。
+# https://github.com/kurochan001/kirimasim/blob/7bcf3120fba1a56af7074f81d958527b20958a60/docs/notes/slang-patches.md#patches-in-the-pin
 # - 基底: 上流 93c005b97e2b1b1898c65fb9f6259ca58bbbde87（2026-12-17 の master）
-# - ピン: kirimasim-93c005b9-5（56f69139b47d1f5de7c266ef33d608c260361f57）
+# - ピン: kirimasim-93c005b9-15（9ab65473c609d8795d266ed3d085b7756dca42c5）
 #
 # id は SLANG-<基底の上流短 SHA>-<kirimasim の台帳の番号>。kirimasim の番号は
 # 基底を替えると付け直されるので、基底を id に含める（SLANG-001 は規則を決める前のもの）。
@@ -660,3 +661,333 @@ status = "local-only"
 upstream_commit = ""
 added_at = "2026-12-22"
 notes = "kirimasim issue #337。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-59"
+commit = "be16379457f51ca36ab0aa10d1c0497dd1f8ab27"
+summary = "§23.2.2.1、23.3.3、23.3.3.5、23.3.3.8。複数の信号を連結したポートの接続を、ポート全体への 1 つの接続として扱う。入力の値は、各信号がビットを受け取る前にポートの幅になる。配列の各インスタンスは自分の部分を受け取り、ポートより狭い接続の端を越えたビットは選ばない。"
+files = ["source/ast/symbols/PortSymbols.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-24"
+notes = "kirimasim issue #352。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-60"
+commit = "fb7324e76b723cfc815ef46615f2281f342e1fe6"
+summary = "§12.6、7.3.2。定数評価で、packed の tagged union の値を、タグのビットとメンバーのビットでパターンと照合する（これまでは内部エラーで停止した）。packed 構造体のフィールドに束縛した名前は、フィールドの符号を保つ。メンバーが 1 つの union のタグ付きの式を定数として扱う。"
+files = ["source/ast/Patterns.cpp", "source/ast/expressions/MiscExpressions.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-24"
+notes = "kirimasim issue #353。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-61"
+commit = "7f81325bba0bc50905d6b10ee357caedf9843637"
+summary = "§16.16。クロッキングブロックの中で宣言したシーケンスとプロパティは、外で宣言したものを、ブロックと同じクロックのときだけ使える。アサーションが使うかどうかによらない。これまでは、設計のアサーションから届く宣言のクロックだけを調べていた。"
+files = ["source/analysis/AnalyzedAssertion.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-24"
+notes = "kirimasim issue #356。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-62"
+commit = "7be3e51508ad7046dea054c790005a9d4c1e3021"
+summary = "§23.6、16.13.5、16.16、16.16.1。1 つの変数の単純名と階層名は、同じ式である。階層名どうしは、もともと等しかった。階層名で書いたクロックを別のクロックとみなし、正しいアサーションを拒否していた。"
+files = ["source/ast/Expression.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-24"
+notes = "kirimasim issue #363。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-63"
+commit = "c50e67ecb8a40bf74b37e7614a2d19b2fe4af24f"
+summary = "§17.3、23.6。チェッカーの配列の要素の中を指す名前に、単独のインスタンスの中を指す名前と同じ診断を出す。名前の検索がクラッシュしていた。"
+files = ["source/ast/Lookup.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-24"
+notes = "kirimasim issue #364。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-64"
+commit = "7e89349c886e73f2eccfa84051f3d6ced18d4841"
+summary = "§16.14.7、17.2、17.3。チェッカーは、既定値が `$inferred_clock` の引数と、自動変数を受けた引数を、内側のチェッカーへ渡せる。どちらも拒否していた。"
+files = ["source/analysis/AnalysisScopeVisitor.h", "source/analysis/ClockInference.cpp", "source/ast/expressions/MiscExpressions.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-24"
+notes = "kirimasim issue #365。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-65"
+commit = "0de79fe02e46aab1e1197f26461aa53818959f76"
+summary = "§16.8、16.8.1。シーケンス、プロパティ、チェッカーは、受け取ったイベントを型のない引数へ渡せる。クロッキングブロックの名前も渡せる。引数を値として扱い、拒否していた。"
+files = ["source/ast/expressions/MiscExpressions.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-24"
+notes = "kirimasim issue #366。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-66"
+commit = "78667e812649242543555cbd3c8105a5edd4a512"
+summary = "§6.6.7、A.2.1.3。ネットタイプの宣言の遅延を、その宣言のすべてのネットに与える。`nt #3 a;` の遅延が失われ、括弧に入れた遅延だけが残っていた。"
+files = ["source/ast/symbols/VariableSymbols.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-25"
+notes = "kirimasim issue #274。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-67"
+commit = "26df1c04ea579be36fb4ec12df0fd22c3fabec29"
+summary = "§A.2.2.3、A.2.4。ネットタイプと遅延を持つネットは、アンパック次元を持て、遅延にパッケージの中の名前を書ける（`nt #2 n[2:0];`、`nt #p::d n;`）。どちらも端子のないゲートとして構文解析し、拒否していた。"
+files = ["source/parsing/Parser.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-25"
+notes = "kirimasim issue #274。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-68"
+commit = "58c55998ee3a0a1ac78cd67c3e18d700197a9c34"
+summary = "§7.8.1。ワイルドカードの添字型を持つ連想配列に対する `find`、`find_first`、`find_last`、`min`、`max`、`unique`、`map` に、添字を返すメソッドと同じ診断を出す。受け付けていた。"
+files = ["source/ast/builtins/ArrayMethods.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-25"
+notes = "kirimasim issue #389。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-69"
+commit = "c20764af4ca84652769ee8de851a957e152c5de1"
+summary = "§10.3.3、10.3.4、A.8.5。構造体のネットのメンバーへの継続的代入に、駆動強度と 3 つまでの遅延を書ける。メンバーを変数とみなし、拒否していた。"
+files = ["source/ast/symbols/MemberSymbols.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-25"
+notes = "kirimasim issue #274。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-70"
+commit = "0e3e7680b35046d5200467d33feecca66182903c"
+summary = "§A.2.1.3、A.2.2.1。ネットの宣言は、データ型の名前の後に遅延を書ける（`wire T #2 w;`、`wire T #(2) w;`）。`#` をクラスのパラメータの始まりとみなし、前者は構文エラー、後者は `T` のパラメータになっていた。"
+files = ["include/slang/parsing/Parser.h", "source/parsing/Parser.cpp", "source/parsing/Parser_expressions.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-25"
+notes = "kirimasim issue #274。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-71"
+commit = "dd1a0924f3b595ed82b01cd6d26920b94a2396ce"
+summary = "§6.6.8、§23.3.3.7.1。構造体のネットのメンバーはネットの一部なので、`interconnect` のポートに接続できる（`p u(n.a);`）。どのメンバーも変数のものとみなしていた。"
+files = ["source/analysis/DriverTracker.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-25"
+notes = "kirimasim issue #394。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-72"
+commit = "52a40acc397904d48f53f2787dcf60c06d10c396"
+summary = "§6.19.4、§11.5.1。列挙型は基底の型の範囲を持つ。`logic [7:4]` を基底とする列挙型では、ビット 7 が先頭である。範囲がいつも `[3:0]` だったので、正しい選択が範囲外になり、ほかの選択は別のビットを読んでいた。"
+files = ["source/ast/types/AllTypes.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-27"
+notes = "kirimasim issue #406。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-73"
+commit = "c4c8de4f1ee9d0ab65cd89abad4d9f49848830f1"
+summary = "§19.6.1.3、§20.6.2。`$bits(CrossValType)` は、クロスの項目の幅の合計である。0 になっていた。"
+files = ["source/ast/symbols/SymbolBuilders.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-27"
+notes = "kirimasim issue #407。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-74"
+commit = "10da52f202f813cfb90ab4ac981f0dc5c15322ff"
+summary = "§16.4、§16.11、§7.10.2。`q.push_back(x)` などの組み込みの void メソッドは、マッチ項目にも、遅延アサーションのアクションにも書ける。その対象のオブジェクトを出力引数とみなしていた。"
+files = ["source/ast/expressions/AssertionExpr.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-27"
+notes = "kirimasim issue #408。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-75"
+commit = "96da12e5c76ee85469860e8693c491436727693e"
+summary = "§13.5.3、§19.8.1。`sample` の既定の引数に書いた名前は、カバーグループを宣言した場所で探す。カバーグループの外側のスコープが決まる前に束縛していたので、モジュールの名前が未宣言になっていた。"
+files = ["include/slang/ast/symbols/VariableSymbols.h", "source/ast/symbols/SymbolBuilders.cpp", "source/ast/symbols/VariableSymbols.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-27"
+notes = "kirimasim issue #408。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-76"
+commit = "db1333a28ecefe80b0082769ca392a95f841bdcc"
+summary = "§23.2.2.1、§A.1.3、§A.8.4。ポート式は `.a(v[1][3])` のように選択を複数持てる。1 つしか構文解析していなかった。構文ノードにはメンバーが 1 つ増え、ほかのメンバーは変わらない。"
+files = ["scripts/syntax.txt", "source/ast/symbols/PortSymbols.cpp", "source/parsing/Parser.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-27"
+notes = "kirimasim issue #408。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-77"
+commit = "7b9e976106f978edb79d3e46293c998370a80225"
+summary = "§7.9.11、§10.9。連想配列の既定値は要素の型の値なので、そこに書いた代入パターンはその型を持つ。固定サイズの配列の既定値と同じように、構造体のメンバーごとに当てはめていた。"
+files = ["source/ast/expressions/AssignmentExpressions.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-27"
+notes = "kirimasim issue #408。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-78"
+commit = "06a4d39cd0c226bcc41f604c7eb9aa2f5064c4ab"
+summary = "§9.4、§A.2.2.3、§A.6.5。値が名前の遅延の後に、別の遅延を書ける（`#D #3 x = 1;`）。2 つ目の `#` をクラスのパラメータの始まりとみなし、構文エラーにしていた。"
+files = ["include/slang/parsing/Parser.h", "source/parsing/Parser_expressions.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-27"
+notes = "kirimasim issue #408。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-79"
+commit = "fb260a86c2ed4f496b68a028ddaedd6a0220b91a"
+summary = "§10.6、§25.5、§25.9。`force`、`release`、`assign`、`deassign` は、ほかの手続き文と同じく、仮想インターフェースの要素を対象にできる。modport のポートは、つながる先として調べる。どちらも拒んでいたか、変数そのものならエラーになる対象を受け付けていた。"
+files = ["include/slang/ast/ASTContext.h", "source/ast/Lookup.cpp", "source/ast/expressions/AssignmentExpressions.cpp", "source/ast/expressions/MiscExpressions.cpp", "source/ast/expressions/SelectExpressions.cpp", "source/ast/statements/MiscStatements.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-27"
+notes = "kirimasim issue #408。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-80"
+commit = "a6f3e2fac333b3ce15816b06e5aedc22e2e086df"
+summary = "§25.7、§25.9。仮想インターフェースの型を表す本体はインスタンスではないので、その `extern` メソッドを定義するモジュールは要らない。インスタンスのメソッドをモジュールが定義していても、そのインターフェースの仮想インターフェースがある設計を拒んでいた。"
+files = ["source/ast/Compilation.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-27"
+notes = "kirimasim issue #248。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-81"
+commit = "9c7b9119cfa3d065a96b730700849555fff96836"
+summary = "§23.9、§25.7、§A.4.2。generate ブロックの中の `task ポート.名前` は、外側のモジュールのインターフェースポートを指す。ブロックの中だけを探し、定義を拒んでいた。"
+files = ["source/ast/symbols/SubroutineSymbols.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-27"
+notes = "kirimasim issue #248。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-82"
+commit = "cc16b1e3680450fe2ce913c9d0f68bb42e0cd32d"
+summary = "§21.2.1.6、§25.7.4。モジュールがインターフェースのメソッドに与える定義の完全名には、`top.mem.port.name` のようにインターフェースポートが入る。ポートが抜け、`%m` がタスクのものではない名前を出していた。"
+files = ["source/ast/Symbol.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-27"
+notes = "kirimasim issue #248。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-83"
+commit = "cf72559cf224aee785ad1900a3d859a46a77d6f9"
+summary = "§5.7.2。実数リテラルは倍精度の数で、非正規化数も含む。C ライブラリはこれにも `ERANGE` を設定することがあり、大きすぎると報告するか、アサーション付きのビルドを止めていた。"
+files = ["source/parsing/Lexer.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-27"
+notes = "kirimasim issue #424。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-84"
+commit = "db41da87efefa0264d5b095aa8d247709690d3b6"
+summary = "§16.10、§A.8.5。マッチ項目の代入先は `variable_lvalue` で、構造体のメンバーを含む。ローカル変数かどうかの検査がメンバー自体を見ていたので、どれも拒否していた。"
+files = ["source/ast/expressions/AssertionExpr.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-27"
+notes = "kirimasim issue #427。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-85"
+commit = "961cc2682b3811f9945a12b5e6c3171bf272443c"
+summary = "§8.9、§11.4.14.1。ストリームに入るのはオブジェクトのデータメンバーで、静的なプロパティはクラスのもの。静的なものも数えていたので、`$bits` が大きすぎ、合法なキャストとストリームを拒否していた。"
+files = ["source/ast/Bitstream.cpp", "source/ast/expressions/OperatorExpressions.cpp", "source/ast/symbols/ClassSymbols.cpp", "source/ast/types/Type.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-27"
+notes = "kirimasim issue #428。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-86"
+commit = "03ba71723e28c2addb445f2fe2e202a8455275a1"
+summary = "§11.4.14.1、§11.4.14.4。null のハンドルは飛ばすので、ハンドルの範囲の大きさはコンパイル時には分からない。どのハンドルもオブジェクトとして数えていた。大きさの決まらないメンバーを持つクラスは、`with` の前に置くと拒否していた。"
+files = ["source/ast/Bitstream.cpp", "source/ast/expressions/OperatorExpressions.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-27"
+notes = "kirimasim issue #429。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-87"
+commit = "16e4708ccb816c372e43e910c1d806a0f6599636"
+summary = "§3.12.1、§26.3、§33.3.1.1。ソースファイルの順には意味がある。名前は使う前に宣言し、1 つのライブラリに同じセルが 2 つあれば最後のものを使う。ワイルドカードのファイルは、ホストによって違うディレクトリの順に並んでいた。"
+files = ["source/text/Glob.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-28"
+notes = "kirimasim issue #449。上流への報告は保留中"
+
+[[patch]]
+id = "SLANG-93c005b9-88"
+commit = "9ab65473c609d8795d266ed3d085b7756dca42c5"
+summary = "§33.3.1.1。2 つのライブラリが同じ順位で名指すファイルはエラー。1 つのライブラリが 2 度名指すファイルも、同じエラーになっていた。"
+files = ["source/driver/SourceLoader.cpp"]
+upstream_pr = ""
+status = "local-only"
+upstream_commit = ""
+added_at = "2026-12-28"
+notes = "kirimasim issue #231。上流への報告は保留中"

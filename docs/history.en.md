@@ -52,7 +52,7 @@ The new baseline added DDR, updated nine revisions and kept nine unchanged. Both
 
 ## Versions in earlier surveys
 
-The inventory on 2026-12-24 listed 58 patches at slang tag `kirimasim-93c005b9-5`, kirimasim 0.7.2 in its changelog with `v0.7.1` as the latest tag at the time, and kirimaspice `v0.0.1`. The [patch register](../tracking/slang-patches.toml) reflects that snapshot. See [managed repositories](repositories.en.md#repositories) for current versions.
+The inventory on 2026-12-24 listed 58 patches at slang tag `kirimasim-93c005b9-5`, kirimasim 0.7.2 in its changelog with `v0.7.1` as the latest tag at the time, and kirimaspice `v0.0.1`. Compare the [register at that date](https://github.com/kurochan001/kirima-meta/blob/60572ae3b4ff7cab9acaae3989237158ca450557/tracking/slang-patches.toml) with the [current patch register](../tracking/slang-patches.toml). See [managed repositories](repositories.en.md#repositories) for current versions.
 
 ## Text updated in other repositories
 

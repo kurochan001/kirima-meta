@@ -52,7 +52,7 @@ DDR が 1 件加わり、既存の 9 件が更新され、9 件は同じ版を�
 
 ## 以前の調査で参照した版
 
-2026-12-24 の一覧には、当時の slang フォーク `kirimasim-93c005b9-5` の 58 パッチ、kirimasim の変更履歴の 0.7.2 と当時の最新タグ `v0.7.1`、kirimaspice `v0.0.1` を記載していました。[パッチ台帳](../tracking/slang-patches.toml)はこの時点の転記です。新しい版は[リポジトリ一覧](repositories.md#一覧)で確認してください。
+2026-12-24 の一覧には、当時の slang フォーク `kirimasim-93c005b9-5` の 58 パッチ、kirimasim の変更履歴の 0.7.2 と当時の最新タグ `v0.7.1`、kirimaspice `v0.0.1` を記載していました。[当時のパッチ台帳](https://github.com/kurochan001/kirima-meta/blob/60572ae3b4ff7cab9acaae3989237158ca450557/tracking/slang-patches.toml)と[現在の台帳](../tracking/slang-patches.toml)で追加分を確認できます。新しい版は[リポジトリ一覧](repositories.md#一覧)で確認してください。
 
 ## 各リポジトリの記述の更新
 
