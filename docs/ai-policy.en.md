@@ -11,6 +11,8 @@ kirima-meta and the tracked branches of all 21 projects use shared policy 1.1. P
 3. Disclose AI use and link to the local policy from the README in each available language. Connect agent and contributor instructions. Preserve upstream files in forks and explain local obligations separately.
 4. Have a person review the exact changes to agent instructions and CI. Use the project's own integration process. Check the new commit range and run the project's existing tests. Record the adopted revision and CI result when the tracked branch actually contains them.
 
+Maintain a bilingual [tool list](OPEN_SOURCE_TOOLS.md) for each project. Distinguish evidence for expected values from execution, display, build and test uses. Link each use to its conditions and source. Order the README by AI disclosure, language switch, documentation, badges, commercial EDA policy and overview. Use relative links from the policy text in documents and absolute URLs with the tracked branch in issue forms.
+
 ## Commercial EDA tools covered by version 1.1
 
 The [shared rules](../AI_POLICY.md#use-of-commercial-simulators-and-other-commercial-eda-tools) extend [kirimasim's development policy](https://github.com/kurochan001/kirimasim/blob/0c10ab72f9d03553cd59eb2b61cbed2992a54ba7/docs/spec/AI_POLICY.md#L63) and [posting rules](https://github.com/kurochan001/kirimasim/blob/0c10ab72f9d03553cd59eb2b61cbed2992a54ba7/CONTRIBUTING.md) to commercial simulators and other commercial EDA tools used for development, investigation, comparison or verification within this project. They also apply to work without AI. Check each repository as follows.
@@ -34,7 +36,7 @@ To avoid license violations, keep development independent and make verification 
 
 This prohibition also covers third-party results, anonymized excerpts and summaries. Sharing this material through file attachments or external links is also prohibited.
 
-Base implementation and verification on published standards and specifications, minimal examples you create to reproduce the behavior, analytical solutions, independent reference models and open-source tools approved by the project.
+Base implementation and verification on published standards and specifications, minimal examples you create to reproduce the behavior, analytical solutions, independent reference models and [open-source tools approved by the project](OPEN_SOURCE_TOOLS.md).
 
 ## Issue forms
 
