@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.28 |
+| Version | 1.29 |
 | Updated | 2027-01-01 |
 | Status | Draft |
 | Scope | kirima-meta and its managed repositories |
@@ -42,6 +42,7 @@ The Japanese specification is the source of record. The roadmap shows which feat
 | 1.25 | 2026-12-30 | Added scheduled updates to both README tables, including counts of open issues and the subset labeled bug (11) |
 | 1.26 | 2026-12-31 | Clarified that the policy covers commercial simulators and other commercial EDA tools used for project development, investigation, comparison or verification (1.2, 4.5, 7.4, 11) |
 | 1.27 | 2026-12-31 | Set Python 3.12 as the minimum for the management CLI and managed repositories. Higher requirements still apply. |
+| 1.29 | 2027-01-01 | Recorded baseline `2027.01.0` for all 21 repositories including kirima-db and kirima-lint (2.1, 9.2 and 12) |
 | 1.28 | 2027-01-01 | Documented the kirima-lint exception for direct pushes to main and creation of release tags (7.3) |
 
 ### Main changes in 1.2
@@ -122,7 +123,7 @@ The project excludes the following responsibilities to keep the meta repository 
 | Core | kirimaspice | Core | SPICE circuit simulator | Exposes the C API called by kirimasim-ams |
 | Mixed-signal | kirimasim-ams | Bridge | Mixed-signal VPI bridge | Loads with `--vpi` in kirimasim and also runs in Icarus Verilog. Uses the kirimaspice C API |
 | Mixed-signal | kirimasim-fmi | Bridge | Python FMI 3 co-simulation master, currently at M0 | Planned to run FMUs produced by kirimasim-ams |
-| Static analysis | kirima-lint | Tool | Proposed checks for Verilog and SystemVerilog RTL and SystemVerilog testbenches (P0) | Track the design documents. The project plans to choose a slang revision in P1. No build or smoke test yet |
+| Static analysis | kirima-lint | Tool | Static checks for Verilog and SystemVerilog RTL and testbenches | P0 in the manifest. The baseline CLI pins slang `9ab65473`. Excluded from the shared build and smoke tests |
 | Verification tools | kirimasim-regress | Tool | Runs verification plans and writes Excel reports | Runs kirimasim |
 | Run database | kirima-db | Tool | Stores results, waveforms, coverage and counterexamples in `.ksdb` databases (M1c) | `make` imports a single run, `regress` imports regression results and `formal` imports saved formal and kirimasim-unr reports |
 | Verification tools | kirimasim-unr | Tool | Sorts missed coverage points into reachable, unreachable and undecided (Python, at U4a) | Reads the result and coverage files of kirimasim and asks both checkers for witnesses and proofs |
@@ -707,7 +708,7 @@ Keys outside this table are errors, which catches misspellings.
 | `verified_platforms` | `[]` | Platforms that passed integration verification |
 | `repos` | SHAs from the base clones and tags for tag-pinned repositories | Verified revisions in the same format |
 
-The current `manifest.lock.json` records 19 repositories including DDR in the baseline for suite `2026.12.3` dated 2026-12-30. Until the lock includes kirima-db and kirima-lint, use `sync --locked --ref kirima-db=origin/main --ref kirima-lint=origin/main` to keep those 19 revisions fixed and take kirima-db and kirima-lint from their respective branch tips. [Current lock](manifest.lock.json) · [Recording a new baseline](docs/roadmap.en.md#recording-a-new-baseline)
+Suite `2027.01.0` is an unverified baseline covering all 21 repositories. Use `sync --locked` to synchronize all revisions. [Current lock](manifest.lock.json) · [Recording a new baseline](docs/roadmap.en.md#recording-a-new-baseline)
 
 The example below shows a Phase 2 verified lock. `repos` contains every repository in the manifest and is shortened to four entries here.
 
@@ -1073,7 +1074,7 @@ GitHub Actions runs unit tests, checks the AI policy and [updates the repository
 
 | Feature | Status |
 |---|---|
-| Inventory of 21 repositories, local sync and build, baseline | Available. Suite 2026.12.3 records an unverified baseline of 19 repositories, excluding kirima-db and kirima-lint. Doctor can also send a probe to SSH nodes |
+| Inventory of 21 repositories, local sync and build, baseline | Available. Suite `2027.01.0` records all 21 revisions. Doctor can also send a probe to SSH nodes. |
 | Claude Code `review` / `docs-check` | Available through local transport |
 | Codex CLI `review` / `docs-check` | Early Phase 2c feature. Tested end to end with local transport and a fixture CLI |
 | Version pin check, unit test CI, Linux environment | Early Phase 2a implementation in `meta.py pins`, [unit.yml](.github/workflows/unit.yml) and [Dockerfile](env/Dockerfile) |

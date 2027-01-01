@@ -27,10 +27,10 @@ Run the commands from the root of kirima-meta unless indicated otherwise. Check 
    python3 scripts/meta.py doctor
    ```
 
-3. A person synchronizes the base clones. Until the baseline covers all 21 repositories, keep the existing 19 revisions fixed and use `origin/main` for both `kirima-db` and `kirima-lint`. Omitting either `--ref` makes `sync --locked` fail for the corresponding repository.
+3. A person synchronizes the base clones. The lock contains all 21 revisions, so no per-repository `--ref` is needed.
 
    ```bash
-   python3 scripts/meta.py sync --locked --ref kirima-db=origin/main --ref kirima-lint=origin/main
+   python3 scripts/meta.py sync --locked
    ```
 
    Choose `--latest` to examine the latest tracked branches. This example selects the tag in the current lock for slang.

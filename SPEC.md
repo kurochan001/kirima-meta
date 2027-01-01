@@ -4,7 +4,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | 1.28 |
+| 版 | 1.29 |
 | 更新日 | 2027-01-01 |
 | 状態 | ドラフト |
 | 対象 | kirima-meta リポジトリと、その管理対象リポジトリ群 |
@@ -42,6 +42,7 @@
 | 1.25 | 2026-12-30 | GitHub Actions で日英 README の状況表を更新し、未解決 Issue とそのうちの Bug を集計する手順を追加（11） |
 | 1.26 | 2026-12-31 | 共通方針の対象を、本プロジェクトの開発・調査・比較・検証に用いる商用シミュレータとその他の商用EDAツールに明確化（1.2、4.5、7.4、11） |
 | 1.27 | 2026-12-31 | 管理 CLI と管理対象の Python の最低要件を 3.12 に揃えた。より新しい版を必要とする手順はそのままとする。 |
+| 1.29 | 2027-01-01 | kirima-db と kirima-lint を含む 21 件の基準版 `2027.01.0` を記録（2.1、9.2、12） |
 | 1.28 | 2027-01-01 | kirima-lint で main への直接 push とリリースタグの新規作成を認める例外を明記（7.3） |
 
 ### 1.2 での主な変更
@@ -122,7 +123,7 @@ kirima-meta の肥大化と循環依存を防ぐため、次の事項は本リ�
 | 中核 | kirimaspice | Core | SPICE 回路シミュレータ | kirimasim-ams から C API 経由で呼び出される |
 | 混在信号 | kirimasim-ams | Bridge | ミックスドシグナル VPI ブリッジ | `--vpi` で kirimasim にロード（Icarus Verilog でも動作）。kirimaspice の C API を利用 |
 | 混在信号 | kirimasim-fmi | Bridge | FMI 3 協調シミュレーションマスター（Python、現在 M0） | 将来、kirimasim-ams が作る FMU を実行する予定 |
-| 静的検査 | kirima-lint | Tool | Verilog / SystemVerilog の RTL と SystemVerilog テストベンチの診断案（P0） | 現在は仕様書を管理する。slang の採用版は P1 で決める。ビルドとスモークは対象外 |
+| 静的検査 | kirima-lint | Tool | Verilog / SystemVerilog の RTL とテストベンチを静的に検査 | 台帳では P0。基準版の CLI は slang `9ab65473` を固定する。共通ビルドとスモークは対象外 |
 | 検証ツール | kirimasim-regress | Tool | 検証計画の実行と Excel レポート出力 | kirimasim を実行 |
 | 実行データベース | kirima-db | Tool | 実行結果、波形、カバレッジ、反例を `.ksdb` に保存する（M1c） | `make` は単独実行、`regress` は回帰、`formal` は形式検証と kirimasim-unr の保存済みの結果を取り込む |
 | 検証ツール | kirimasim-unr | Tool | カバレッジの未達点を、到達可能・到達不能・未決着に分類（Python、現在 U4a） | kirimasim の結果ファイルとカバレッジを読み、2 つの検査器で到達例と証明を探す |
@@ -745,7 +746,7 @@ build = "python"
 | `verified_platforms` | `[]` | 結合検証を通過したプラットフォーム |
 | `repos` | 基準 clone から記録した SHA と、タグ固定のリポジトリのタグ | 同じ形式で検証済みのリビジョンを記録 |
 
-現行の [manifest.lock.json](manifest.lock.json) はスイート `2026.12.3` の baseline で、2026-12-30 に DDR を含む 19 件を記録した。kirima-db と kirima-lint は未記録のため、全件の同期には `sync --locked --ref kirima-db=origin/main --ref kirima-lint=origin/main` を使う。これで既存の 19 件は固定され、kirima-db と kirima-lint はそれぞれの追従先の先頭になる。 [新しい baseline の手順](docs/roadmap.md#新しい-baseline-を記録する手順)
+現行の [manifest.lock.json](manifest.lock.json) は、全 21 件の版を記録したスイート `2027.01.0` の未検証の baseline である。`sync --locked` で全件を同期できる。 [新しい baseline の手順](docs/roadmap.md#新しい-baseline-を記録する手順)
 
 次は Phase 2 の検証済み lock の例である。`repos` には manifest の全リポジトリが入るが、ここでは 4 件に省略した。
 
@@ -1109,7 +1110,7 @@ GitHub Actions では単体テスト、AI 方針の検査、[リポジトリ状�
 
 | 機能 | 実装・導入状況 |
 |---|---|
-| 21 リポジトリの台帳、ローカル同期・ビルド、baseline | 利用可能。スイート 2026.12.3 に kirima-db と kirima-lint を除く 19 件を未検証の baseline として記録した。SSH ノードには `doctor` の点検用プローブを送信できる |
+| 21 リポジトリの台帳、ローカル同期・ビルド、baseline | 利用可能。スイート `2027.01.0` に 21 件を記録した。SSH ノードには `doctor` の点検用プローブを送信できる |
 | Claude Code の `review` / `docs-check` | local Transport で利用可能 |
 | Codex CLI の `review` / `docs-check` | Phase 2c の先行実装。local Transport とテスト用 CLI で通し動作を確認 |
 | 版の食い違いの検査、単体テストの CI、Linux の標準環境 | Phase 2a の先行実装。`meta.py pins`、[unit.yml](.github/workflows/unit.yml)、[Dockerfile](env/Dockerfile) |

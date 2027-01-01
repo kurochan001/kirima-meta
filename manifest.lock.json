@@ -1,11 +1,14 @@
 {
   "schema_version": 1,
-  "suite_version": "2026.12.3",
-  "locked_at": "2026-12-30T00:29:52+09:00",
+  "suite_version": "2027.01.0",
+  "locked_at": "2027-01-01T11:59:23+09:00",
   "baseline": true,
   "verified_by_run": null,
   "verified_platforms": [],
   "repos": {
+    "kirima-lint": {
+      "commit": "483382fa3447a78faeeae4c9eb28bfe1bced698c"
+    },
     "kirimasim-formal": {
       "commit": "7f1b31b311b6d61b5505e2781ed36eab21701e78"
     },
@@ -36,6 +39,9 @@
     },
     "kirimasim-regress": {
       "commit": "33024fa04ebf0701766971a996782804075c6a15"
+    },
+    "kirima-db": {
+      "commit": "7a6725577f8e4ce6d35864e51d62c0b03dbbef8e"
     },
     "kirimasim-tests": {
       "commit": "6b2105298d294ccf01641e5559e5010bf74393ce"

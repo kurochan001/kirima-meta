@@ -3,7 +3,7 @@
   <!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
   <!-- Adapted from kirimasim/docs/diagrams/related-repositories.svg at 2fc029a5. Redrawn for the 21 repositories in manifest.toml. -->
   <title id="title">kirima シリーズの全体構成</title>
-  <desc id="description">kirima-meta は青緑の枠内の 21 リポジトリについて、リビジョン管理、基準 clone の同期とビルド、横断レビューを行う。左上の kirima-lint は RTL とテストベンチの静的検査を検討中で、点線の先の slang は採用候補。中央の kirimasim は kurochan001/slang をフロントエンドに使う。左のテスト・実行例・測定の 4 リポジトリと kirimasim-regress は kirimasim を実行する。kirima-uvm は公式版との比較に kirimasim-uvm-tests を使う。右のフォーマル検証では、kirimasim-formal-native も同じ slang のフォークを使い、kirimasim-formal-tests が 2 つの検査器を照合して反例を kirimasim で再生する。kirimasim-unr は 2 つの検査器で到達例と証明を探し、kirimasim の結果ファイルとカバレッジを読む。kirima-db make は kirimasim の単独実行の結果を読む。kirima-db regress は kirimasim-regress の回帰結果を読み、試行ごとに実行データベースを作る。kirima-db formal は形式検証と kirimasim-unr の保存済みの結果を読む。下段では kirimasim-ams が VPI で kirimasim に読み込まれ、kirimaspice の C API を呼ぶ。kirimasim-fmi との連携は計画中。kirimasim-uvm-template と kirimasim-vscode は、上の各ツールをまとめて使う。kirimasim-vscode と、ブラウザで UVM 案件のキットを作る kirimasim-uvm-builder は、kirimasim-uvm-template で案件を作成する。最下段の kirimasim-uvm-ddr はテンプレートから作成した UVM 検証のサンプル。AXI4 ポートを持つ DDR4 メモリコントローラを題材に、kirimasim シリーズの実用性を評価し、不具合や不足機能、性能上の課題を洗い出す。上流の slang と InFormal は管理範囲外にある。</desc>
+  <desc id="description">kirima-meta は青緑の枠内の 21 リポジトリについて、リビジョン管理、基準 clone の同期とビルド、横断レビューを行う。左上の kirima-lint は slang を使って RTL とテストベンチを静的に検査する。中央の kirimasim は kurochan001/slang をフロントエンドに使う。左のテスト・実行例・測定の 4 リポジトリと kirimasim-regress は kirimasim を実行する。kirima-uvm は公式版との比較に kirimasim-uvm-tests を使う。右のフォーマル検証では、kirimasim-formal-native も同じ slang のフォークを使い、kirimasim-formal-tests が 2 つの検査器を照合して反例を kirimasim で再生する。kirimasim-unr は 2 つの検査器で到達例と証明を探し、kirimasim の結果ファイルとカバレッジを読む。kirima-db make は kirimasim の単独実行の結果を読む。kirima-db regress は kirimasim-regress の回帰結果を読み、試行ごとに実行データベースを作る。kirima-db formal は形式検証と kirimasim-unr の保存済みの結果を読む。下段では kirimasim-ams が VPI で kirimasim に読み込まれ、kirimaspice の C API を呼ぶ。kirimasim-fmi との連携は計画中。kirimasim-uvm-template と kirimasim-vscode は、上の各ツールをまとめて使う。kirimasim-vscode と、ブラウザで UVM 案件のキットを作る kirimasim-uvm-builder は、kirimasim-uvm-template で案件を作成する。最下段の kirimasim-uvm-ddr はテンプレートから作成した UVM 検証のサンプル。AXI4 ポートを持つ DDR4 メモリコントローラを題材に、kirimasim シリーズの実用性を評価し、不具合や不足機能、性能上の課題を洗い出す。上流の slang と InFormal は管理範囲外にある。</desc>
   <style>
     text { font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans CJK JP", "Yu Gothic", sans-serif; fill: #152a37; }
     .heading { font-size: 26px; font-weight: 700; }
@@ -54,10 +54,10 @@
 
   <rect x="35" y="232" width="320" height="64" rx="12" class="tool"/>
   <text x="195" y="259" class="label mid">kirima-lint</text>
-  <text x="195" y="279" class="detail mid">RTL とテストベンチの静的検査（P0）</text>
-  <path class="link planned" d="M355 270 H436"/>
+  <text x="195" y="279" class="detail mid">RTL とテストベンチの静的検査</text>
+  <path class="link" d="M355 270 H436"/>
   <path class="head" d="M436 265 V275 L445 270 Z"/>
-  <text x="400" y="262" class="edge mid">採用候補</text>
+  <text x="400" y="262" class="edge mid">9ab65473</text>
   <rect x="35" y="306" width="320" height="232" rx="12" class="group"/>
   <text x="47" y="326" class="group-label">テスト・実行例・測定</text>
   <rect x="885" y="232" width="320" height="276" rx="12" class="group"/>

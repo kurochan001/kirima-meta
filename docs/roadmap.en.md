@@ -2,9 +2,9 @@
 
 [README](../README.md) · [Managed repositories](repositories.en.md) · [Integration specification](../SPEC.en.md) · [History](history.en.md) · [日本語](roadmap.md)
 
-This is the plan as of 2026-12-30. [SPEC section 12](../SPEC.en.md#12-phased-roadmap) defines the phases and their exit criteria. This page gives the order of work and what each item needs first. It makes no commitment to dates. The Japanese page is the source of record.
+This is the plan as of 2027-01-01. [SPEC section 12](../SPEC.en.md#12-phased-roadmap) defines the phases and their exit criteria. This page gives the order of work and what each item needs first. It makes no commitment to dates. The Japanese page is the source of record.
 
-![The full baseline and first review remain in Phase 1. Part of Phase 2a is implemented.](diagrams/roadmap.en.svg)
+![Phase 1 has a baseline for all 21 repositories. The first review is in progress. Part of Phase 2a is implemented.](diagrams/roadmap.en.svg)
 
 ## Why the plan changed
 
@@ -16,14 +16,14 @@ As the [inventory grew](history.en.md), the first integration milestone narrowed
 
 ## Phase 1: Inventory, diagnostics and reviews
 
-The next baseline and first full review must cover all 21 repositories. This adds kirima-lint to the 20 in scope when [issue #19](https://github.com/kurochan001/kirima-meta/issues/19) was opened.
+The baseline covers all 21 repositories. [Issue #19](https://github.com/kurochan001/kirima-meta/issues/19) tracks the first review and publication of the approved summary.
 
 | Item | Status | What remains |
 |---|---|---|
-| Inventory, sync, builds and baseline recording | Implemented | The current baseline `2026.12.3` covers 19 repositories |
+| Inventory, sync, builds and baseline recording | Implemented | Use `sync --locked` for all 21 repositories |
 | Read-only reviews with Claude Code and Codex CLI | Done | — |
 | Protection of main in kirima-meta | Done | Repository and release tag settings have been checked. Administrators decide on any changes |
-| Baseline for all 21 repositories including kirima-db and kirima-lint | Pending | A person checks and records the revisions |
+| Baseline for all 21 repositories including kirima-db and kirima-lint | Recorded | [Suite `2027.01.0`](../manifest.lock.json). Integration verification belongs to Phase 2a |
 | First full review | In progress | Rerun incomplete tasks, then put the summary approved for publication in `reviews/logs/` |
 
 ### Recording a new baseline
@@ -186,13 +186,13 @@ The 2,829 tests of kirimasim-uvm-tests have also been checked only by AI. That r
 |---|---|
 | kirima-mcp (working name) | Create it for A4. Public, and managed by kirima-meta |
 | Held-out tests | Create a repository for A6. Private, and not managed by kirima-meta |
-| kirima-db | Added to the [manifest](../manifest.toml) as the 20th repository after it became public. Suite `2026.12.3` covers the previous 19 repositories |
-| kirima-lint | Added as the 21st repository. Review the design in P0 and revisit the build when P1 establishes the implementation and dependencies |
+| kirima-db | Added to the [manifest](../manifest.toml) after publication and included in the baseline alongside kirima-lint |
+| kirima-lint | The baseline CLI uses slang `9ab65473`. The manifest still lists P0. Integration into the shared build remains under consideration |
 | AI measurements and shared rules | No new repository. Measurements go into kirimasim-uvm-template and kirimasim-uvm-ddr, and rules into kirima-meta |
 
 ## Text updated in other repositories
 
-The [history](history.en.md#text-updated-in-other-repositories) lists the changes made when the inventory grew to 17 repositories. After recording the next baseline, check `docs/COMPATIBILITY`, the README and diagrams in kirimasim itself.
+The [history](history.en.md#text-updated-in-other-repositories) lists the changes made when the inventory grew to 17 repositories. For the new baseline, check `docs/COMPATIBILITY`, the README and diagrams in kirimasim itself.
 
 ## Decisions needed
 

@@ -8,6 +8,7 @@
 
 | 日付 | 主な変更 | 管理対象 | 基準版（収録数） | 当時の資料 |
 |---|---|---:|---|---|
+| 2026-12-30 | kirima-lint を 21 件目として追加。kirima-db と kirima-lint は次の基準版で収録 | 21 | [`2026.12.3`](https://github.com/kurochan001/kirima-meta/blob/1fed03bfa86a25a8e71ad798819f6f061a48ae8d/manifest.lock.json) (19) | [README](https://github.com/kurochan001/kirima-meta/blob/1fed03bfa86a25a8e71ad798819f6f061a48ae8d/README.ja.md) |
 | 2026-12-30 | 変更履歴と操作ガイドを分離し、kirima-db M1c を構成図に反映 | 20 | [`2026.12.3`](https://github.com/kurochan001/kirima-meta/blob/60572ae3b4ff7cab9acaae3989237158ca450557/manifest.lock.json) (19) | [README](https://github.com/kurochan001/kirima-meta/blob/60572ae3b4ff7cab9acaae3989237158ca450557/README.ja.md) |
 | 2026-12-30 | 依存先の固定版を照合する `pins`、単体テスト CI、Linux 環境、`regress_min` を追加 | 20 | [`2026.12.3`](https://github.com/kurochan001/kirima-meta/blob/2205a0572a2b6351732fedaedb0f4d1d12ebb4b9/manifest.lock.json) (19) | [README](https://github.com/kurochan001/kirima-meta/blob/2205a0572a2b6351732fedaedb0f4d1d12ebb4b9/README.ja.md) |
 | 2026-12-30 | kirima-meta の `main` への通常の直接 push を許可。エージェントは人の依頼時のみ実行 | 20 | [`2026.12.3`](https://github.com/kurochan001/kirima-meta/blob/1e7d909ef746cb1ae917a7463eb2601301179b18/manifest.lock.json) (19) | [README](https://github.com/kurochan001/kirima-meta/blob/1e7d909ef746cb1ae917a7463eb2601301179b18/README.ja.md) |

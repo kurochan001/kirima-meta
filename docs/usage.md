@@ -27,10 +27,10 @@
    python3 scripts/meta.py doctor
    ```
 
-3. 人間が基準 clone を同期します。全 21 件の基準版を記録するまでは、記録済みの 19 件を固定し、`kirima-db` と `kirima-lint` は各リポジトリの `origin/main` を使います。どちらかの `--ref` を省くと、`sync --locked` は未記録のリポジトリでエラーになります。
+3. 人間が基準 clone を同期します。記録された 21 件を再現する場合、リポジトリごとの `--ref` は不要です。
 
    ```bash
-   python3 scripts/meta.py sync --locked --ref kirima-db=origin/main --ref kirima-lint=origin/main
+   python3 scripts/meta.py sync --locked
    ```
 
    追従先ブランチの最新構成を調べるときは `--latest` を選びます。次の例は slang だけを現行の lock と同じタグに合わせます。

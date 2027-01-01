@@ -2,9 +2,9 @@
 
 [English](roadmap.en.md) · [README](../README.ja.md) · [リポジトリの一覧と連携](repositories.md) · [統合仕様書](../SPEC.md) · [変更履歴](history.md)
 
-2026-12-30 時点の計画です。段階の定義と完了条件は [SPEC 12 章](../SPEC.md#12-段階的導入ロードマップ) を正とし、ここには作業の順序と、始める前に要るものを書きます。日付は約束していません。
+2027-01-01 時点の計画です。段階の定義と完了条件は [SPEC 12 章](../SPEC.md#12-段階的導入ロードマップ) を正とし、ここには作業の順序と、始める前に要るものを書きます。日付は約束していません。
 
-![Phase 1 は全件の基準版と初回レビューが残り、Phase 2a は一部実装済み](diagrams/roadmap.svg)
+![Phase 1 は全 21 件の基準版を記録済みで初回レビューが進行中。Phase 2a は一部実装済み](diagrams/roadmap.svg)
 
 ## 計画を見直した理由
 
@@ -16,14 +16,14 @@
 
 ## Phase 1：台帳・診断・レビュー
 
-全 21 件をそろえた基準版の記録と、初回レビューの完了が残っています。[Issue #19](https://github.com/kurochan001/kirima-meta/issues/19) の起票時点の 20 件に、kirima-lint を加えて進めます。
+全 21 件の基準版を記録しました。[Issue #19](https://github.com/kurochan001/kirima-meta/issues/19) では引き続き初回レビューと、公開承認を得た要約の記録を追跡します。
 
 | 項目 | 状態 | 残っていること |
 |---|---|---|
-| 台帳、同期、ビルド、基準版の記録機能 | 実装済み | 現行の基準版 `2026.12.3` は 19 件 |
+| 台帳、同期、ビルド、基準版の記録機能 | 実装済み | 全 21 件を `sync --locked` で同期する |
 | Claude Code と Codex CLI の読み取り専用レビュー | 完了 | — |
 | kirima-meta の main の保護 | 完了 | 各リポジトリとリリースタグの設定を点検済み。変更は管理者が判断する |
-| kirima-db と kirima-lint を含む 21 件の基準版 | 未記録 | 人が対象の版を確認して記録する |
+| kirima-db と kirima-lint を含む 21 件の基準版 | 記録済み | [スイート `2027.01.0`](../manifest.lock.json)。結合検証は Phase 2a |
 | 初回の全件レビュー | 進行中 | 未完了のタスクを再実行し、人が公開可と確認した要約を `reviews/logs/` に載せる |
 
 ### 新しい baseline を記録する手順
@@ -186,13 +186,13 @@ kirimasim-uvm-tests の 2,829 件も、照合したのは AI だけです。抜�
 |---|---|
 | kirima-mcp（仮称） | A4 のために新しく作る。公開し、管理対象に加える |
 | 抜き打ちテスト | A6 のために新しく作る。非公開とし、管理対象に加えない |
-| kirima-db | 公開後、20 件目として[管理台帳](../manifest.toml)に登録済み。スイート `2026.12.3` の 19 件には含まれない |
-| kirima-lint | 21 件目として登録済み。P0 では仕様をレビューし、P1 で実装と依存先が決まったらビルド方法を見直す |
+| kirima-db | 公開後に [管理台帳](../manifest.toml) に登録し、kirima-lint とともに基準版に追加 |
+| kirima-lint | 基準版の CLI は slang `9ab65473` を使用。管理台帳では P0 のまま。共通ビルドへの組み込みは今後の検討事項 |
 | AI の評価、共通の決まり | 新しく作らない。評価は kirimasim-uvm-template と kirimasim-uvm-ddr、決まりは kirima-meta に置く |
 
 ## 各リポジトリの記述の更新
 
-[17 件に拡張したときの修正記録](history.md#各リポジトリの記述の更新)は変更履歴にあります。次の基準版を記録したら、kirimasim 側で `docs/COMPATIBILITY`、README、構成図を見直します。
+[17 件に拡張したときの修正記録](history.md#各リポジトリの記述の更新)は変更履歴にあります。新しい基準版に合わせて、kirimasim 側で `docs/COMPATIBILITY`、README、構成図を見直します。
 
 ## 決めること
 

@@ -37,11 +37,11 @@ kirima-meta は、SystemVerilog、SPICE、UVM、形式検証などに使う **21
 
 ## 現在の状況
 
-2026-12-30 現在、[管理台帳](manifest.toml)の 21 件のうち **19 件**が[基準版 `2026.12.3`](manifest.lock.json) に記録されています。`kirima-db` と `kirima-lint` は未収録です。この基準版は未検証で、組み合わせの動作保証はありません。
+[基準版 `2027.01.0`](manifest.lock.json) は、[管理台帳](manifest.toml)の **全 21 件**のリビジョンを記録しています。初回レビューの対象を再現するための構成です。結合検証は完了していません。
 
 | 項目 | 状況 |
 |---|---|
-| Phase 1 | 全 21 件の基準版の記録と初回のコード・文書レビューが進行中。[手順](docs/roadmap.md#最初の全件レビュー) · [関連 Issue #19](https://github.com/kurochan001/kirima-meta/issues/19) |
+| Phase 1 | 21 件の基準版を記録済み。初回のコード・文書レビューが進行中。[手順](docs/roadmap.md#最初の全件レビュー) · [関連 Issue #19](https://github.com/kurochan001/kirima-meta/issues/19) |
 | Phase 2a | `meta.py pins`、[単体テストの CI](.github/workflows/unit.yml)、[Linux 環境](env/Dockerfile)、[最小の回帰テスト](#最小の回帰テスト) を利用可能 |
 
 ## 管理リポジトリの状況
@@ -88,30 +88,30 @@ CI と AI 方針は追従先の最新コミットに対する push 時の検査�
 
 管理 CLI は Python 3.12 以上の標準ライブラリと Git で動きます。[既定の設定](nodes.toml)は macOS arm64 用です。環境が異なる場合は[ノードの設定](docs/usage.md#はじめかた)を先に行ってください。 [共通のバージョン要件](docs/runtime-requirements.md)を参照してください。
 
-kirima-meta のルートで次を実行します。`sync` は作業用ディレクトリに基準 clone を作成・更新します。未収録の `kirima-db` と `kirima-lint` には、それぞれ `--ref` で取得先を指定します。残り 19 件には基準版を使います。
+kirima-meta のルートで次を実行します。`sync --locked` は作業用ディレクトリに全 21 件の基準 clone を作成・更新し、記録された版にそろえます。
 
 ```bash
 python3 scripts/meta.py doctor
-python3 scripts/meta.py sync --locked --ref kirima-db=origin/main --ref kirima-lint=origin/main
+python3 scripts/meta.py sync --locked
 python3 scripts/meta.py status
 python3 scripts/meta.py pins
 python3 scripts/meta.py build --dry-run
 ```
 
-`origin/main` は更新されるため、結果を再現するには `status` で確認した 2 件のコミットを控え、次回の同期ではそれぞれの `origin/main` を該当する SHA に置き換えます。[同期とビルドの手順](docs/usage.md#はじめかた) · [コマンド一覧](docs/usage.md#コマンド)
+全 21 件を同期する際に個別の `--ref` 指定は不要です。`status` で各リポジトリの `HEAD` と記録された版が一致することを確認します。[同期とビルドの手順](docs/usage.md#はじめかた) · [コマンド一覧](docs/usage.md#コマンド)
 
 個人設定、認証情報、実行ログは公開しないでください。取得したコードを実行する前に、[安全上の注意](SECURITY.md)を確認してください。
 
 ## 全体構成
 
-![21 リポジトリの関係。kirima-lint は静的検査の仕様検討中。kirima-db は単独実行、回帰、形式検証と UNR の結果を読み取る](docs/diagrams/related-repositories.svg)
+![21 リポジトリの関係。kirima-lint はslang を使って RTL とテストベンチを静的に検査。kirima-db は単独実行、回帰、形式検証と UNR の結果を読み取る](docs/diagrams/related-repositories.svg)
 
 青緑の枠内が管理対象です。矢印は、各ツールが何を利用するかを示します。右下の [kirima-db M1c](https://github.com/kurochan001/kirima-db/blob/6cdd2f1a306ee0bd4afd43c4923a1729fa282e5e/docs/USER_MANUAL.ja.md#形式検証の結果を取り込む) では、`make` で単独実行、`regress` で回帰、`formal` で形式検証と UNR の保存済み結果を取り込めます。[受け渡すファイルの形式](docs/repositories.md#受け渡すファイルの形式)
 
 | 分野 | リポジトリ | できること |
 |---|---|---|
 | 中核 | [kirimasim](https://github.com/kurochan001/kirimasim)、[kirimaspice](https://github.com/kurochan001/kirimaspice)、[slang のフォーク](https://github.com/kurochan001/slang) | SystemVerilog と SPICE のシミュレーション |
-| 静的検査 | [kirima-lint](https://github.com/kurochan001/kirima-lint) | RTL とテストベンチの誤りを実行前に見つける診断を[検討中（P0）](https://github.com/kurochan001/kirima-lint/blob/3c0a5d44c71e22a8503d3f7172b44c4d57b513ef/docs/PLAN.ja.md)。実行ファイルは未提供 |
+| 静的検査 | [kirima-lint](https://github.com/kurochan001/kirima-lint) | [CLI](https://github.com/kurochan001/kirima-lint/blob/483382fa3447a78faeeae4c9eb28bfe1bced698c/README.ja.md) で RTL とテストベンチを静的に検査。基準版は slang `9ab65473` を使用 |
 | 混在信号・協調 | [kirimasim-ams](https://github.com/kurochan001/kirimasim-ams)、[kirimasim-fmi](https://github.com/kurochan001/kirimasim-fmi) | デジタルとアナログの接続、FMI 3 の協調シミュレーション |
 | 回帰とカバレッジ | [kirimasim-regress](https://github.com/kurochan001/kirimasim-regress)、[kirimasim-unr](https://github.com/kurochan001/kirimasim-unr) | 検証計画の実行と報告、未達カバレッジの分類 |
 | 実行データベース | [kirima-db](https://github.com/kurochan001/kirima-db) | 単独実行・回帰・形式検証・UNR の結果を `.ksdb` に保存し、失敗の原因を調べる |
