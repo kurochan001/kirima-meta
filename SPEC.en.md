@@ -4,8 +4,8 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.27 |
-| Updated | 2026-12-31 |
+| Version | 1.28 |
+| Updated | 2027-01-01 |
 | Status | Draft |
 | Scope | kirima-meta and its managed repositories |
 
@@ -40,8 +40,9 @@ The Japanese specification is the source of record. The roadmap shows which feat
 | 1.23 | 2026-12-30 | Adopted AI policy 1.1. Removed the private benchmark exception and specified limits on running, comparing, inspecting and using or posting output from commercial products (1.2, 4.5, 7.4, 11) |
 | 1.24 | 2026-12-30 | Recorded policy 1.1 and commit checks across all 21 tracked projects and updated the instruction file inventory (5.2, 12) |
 | 1.25 | 2026-12-30 | Added scheduled updates to both README tables, including counts of open issues and the subset labeled bug (11) |
-| 1.27 | 2026-12-31 | Set Python 3.12 as the minimum for the management CLI and managed repositories. Higher requirements still apply. |
 | 1.26 | 2026-12-31 | Clarified that the policy covers commercial simulators and other commercial EDA tools used for project development, investigation, comparison or verification (1.2, 4.5, 7.4, 11) |
+| 1.27 | 2026-12-31 | Set Python 3.12 as the minimum for the management CLI and managed repositories. Higher requirements still apply. |
+| 1.28 | 2027-01-01 | Documented the kirima-lint exception for direct pushes to main and creation of release tags (7.3) |
 
 ### Main changes in 1.2
 
@@ -514,8 +515,9 @@ An agent with filesystem access may be able to use an unencrypted SSH key on dis
 Configure these rulesets in kirima-meta and its managed repositories.
 
 - In kirima-meta, make PRs optional on main and block force pushes and deletion.
-- In each managed repository, require PRs on main and block force pushes and deletion.
-- Restrict creation, updates, and deletion of release tags such as `v*` and `kirimasim-*`.
+- Block force pushes and deletion on main in every managed repository. Require PRs except in kirima-lint, where PRs are optional and direct pushes are allowed.
+- Restrict creation, updates, and deletion of release tags such as `v*` and `kirimasim-*`. In kirima-lint, allow new tags matching `v*` or `kirimasim-*` and block updates and deletion of those tags.
+- The kirima-lint exception applies only to GitHub rulesets. The parent agent still must not push to main or to tags in managed repositories.
 - Allow creation and pushes under `agent/**`. The planned `meta.py cleanup` removes these branches periodically.
 - On 2026-12-30, kirima-meta removed only the PR requirement from `Protect main`. The branch and tag settings of the managed repositories were checked that day.
 - Leave the bypass list empty so owner credentials also follow the protections.
@@ -526,7 +528,7 @@ Also enable these security features in kirima-meta and each managed repository, 
 - Secret scanning with push protection detects credentials in the history and blocks pushes that contain credentials.
 - Dependabot alerts report known vulnerabilities in dependencies.
 - On 2026-12-27, all three features were enabled in kirima-meta and all 18 repositories managed at the time. Dependabot security updates, which open fix PRs automatically, were disabled. That check did not cover kirimasim-uvm-ddr.
-- On 2026-12-30, all three features were also confirmed enabled for kirima-db. The settings for kirima-lint were checked separately. Administrators decide on any changes.
+- On 2026-12-30, all three features were also confirmed enabled for kirima-db. The administrator-approved changes for kirima-lint were applied and verified on 2027-01-01 ([#21](https://github.com/kurochan001/kirima-meta/issues/21)).
 - When adding a repository to the managed set, check these settings along with the rulesets. Use `security_and_analysis` from `gh api repos/<owner>/<repo>`, `gh api repos/<owner>/<repo>/private-vulnerability-reporting`, and `gh api repos/<owner>/<repo>/vulnerability-alerts`, which returns 204 when alerts are enabled.
 
 ### 7.4 Information in public repositories
