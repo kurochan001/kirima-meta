@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 1.30 |
+| Version | 1.31 |
 | Updated | 2027-01-02 |
 | Status | Draft |
 | Scope | kirima-meta and its managed repositories |
@@ -45,6 +45,7 @@ The Japanese specification is the source of record. The roadmap shows which feat
 | 1.29 | 2027-01-01 | Recorded baseline `2027.01.0` for all 21 repositories including kirima-db and kirima-lint (2.1, 9.2 and 12) |
 | 1.28 | 2027-01-01 | Documented the kirima-lint exception for direct pushes to main and creation of release tags (7.3) |
 | 1.30 | 2027-01-02 | Added kirimasim-riscv-soc as a practical evaluation example. Distinguished the 22 managed repositories from the 21 in baseline `2027.01.0` and recorded its security settings (sections 2.1, 5.2, 7.3, 9.1, 9.2, 12 and 14) |
+| 1.31 | 2027-01-02 | Set rulesets for kirimasim-riscv-soc and recorded the same exceptions as kirima-lint for optional PRs and tag creation (7.3) |
 
 ### Main changes in 1.2
 
@@ -518,9 +519,9 @@ An agent with filesystem access may be able to use an unencrypted SSH key on dis
 Configure these rulesets in kirima-meta and its managed repositories.
 
 - In kirima-meta, make PRs optional on main and block force pushes and deletion.
-- Block force pushes and deletion on main in every managed repository. Require PRs except in kirima-lint, where PRs are optional and direct pushes are allowed.
-- Restrict creation, updates, and deletion of release tags such as `v*` and `kirimasim-*`. In kirima-lint, allow new tags matching `v*` or `kirimasim-*` and block updates and deletion of those tags.
-- The kirima-lint exception applies only to GitHub rulesets. The parent agent still must not push to main or to tags in managed repositories.
+- Block force pushes and deletion on main in every managed repository. Require PRs except in kirima-lint and kirimasim-riscv-soc, where PRs are optional and direct pushes are allowed.
+- Restrict creation, updates, and deletion of release tags such as `v*` and `kirimasim-*`. In kirima-lint and kirimasim-riscv-soc, allow new tags matching `v*` or `kirimasim-*` and block updates and deletion of those tags.
+- The kirima-lint and kirimasim-riscv-soc exceptions apply only to GitHub rulesets. The parent agent still must not push to main or to tags in managed repositories.
 - Allow creation and pushes under `agent/**`. The planned `meta.py cleanup` removes these branches periodically.
 - On 2026-12-30, kirima-meta removed only the PR requirement from `Protect main`. The branch and tag settings of the managed repositories were checked that day.
 - Leave the bypass list empty so owner credentials also follow the protections.
@@ -532,7 +533,7 @@ Also enable these security features in kirima-meta and each managed repository, 
 - Dependabot alerts report known vulnerabilities in dependencies.
 - On 2026-12-27, all three features were enabled in kirima-meta and all 18 repositories managed at the time. Dependabot security updates, which open fix PRs automatically, were disabled. That check did not cover kirimasim-uvm-ddr.
 - On 2026-12-30, all three features were also confirmed enabled for kirima-db. The administrator-approved changes for kirima-lint were applied and verified on 2027-01-01 ([#21](https://github.com/kurochan001/kirima-meta/issues/21)).
-- On 2027-01-02, kirimasim-riscv-soc was checked. Secret scanning and push protection were already enabled. Dependabot alerts and private vulnerability reporting were disabled and were enabled the same day. It has no rulesets yet, and an administrator will set them up.
+- On 2027-01-02, kirimasim-riscv-soc was checked. Secret scanning and push protection were already enabled. Dependabot alerts and private vulnerability reporting were disabled and were enabled the same day. The same day, at the administrator's request, the rulesets `Protect main` (blocks force pushes and deletion of main) and `Protect release tags` (blocks updates and deletion of `v*` and `kirimasim-*`) were set up with an empty bypass list.
 - When adding a repository to the managed set, check these settings along with the rulesets. Use `security_and_analysis` from `gh api repos/<owner>/<repo>`, `gh api repos/<owner>/<repo>/private-vulnerability-reporting`, and `gh api repos/<owner>/<repo>/vulnerability-alerts`, which returns 204 when alerts are enabled.
 
 ### 7.4 Information in public repositories

@@ -4,7 +4,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | 1.30 |
+| 版 | 1.31 |
 | 更新日 | 2027-01-02 |
 | 状態 | ドラフト |
 | 対象 | kirima-meta リポジトリと、その管理対象リポジトリ群 |
@@ -45,6 +45,7 @@
 | 1.29 | 2027-01-01 | kirima-db と kirima-lint を含む 21 件の基準版 `2027.01.0` を記録（2.1、9.2、12） |
 | 1.28 | 2027-01-01 | kirima-lint で main への直接 push とリリースタグの新規作成を認める例外を明記（7.3） |
 | 1.30 | 2027-01-02 | 実用性評価のサンプル kirimasim-riscv-soc を追加。管理対象 22 件と基準版 `2027.01.0` の 21 件を区別し、追加時のセキュリティ設定を記録（2.1、5.2、7.3、9.1、9.2、12、14） |
+| 1.31 | 2027-01-02 | kirimasim-riscv-soc の ruleset を設定し、kirima-lint と同じ PR 任意とタグ作成の例外を記録（7.3） |
 
 ### 1.2 での主な変更
 
@@ -556,9 +557,9 @@ kirima-meta には[共通 AI 開発方針](AI_POLICY.ja.md)を適用する。各
 各管理対象リポジトリと kirima-meta で、次の ruleset を設定する。
 
 - kirima-meta の main は PR を任意とし、force push と削除を禁止する。
-- 管理対象の main は force push と削除を禁止する。PR は原則必須とし、kirima-lint では PR を任意として直接 push を認める。
-- リリースタグ（`v*`、`kirimasim-*` など）の作成・更新・削除を制限する。kirima-lint では `v*` と `kirimasim-*` の新規作成を認め、既存タグの更新と削除を禁止する。
-- kirima-lint の例外は GitHub 上の保護ルールに限る。親エージェントによる子リポジトリの main やタグへの push は引き続き禁止する。
+- 管理対象の main は force push と削除を禁止する。PR は原則必須とし、kirima-lint と kirimasim-riscv-soc では PR を任意として直接 push を認める。
+- リリースタグ（`v*`、`kirimasim-*` など）の作成・更新・削除を制限する。kirima-lint と kirimasim-riscv-soc では `v*` と `kirimasim-*` の新規作成を認め、既存タグの更新と削除を禁止する。
+- kirima-lint と kirimasim-riscv-soc の例外は GitHub 上の保護ルールに限る。親エージェントによる子リポジトリの main やタグへの push は引き続き禁止する。
 - `agent/**`：作成と push を許可（定期的に `meta.py cleanup` で削除する）
 - 2026-12-30 に kirima-meta の `Protect main` から PR 必須の条件だけを外した。同日、各管理対象リポジトリのブランチとタグの設定を点検した。
 - bypass リストは空にする。所有者を bypass に入れると、所有者の認証情報を使った push が保護をすり抜けるためである。
@@ -570,7 +571,7 @@ kirima-meta には[共通 AI 開発方針](AI_POLICY.ja.md)を適用する。各
 - Dependabot alerts：依存パッケージの既知の脆弱性を通知する
 - 2026-12-27 の時点で、kirima-meta と当時の管理対象 18 件すべてで上の 3 つが有効だった。修正 PR を自動で作る Dependabot security updates は無効だった。後から追加した kirimasim-uvm-ddr はこの調査の対象外である。
 - 2026-12-30 に kirima-db でも上の 3 つが有効であることを確認した。kirima-lint は 2027-01-01 に管理者の承認に基づく整備と再点検を完了した（[#21](https://github.com/kurochan001/kirima-meta/issues/21)）。
-- 2027-01-02 に kirimasim-riscv-soc を確認した。secret scanning と push protection は有効だった。無効だった Dependabot alerts と非公開の脆弱性報告は、同日に有効にした。ruleset は未設定で、管理者が設定する。
+- 2027-01-02 に kirimasim-riscv-soc を確認した。secret scanning と push protection は有効だった。無効だった Dependabot alerts と非公開の脆弱性報告は、同日に有効にした。同日、管理者の指示で ruleset `Protect main`（main の force push と削除を禁止）と `Protect release tags`（`v*` と `kirimasim-*` の更新と削除を禁止）を設定した。bypass リストは空である。
 - 管理対象にリポジトリを加えるときは、ruleset と合わせてこれらの設定も確認する。確認には `gh api repos/<owner>/<repo>` の `security_and_analysis`、`gh api repos/<owner>/<repo>/private-vulnerability-reporting`、`gh api repos/<owner>/<repo>/vulnerability-alerts`（有効なら 204）を使う。
 
 ### 7.4 公開リポジトリでの情報管理
