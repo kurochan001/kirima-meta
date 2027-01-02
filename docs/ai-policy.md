@@ -4,7 +4,7 @@
 
 ## 導入と更新の手順
 
-kirima-meta と管理対象 21 件の追従先に共通方針 1.1 を導入しました。各プロジェクトの固有規則と上流の寄稿条件を維持しています。下表に導入コミットと検査結果を示します。[導入前の調査](https://github.com/kurochan001/kirima-meta/blob/722aeac865e7f83631daa34009bceb8732f32094/docs/ai-policy.md) · [作業記録と各プロジェクトの CI](https://github.com/kurochan001/kirima-meta/issues/22)
+kirima-meta と管理対象 22 件の追従先に共通方針 1.1 を導入しました。各プロジェクトの固有規則と上流の寄稿条件を維持しています。下表に導入コミットと検査結果を示します。[導入前の調査](https://github.com/kurochan001/kirima-meta/blob/722aeac865e7f83631daa34009bceb8732f32094/docs/ai-policy.md) · [作業記録と各プロジェクトの CI](https://github.com/kurochan001/kirima-meta/issues/22)
 
 1. [共通方針](../AI_POLICY.ja.md)と、各プロジェクトや上流の寄稿条件を照合します。衝突は保守者と解決します。リンクの公開前に、参照先ブランチで共通文書が読めることを確認します。
 2. プロジェクトのルートに `AI_POLICY.md` と `AI_POLICY.ja.md` を置きます。採用する共通版、対応する言語の共通方針、対訳へのリンク、固有規則を書きます。既存の方針は元の場所から移さずに参照します。共通版が更新されたときは、差分を確認してから採用版を変えます。
@@ -80,9 +80,9 @@ python3 scripts/check_ai_policy.py --shared "$(git rev-parse HEAD^)" "$(git rev-
 
 コミットの検査対象は Git が末尾のトレーラーとして認識した行です。終了値は成功が 0、指摘ありが 10、検査を完了できなかった場合が 50 です。
 
-## 管理対象 21 件の導入状況
+## 管理対象 22 件の導入状況
 
-21 件の導入コミットで共通方針の CI が成功しました。Issue が有効な 20 件では、既定ブランチの 84 フォームすべてで日英の投稿前確認と必須マークを確認しました。一般投稿者の空欄投稿は無効です。GitHub では保守者だけが空欄からも投稿できます。
+21 件の導入コミットで共通方針の CI が成功しました。2027-01-02 に加えた kirimasim-riscv-soc では、導入コミットの後の最初の push で成功しました。Issue が有効な 21 件のうち、投稿フォームのある 20 件では、既定ブランチの 84 フォームすべてで日英の投稿前確認と必須マークを確認しました。kirimasim-riscv-soc には投稿フォームがありません。一般投稿者の空欄投稿は無効です。GitHub では保守者だけが空欄からも投稿できます。
 
 slang は `kirimasim/93c005b9` に反映しました。既定の `master` は変更していません。Issues が無効なため、4 種のフォームをファイルで検査しました。表の CI は方針とコミットの検査を指します。基準版の更新と初回レビューは [#19](https://github.com/kurochan001/kirima-meta/issues/19) で追跡します。
 
@@ -109,3 +109,4 @@ slang は `kirimasim/93c005b9` に反映しました。既定の `master` は変
 | `kirimasim-vscode` | [9d0b4cb4](https://github.com/kurochan001/kirimasim-vscode/commit/9d0b4cb44ff73f8fe623f0127c294136c2076854) | [合格](https://github.com/kurochan001/kirimasim-vscode/actions/runs/52687481416) | [4 種](https://github.com/kurochan001/kirimasim-vscode/issues/new/choose) | コマンドの呼び出しとワークスペース外に送るデータを確認します。試験と画面例には模擬設計を使い、重要な操作の確認を維持します。 |
 | `kirimasim-uvm-builder` | [a93cf82b](https://github.com/kurochan001/kirimasim-uvm-builder/commit/a93cf82b0fb33ea92e46cceb2c16ddf16abc4c28) | [合格](https://github.com/kurochan001/kirimasim-uvm-builder/actions/runs/52686505503) | [4 種](https://github.com/kurochan001/kirimasim-uvm-builder/issues/new/choose) | 生成する ZIP の内容とテンプレートの版を確認します。利用者の設計を公開せず、サンプル入力でオフライン動作を確かめます。 |
 | `kirimasim-uvm-ddr` | [d9b9fbe5](https://github.com/kurochan001/kirimasim-uvm-ddr/commit/d9b9fbe5e105eb9ce0ca0f7fdbb78c374ba348e8) | [合格](https://github.com/kurochan001/kirimasim-uvm-ddr/actions/runs/52695540116) | [4 種](https://github.com/kurochan001/kirimasim-uvm-ddr/issues/new/choose) | DUT の不具合とテストベンチの不具合を区別します。シード、タイミングの仮定、最初に失敗した検査を記録し、スコアボードの独立性を維持します。 |
+| `kirimasim-riscv-soc` | [53d6a449](https://github.com/kurochan001/kirimasim-riscv-soc/commit/53d6a44982fc34053f73a11c3e088427c850bad2) | [合格](https://github.com/kurochan001/kirimasim-riscv-soc/actions/runs/52949271916)（`b32ff106`） | [なし（空欄の Issue のみ）](https://github.com/kurochan001/kirimasim-riscv-soc/issues/new/choose) | RTL、OS、ツールチェーン、kirimasim の版、適用パッチ、イメージのハッシュ、seed を記録します。外部の CPU RTL と OS の配布条件を維持し、未実行の試験は `NOT_RUN` として合格数に含めません。 |

@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="756" viewBox="0 0 1240 756" role="img" aria-labelledby="title description" xml:lang="en">
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="824" viewBox="0 0 1240 824" role="img" aria-labelledby="title description" xml:lang="en">
   <!-- Copyright (c) 2026 The kirimasim Authors -->
   <!-- SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception -->
-  <!-- Drawn from manifest.toml (21 repositories). -->
+  <!-- Drawn from manifest.toml (22 repositories). -->
   <title id="title">Dependencies and build order</title>
-  <desc id="description">Five build stages derived from depends_on in manifest.toml. Stage 1 has kirima-lint, kirimasim-formal, kirimaspice and slang, which have no dependencies. Stage 2 has kirimasim and kirimasim-formal-native, which use slang. Stage 3 has the eight repositories that use kirimasim. Stage 4 has kirimasim-fmi, kirimasim-uvm-ddr, kirimasim-uvm-template, kirima-uvm and kirima-db. Stage 5 has kirimasim-vscode and kirimasim-uvm-builder. Colors show the build kinds cmake, python and none.</desc>
+  <desc id="description">Five build stages derived from depends_on in manifest.toml. Stage 1 has kirima-lint, kirimasim-formal, kirimaspice and slang, which have no dependencies. Stage 2 has kirimasim and kirimasim-formal-native, which use slang. Stage 3 has the nine repositories that use kirimasim, including kirimasim-riscv-soc. Stage 4 has kirimasim-fmi, kirimasim-uvm-ddr, kirimasim-uvm-template, kirima-uvm and kirima-db. Stage 5 has kirimasim-vscode and kirimasim-uvm-builder. Colors show the build kinds cmake, python and none.</desc>
   <style>
     text { font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans CJK JP", "Yu Gothic", sans-serif; fill: #152a37; }
     .heading { font-size: 26px; font-weight: 700; }
@@ -35,7 +35,7 @@
     .dep { font-size: 12px; fill: #3d5361; }
   </style>
 
-  <rect x="1" y="1" width="1238" height="754" rx="18" fill="#fff" stroke="#e0e8ec"/>
+  <rect x="1" y="1" width="1238" height="822" rx="18" fill="#fff" stroke="#e0e8ec"/>
   <text x="28" y="42" class="heading">Dependencies and build order</text>
   <text x="28" y="68" class="note">Stages derived from depends_on in manifest.toml. Repositories in the same stage do not depend on each other.</text>
   <rect x="28" y="83" width="16" height="16" rx="4" class="main2"/>
@@ -45,7 +45,7 @@
   <rect x="528" y="83" width="16" height="16" rx="4" class="front"/>
   <text x="551" y="96" class="edge">none: not built</text>
 
-  <rect x="26" y="112" width="220" height="628" rx="12" class="group"/>
+  <rect x="26" y="112" width="220" height="696" rx="12" class="group"/>
   <text x="136" y="135" class="group-label mid">Stage 1</text>
   <path class="head" d="M251 124 V136 L263 130 Z"/>
   <rect x="34" y="148" width="204" height="58" rx="9" class="front"/>
@@ -60,7 +60,7 @@
   <rect x="34" y="352" width="204" height="58" rx="9" class="main2"/>
   <text x="44" y="374" class="small">kurochan001/slang</text>
   <text x="44" y="392" class="dep">no dependencies</text>
-  <rect x="268" y="112" width="220" height="628" rx="12" class="group"/>
+  <rect x="268" y="112" width="220" height="696" rx="12" class="group"/>
   <text x="378" y="135" class="group-label mid">Stage 2</text>
   <path class="head" d="M493 124 V136 L505 130 Z"/>
   <rect x="276" y="148" width="204" height="58" rx="9" class="main2"/>
@@ -69,7 +69,7 @@
   <rect x="276" y="216" width="204" height="58" rx="9" class="main2"/>
   <text x="286" y="238" class="small">kirimasim-formal-native</text>
   <text x="286" y="256" class="dep">← slang</text>
-  <rect x="510" y="112" width="220" height="628" rx="12" class="group"/>
+  <rect x="510" y="112" width="220" height="696" rx="12" class="group"/>
   <text x="620" y="135" class="group-label mid">Stage 3</text>
   <path class="head" d="M735 124 V136 L747 130 Z"/>
   <rect x="518" y="148" width="204" height="58" rx="9" class="main2"/>
@@ -85,20 +85,23 @@
   <rect x="518" y="368" width="204" height="58" rx="9" class="tool"/>
   <text x="528" y="390" class="small">kirimasim-regress</text>
   <text x="528" y="408" class="dep">← kirimasim</text>
-  <rect x="518" y="436" width="204" height="58" rx="9" class="front"/>
-  <text x="528" y="458" class="small">kirimasim-tests</text>
+  <rect x="518" y="436" width="204" height="58" rx="9" class="tool"/>
+  <text x="528" y="458" class="small">kirimasim-riscv-soc</text>
   <text x="528" y="476" class="dep">← kirimasim</text>
-  <rect x="518" y="504" width="204" height="74" rx="9" class="tool"/>
-  <text x="528" y="526" class="small">kirimasim-unr</text>
-  <text x="528" y="544" class="dep">← kirimasim, kirimasim-formal,</text>
-  <text x="528" y="560" class="dep">   kirimasim-formal-native</text>
-  <rect x="518" y="588" width="204" height="58" rx="9" class="front"/>
-  <text x="528" y="610" class="small">kirimasim-uvm-tests</text>
-  <text x="528" y="628" class="dep">← kirimasim</text>
+  <rect x="518" y="504" width="204" height="58" rx="9" class="front"/>
+  <text x="528" y="526" class="small">kirimasim-tests</text>
+  <text x="528" y="544" class="dep">← kirimasim</text>
+  <rect x="518" y="572" width="204" height="74" rx="9" class="tool"/>
+  <text x="528" y="594" class="small">kirimasim-unr</text>
+  <text x="528" y="612" class="dep">← kirimasim, kirimasim-formal,</text>
+  <text x="528" y="628" class="dep">   kirimasim-formal-native</text>
   <rect x="518" y="656" width="204" height="58" rx="9" class="front"/>
-  <text x="528" y="678" class="small">lsi-verification-handbook</text>
+  <text x="528" y="678" class="small">kirimasim-uvm-tests</text>
   <text x="528" y="696" class="dep">← kirimasim</text>
-  <rect x="752" y="112" width="220" height="628" rx="12" class="group"/>
+  <rect x="518" y="724" width="204" height="58" rx="9" class="front"/>
+  <text x="528" y="746" class="small">lsi-verification-handbook</text>
+  <text x="528" y="764" class="dep">← kirimasim</text>
+  <rect x="752" y="112" width="220" height="696" rx="12" class="group"/>
   <text x="862" y="135" class="group-label mid">Stage 4</text>
   <path class="head" d="M977 124 V136 L989 130 Z"/>
   <rect x="760" y="148" width="204" height="58" rx="9" class="tool"/>
@@ -124,7 +127,7 @@
   <text x="770" y="554" class="small">kirima-db</text>
   <text x="770" y="572" class="dep">← kirimasim,</text>
   <text x="770" y="588" class="dep">   kirimasim-regress</text>
-  <rect x="994" y="112" width="220" height="628" rx="12" class="group"/>
+  <rect x="994" y="112" width="220" height="696" rx="12" class="group"/>
   <text x="1104" y="135" class="group-label mid">Stage 5</text>
   <rect x="1002" y="148" width="204" height="122" rx="9" class="front"/>
   <text x="1012" y="170" class="small">kirimasim-vscode</text>

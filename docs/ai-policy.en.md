@@ -4,7 +4,7 @@
 
 ## Adoption and updates
 
-kirima-meta and the tracked branches of all 21 projects use shared policy 1.1. Project rules and upstream contribution terms still apply. The table below links to each adoption commit and policy check. [Initial survey](https://github.com/kurochan001/kirima-meta/blob/722aeac865e7f83631daa34009bceb8732f32094/docs/ai-policy.en.md) · [Rollout and project CI](https://github.com/kurochan001/kirima-meta/issues/22)
+kirima-meta and the tracked branches of all 22 projects use shared policy 1.1. Project rules and upstream contribution terms still apply. The table below links to each adoption commit and policy check. [Initial survey](https://github.com/kurochan001/kirima-meta/blob/722aeac865e7f83631daa34009bceb8732f32094/docs/ai-policy.en.md) · [Rollout and project CI](https://github.com/kurochan001/kirima-meta/issues/22)
 
 1. Compare the local rules and upstream contribution terms with the [shared policy](../AI_POLICY.md). Resolve conflicts with the maintainer. Wait for the shared documents to be available on the referenced branch before publishing links.
 2. Add `AI_POLICY.md` and `AI_POLICY.ja.md` in the project root. State the shared version, link the corresponding language and the other translation, and describe project-specific rules. Link existing policy documents in place. When the shared version changes, review the changes before updating the declared version.
@@ -80,9 +80,9 @@ The [workflow](../.github/workflows/ai-policy.yml) runs with read-only repositor
 
 The checker reads only the lines Git recognizes as commit trailers. Exit codes are 0 for success, 10 for findings and 50 for an incomplete check.
 
-## Adoption across the 21 projects
+## Adoption across the 22 projects
 
-The policy check passed on each of the 21 adoption commits. Across the 20 projects with Issues enabled, all 84 forms on the default branches displayed the required bilingual confirmation. Blank issues are disabled for general contributors. GitHub still allows maintainers to open blank issues.
+The policy check passed on 21 adoption commits. For kirimasim-riscv-soc, added on 2027-01-02, it passed on the first push after the adoption commit. Issues are enabled in 21 projects. In the 20 of them that have issue forms, all 84 forms on the default branches displayed the required bilingual confirmation. kirimasim-riscv-soc has no issue forms. Blank issues are disabled for general contributors. GitHub still allows maintainers to open blank issues.
 
 The slang fork tracks `kirimasim/93c005b9`. Its default branch, `master`, is unchanged. Issues are disabled, so we checked the four form files there. The CI column covers policy and commit checks. [#19](https://github.com/kurochan001/kirima-meta/issues/19) tracks baseline updates and initial reviews.
 
@@ -109,3 +109,4 @@ The slang fork tracks `kirimasim/93c005b9`. Its default branch, `master`, is unc
 | `kirimasim-vscode` | [9d0b4cb4](https://github.com/kurochan001/kirimasim-vscode/commit/9d0b4cb44ff73f8fe623f0127c294136c2076854) | [Passed](https://github.com/kurochan001/kirimasim-vscode/actions/runs/52687481416) | [4 forms](https://github.com/kurochan001/kirimasim-vscode/issues/new/choose) | Check command invocation and data leaving the workspace. Use synthetic designs for tests and screenshots and preserve user confirmation for sensitive operations. |
 | `kirimasim-uvm-builder` | [a93cf82b](https://github.com/kurochan001/kirimasim-uvm-builder/commit/a93cf82b0fb33ea92e46cceb2c16ddf16abc4c28) | [Passed](https://github.com/kurochan001/kirimasim-uvm-builder/actions/runs/52686505503) | [4 forms](https://github.com/kurochan001/kirimasim-uvm-builder/issues/new/choose) | Review the generated ZIP contents and the template revision. Use sample inputs to verify offline behavior without exposing user designs. |
 | `kirimasim-uvm-ddr` | [d9b9fbe5](https://github.com/kurochan001/kirimasim-uvm-ddr/commit/d9b9fbe5e105eb9ce0ca0f7fdbb78c374ba348e8) | [Passed](https://github.com/kurochan001/kirimasim-uvm-ddr/actions/runs/52695540116) | [4 forms](https://github.com/kurochan001/kirimasim-uvm-ddr/issues/new/choose) | Keep DUT faults distinct from testbench faults. Record seeds, timing assumptions and the first failing check. Preserve the independence of the scoreboard. |
+| `kirimasim-riscv-soc` | [53d6a449](https://github.com/kurochan001/kirimasim-riscv-soc/commit/53d6a44982fc34053f73a11c3e088427c850bad2) | [Passed](https://github.com/kurochan001/kirimasim-riscv-soc/actions/runs/52949271916) (`b32ff106`) | [None (blank issues only)](https://github.com/kurochan001/kirimasim-riscv-soc/issues/new/choose) | Record the RTL, OS, toolchain, kirimasim version, applied patches, image hashes and seed. Keep the distribution terms of external CPU RTL and operating systems. Tests that did not run are `NOT_RUN` and do not count as passes. |

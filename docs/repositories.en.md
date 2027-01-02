@@ -2,13 +2,13 @@
 
 [README](../README.md) · [Roadmap](roadmap.en.md) · [Integration specification](../SPEC.en.md) · [日本語](repositories.md)
 
-This inventory reflects the branches tracked in the [manifest](../manifest.toml) on 2026-12-30, updated for the 2027-01-01 baseline and kirima-lint. The project documents describe current work. The [baseline](#distance-from-the-current-lock) lists the specific revisions that kirima-meta recorded. [Previous surveys and baseline history](history.en.md)
+This inventory reflects the branches tracked in the [manifest](../manifest.toml) on 2026-12-30, updated for the 2027-01-01 baseline, kirima-lint and kirimasim-riscv-soc, which was added on 2027-01-02. The project documents describe current work. The [baseline](#distance-from-the-current-lock) lists the specific revisions that kirima-meta recorded. [Previous surveys and baseline history](history.en.md)
 
 ## Overview
 
-![The 21 repositories managed by kirima-meta and their relationships with upstream slang and InFormal](diagrams/related-repositories.en.svg)
+![The 22 repositories managed by kirima-meta and their relationships with upstream slang and InFormal](diagrams/related-repositories.en.svg)
 
-The 21 managed repositories include 19 with names starting with `kirima`, plus `kurochan001/slang` and `lsi-verification-handbook`.
+The 22 managed repositories include 20 with names starting with `kirima`, plus `kurochan001/slang` and `lsi-verification-handbook`.
 
 ## Repositories
 
@@ -32,6 +32,7 @@ The 21 managed repositories include 19 with names starting with `kirima`, plus `
 | UVM | [kirimasim-uvm-template](https://github.com/kurochan001/kirimasim-uvm-template) | UVM verification environment template | `v0.0.0` prerelease and M9 implementation available | Confirm completion of M9 and prepare 0.1.0 |
 | UVM | [kirimasim-uvm-builder](https://github.com/kurochan001/kirimasim-uvm-builder) | Offline page that builds a UVM project kit (ZIP) in the browser alone | Generation in the browser, integration with the template and automated page tests are implemented. No tags yet | End-to-end trials in VS Code (Linux, macOS and WSL2) |
 | Practical evaluation | [kirimasim-uvm-ddr](https://github.com/kurochan001/kirimasim-uvm-ddr) | A UVM example that exposes limitations of the kirimasim tools by verifying a DDR4 memory controller | [D6](https://github.com/kurochan001/kirimasim-uvm-ddr/blob/main/HANDOFF.md) in progress (coverage and randomized traffic) | External DRAM models and chip-level verification from D7 onward |
+| Practical evaluation | [kirimasim-riscv-soc](https://github.com/kurochan001/kirimasim-riscv-soc) | An example that runs FreeRTOS, xv6 and Linux on RISC-V SoCs to exercise the tools at CPU and OS scale | Ibex [M0–M6](https://github.com/kurochan001/kirimasim-riscv-soc/blob/4dea778c7c480638c773c8510759f66cb26542a3/docs/IBEX.md) and CVA6 [M7a-1–7](https://github.com/kurochan001/kirimasim-riscv-soc/blob/4dea778c7c480638c773c8510759f66cb26542a3/docs/CVA6.md) confirmed. Shell responses on xv6 and Linux are not yet confirmed. Linux reached its first kernel instruction | [M8 timer tests](https://github.com/kurochan001/kirimasim-riscv-soc/blob/4dea778c7c480638c773c8510759f66cb26542a3/docs/PLAN.md#linux) |
 | Editor | [kirimasim-vscode](https://github.com/kurochan001/kirimasim-vscode) | VS Code extension | `v0.1.0` released. V0–V2 accepted | Integrated debugging (P14 of kirimasim) |
 | Benchmarks | [kirimasim-bench](https://github.com/kurochan001/kirimasim-bench) | Speed and memory comparison of simulators | Runners for W1–W4, including seven UVM cases in W3 | Repeat measurements and publish the results |
 | Handbook | [lsi-verification-handbook](https://github.com/kurochan001/lsi-verification-handbook) | LSI verification guide with runnable RTL examples | Published [kirimasim case study](https://github.com/kurochan001/lsi-verification-handbook/blob/main/docs/case-study-kirimasim/README.md) and RTL examples | [Regression integration](usage.en.md#minimal-regression) |
@@ -51,7 +52,7 @@ kirimasim-uvm-ddr uses `ddr_mc`, a DDR4 controller with an AXI4 port, to assess 
 | `build` | What `meta.py build` does | Repositories |
 |---|---|---|
 | `cmake` | Configures and builds with CMake | slang, kirimasim, kirimaspice, kirimasim-ams, kirimasim-formal-native |
-| `python` | Checks syntax with `compileall` | kirimasim-fmi, kirimasim-regress, kirima-db, kirimasim-unr, kirimasim-formal-tests, kirimasim-uvm-template, kirimasim-uvm-builder, kirimasim-uvm-ddr |
+| `python` | Checks syntax with `compileall` | kirimasim-fmi, kirimasim-regress, kirima-db, kirimasim-unr, kirimasim-formal-tests, kirimasim-uvm-template, kirimasim-uvm-builder, kirimasim-uvm-ddr, kirimasim-riscv-soc |
 | `none` | Nothing | kirima-lint, kirimasim-formal, kirima-uvm, kirimasim-vscode, kirimasim-tests, kirimasim-uvm-tests, kirimasim-bench, lsi-verification-handbook |
 
 - The [kirima-lint CMake configuration](https://github.com/kurochan001/kirima-lint/blob/483382fa3447a78faeeae4c9eb28bfe1bced698c/CMakeLists.txt) fetches slang `9ab65473` directly. The manifest still lists P0, so the shared build and smoke tests skip kirima-lint.
@@ -60,6 +61,7 @@ kirimasim-uvm-ddr uses `ddr_mc`, a DDR4 controller with an AXI4 port, to assess 
 - `npm ci` in kirimasim-vscode creates `node_modules` inside the base clone. `vscode_check` in Phase 2b will run in its own worktree.
 - `make standalone` in kirimasim-uvm-builder regenerates `dist/standalone.html` inside the repository. To leave the base clone unchanged, only `compileall` runs.
 - kirimasim-uvm-ddr was created from kirimasim-uvm-template. Verification uses kirimasim, regress, unr and both formal checkers. No template checkout is needed. Regenerating schematics uses kirimasim-vscode. `meta.py build` only checks Python syntax. Simulations and regressions run in the DDR project.
+- kirimasim-riscv-soc runs the RTL with the kirimasim executable found through `KIRIMASIM` or `PATH`. `make ci` checks documents and unit tests without kirimasim. External CPU RTL is fetched at run time and is not stored in the repository. xv6 and Linux boots are long runs in the project itself. `meta.py build` only checks Python syntax.
 - The default build of kirimasim-formal-native compiles slang and Z3 from source and takes a long time.
 
 ## File formats exchanged between repositories
@@ -109,13 +111,18 @@ The table shows dependency versions specified in the sources recorded for suite 
 | kirimasim-uvm-ddr | kirimasim | `v0.7.5` (`632a8c0b`) | `tools.lock.json` |
 | kirimasim-uvm-ddr | formal, formal-native | `5cca4536`, `1cecfc14` | `tools.lock.json` |
 | kirimasim-uvm-ddr | regress, unr, vscode | `ee3f6afd`, `c29566a7`, `4330615b` | `tools.lock.json` |
+| kirimasim-riscv-soc | kirimasim-bench | `b7fa8025` (source of the Ibex RTL list, not checked by `meta.py pins`) | `rtl/ibex/sources.toml` |
 | kirimasim-uvm-tests, kirima-uvm, kirimasim-uvm-template, kirimasim-uvm-builder, kirimasim-uvm-ddr | Accellera UVM | 2020.3.2 | `third_party/uvm.lock`, `tools.lock.json` and others |
+| kirimasim-riscv-soc | Accellera UVM | 2020.3.1 (`78c06547`) | `tools/uvm_source.py` |
 
-The table shows three differences.
+The table shows four differences.
 
 - slang is split across two versions. kirimasim has moved to a base from upstream on 2026-12-17, while kirimasim-formal-native still uses the previous one. The procedure that reuses an existing kirimasim build (`KIRIMASIM_BUILD`) stops at configuration time when the slang SHAs differ.
 - The table lists five kirimasim pins, `v0.5.0`, `2772e55f`, `v0.7.1`, `v0.7.4` and the DDR project's `v0.7.5`.
 - formal-tests and uvm-template pin different versions of the two checkers. The versions that passed the shared tests are not the ones the template uses.
+- Accellera UVM is split between 2020.3.2 and the 2020.3.1 release used by kirimasim-riscv-soc.
+
+kirimasim-riscv-soc does not pin kirimasim. It uses the executable from `KIRIMASIM` or `PATH`, and its 2027-01-01 run records show 0.7.5.
 
 A difference is not an error by itself. A verified combination requires integration tests on one set of versions. [`meta.py pins`](../README.md#check-dependency-pins) compares the references between managed repositories in this table with the lock. It excludes external dependencies such as Accellera UVM. [Roadmap](roadmap.en.md#phase-2a-core-integration-verification)
 
@@ -123,7 +130,7 @@ A difference is not an error by itself. A verified combination requires integrat
 
 [Suite `2027.01.0`](../manifest.lock.json) is an unverified baseline for the slang fork and 20 other repositories. It retains the previous 19 revisions and adds kirima-db and kirima-lint.
 
-Run `python3 scripts/meta.py sync --locked` to reproduce all 21 revisions and `python3 scripts/meta.py status` to check the base clones.
+Run `python3 scripts/meta.py sync --locked --ref kirimasim-riscv-soc=origin/main` to reproduce the 21 recorded revisions. kirimasim-riscv-soc was added on 2027-01-02 and is not in the baseline, so `--ref` fetches the latest `main` for it. Use `python3 scripts/meta.py status` to check the base clones.
 
 Each project retains its own dependency pins. For example, the DDR project pins kirimasim `v0.7.5` (`632a8c0b`) in `tools.lock.json`. The suite records kirimasim at `7bcf3120`, 125 commits ahead of that tag.
 
@@ -150,6 +157,7 @@ Each project retains its own dependency pins. For example, the DDR project pins 
 | kirimasim-vscode | `b90b03bb` |
 | kirimasim-bench | `4dcde25a` |
 | lsi-verification-handbook | `affc0b2e` |
+| kirimasim-riscv-soc | Not recorded (`main` was `4dea778c` on 2027-01-02) |
 
 Run `python3 scripts/meta.py status --fetch` for the current differences. The roadmap explains how to record a new baseline. [Procedure](roadmap.en.md#recording-a-new-baseline)
 
@@ -169,6 +177,7 @@ Run `python3 scripts/meta.py status --fetch` for the current differences. The ro
 | kirimasim-uvm-builder | ○ | — | ○ | — |
 | kirima-db | ○ | ○ | ○ | Weekly (macOS) |
 | kirimasim-uvm-ddr | ○ | ○ | ○ | Daily (`NIGHTLY=on`), weekly (`KIRIMASIM_MAIN=on`) |
+| kirimasim-riscv-soc | ○ | ○ | ○ | — |
 | kirima-lint | ○ | — | ○ | — |
 | kirimasim-unr | ○ | ○ | Policy only | — |
 | kirimasim-formal | ○ | — | ○ | Weekly upstream check |

@@ -2,9 +2,9 @@
 
 [README](../README.md) · [Managed repositories](repositories.en.md) · [Integration specification](../SPEC.en.md) · [History](history.en.md) · [日本語](roadmap.md)
 
-This is the plan as of 2027-01-01. [SPEC section 12](../SPEC.en.md#12-phased-roadmap) defines the phases and their exit criteria. This page gives the order of work and what each item needs first. It makes no commitment to dates. The Japanese page is the source of record.
+This is the plan as of 2027-01-02. [SPEC section 12](../SPEC.en.md#12-phased-roadmap) defines the phases and their exit criteria. This page gives the order of work and what each item needs first. It makes no commitment to dates. The Japanese page is the source of record.
 
-![Phase 1 has a baseline for all 21 repositories. The first review is in progress. Part of Phase 2a is implemented.](diagrams/roadmap.en.svg)
+![Phase 1 has a baseline for 21 repositories. The first review is in progress. Part of Phase 2a is implemented.](diagrams/roadmap.en.svg)
 
 ## Why the plan changed
 
@@ -16,14 +16,15 @@ As the [inventory grew](history.en.md), the first integration milestone narrowed
 
 ## Phase 1: Inventory, diagnostics and reviews
 
-The baseline covers all 21 repositories. [Issue #19](https://github.com/kurochan001/kirima-meta/issues/19) tracks the first review and publication of the approved summary.
+The baseline covers 21 of the 22 managed repositories. kirimasim-riscv-soc, added on 2027-01-02, will join the next baseline. [Issue #19](https://github.com/kurochan001/kirima-meta/issues/19) tracks the first review and publication of the approved summary.
 
 | Item | Status | What remains |
 |---|---|---|
-| Inventory, sync, builds and baseline recording | Implemented | Use `sync --locked` for all 21 repositories |
+| Inventory, sync, builds and baseline recording | Implemented | Use `sync --locked` for the 21 recorded repositories and `--ref kirimasim-riscv-soc=origin/main` for kirimasim-riscv-soc |
 | Read-only reviews with Claude Code and Codex CLI | Done | — |
 | Protection of main in kirima-meta | Done | Repository and release tag settings have been checked. Administrators decide on any changes |
-| Baseline for all 21 repositories including kirima-db and kirima-lint | Recorded | [Suite `2027.01.0`](../manifest.lock.json). Integration verification belongs to Phase 2a |
+| Baseline for 21 repositories including kirima-db and kirima-lint | Recorded | [Suite `2027.01.0`](../manifest.lock.json). Integration verification belongs to Phase 2a |
+| Baseline for all 22 repositories including kirimasim-riscv-soc | Not recorded | A person records it with the [procedure below](#recording-a-new-baseline) |
 | First full review | In progress | Rerun incomplete tasks, then put the summary approved for publication in `reviews/logs/` |
 
 ### Recording a new baseline
@@ -38,11 +39,11 @@ python3 scripts/meta.py build --dry-run
 python3 scripts/meta.py lock --baseline --suite-version <next-version>
 ```
 
-Replace `<next-version>` with the chosen suite version. Before running `lock`, check that the tip of the slang branch `kirimasim/93c005b9` has a tag. If it has moved ahead, select the desired tag with `--ref slang=<tag>` during sync. After recording, check that `sync --locked` alone covers all 21 repositories.
+Replace `<next-version>` with the chosen suite version. Before running `lock`, check that the tip of the slang branch `kirimasim/93c005b9` has a tag. If it has moved ahead, select the desired tag with `--ref slang=<tag>` during sync. After recording, check that `sync --locked` alone covers all 22 repositories.
 
 ### First full review
 
-Across all 21 repositories, `--kind all` creates 42 code and documentation tasks. Follow the [user guide](usage.en.md#running-periodic-reviews) for each round below. When rerunning tasks, check the target SHAs and individual outcomes to keep results for different revisions separate.
+For the 21 repositories in baseline `2027.01.0`, `--kind all` creates 42 code and documentation tasks. kirimasim-riscv-soc joins as round 7 after the next baseline. Follow the [user guide](usage.en.md#running-periodic-reviews) for each round below. When rerunning tasks, check the target SHAs and individual outcomes to keep results for different revisions separate.
 
 | Round | Repositories | Focus |
 |---:|---|---|
@@ -52,6 +53,7 @@ Across all 21 repositories, `--kind all` creates 42 code and documentation tasks
 | 4 | kirimasim-regress, kirima-db, kirimasim-uvm-template, kirimasim-uvm-builder, kirimasim-vscode | Result and coverage formats, mapping regression attempts to `.ksdb` directories, and the `dv.py create` contract |
 | 5 | kirima-uvm, kirimasim-tests, kirimasim-uvm-tests, kirimasim-bench, lsi-verification-handbook | Basis of expected results, reported counts and reproducibility |
 | 6 | kirimasim-uvm-ddr | Reproduction steps, workarounds and tool issues for bugs and performance problems found in DDR4 verification |
+| 7 | kirimasim-riscv-soc | Reproduction steps for bugs found at CPU and OS scale, records of long runs, and verdict handling including `NOT_RUN` |
 
 ## Phase 2a: Core integration verification
 
@@ -82,7 +84,7 @@ The smoke tests use the checks that already exist in each repository. kirima-met
 
 This stage also adds a weekly watch on upstream slang (`check-slang-upstream.py`) and a weekly integration run on the heads of `main`. kirimasim-formal checks InFormal updates in its own weekly workflow, so kirima-meta does not duplicate that watch.
 
-Exit criterion: create a verified lock that covers all 21 repositories.
+Exit criterion: create a verified lock that covers all 22 repositories.
 
 ## Phase 2c: Coordinated implementation
 
@@ -112,7 +114,7 @@ The "Today" column was written on 2026-12-30 from the documents, test headers an
 | No. | Item | Today | Exit criterion | Where |
 |---|---|---|---|---|
 | A1 | People check a sample of expected results | AI checked every expectation in kirimasim-tests against the standard (`:spec_check: ai`). A sampling tool exists, but `coverage/human-review.json` holds no verdicts | Record verdicts for the [first 62 tests](#a1-the-first-62-tests) and publish the bound on the error rate | kirimasim-tests |
-| A2 | Record AI use consistently | [Policy 1.1, issue forms and CI](ai-policy.en.md) in kirima-meta and all 21 projects | Count usage by model and identify the models used in reviews | kirima-meta and all managed repositories |
+| A2 | Record AI use consistently | [Policy 1.1 and CI](ai-policy.en.md) in kirima-meta and all 22 projects. Issue forms everywhere except kirimasim-riscv-soc | Count usage by model and identify the models used in reviews | kirima-meta and all managed repositories |
 | A3 | Machine-readable diagnostics | `--diag-format=json` is in the [CLI specification](https://github.com/kurochan001/kirimasim/blob/main/docs/spec/CLI.md) but is not implemented | The ID, position and clause number of each error and warning can be read as JSON | kirimasim |
 | A4 | An entry point for AI agents | The [P14 plan](https://github.com/kurochan001/kirimasim/blob/main/docs/notes/p14-integrated-debug-plan.md#out-of-scope) of kirimasim leaves an MCP server out of scope, for a separate proposal. Only kirimasim-formal has an MCP server, inherited from InFormal | A server that meets the [conditions](#a4-conditions-for-the-entry-point) lets an agent trace the failure of one DDR mutant from the result file to the failed check and its time | A new repository (working name kirima-mcp) |
 | A5 | Measure AI work again on the same problems | The [trial record](https://github.com/kurochan001/kirimasim-uvm-template/blob/main/docs/ai/TRIALS.md) has 13 entries, most of them from a single session. No rule asks for a new measurement when the model changes | A record compares two models under the [conditions](#a5-how-to-measure) | kirimasim-uvm-template, kirimasim-uvm-ddr |
@@ -199,7 +201,7 @@ The [history](history.en.md#text-updated-in-other-repositories) lists the change
 - Whether to move kirimasim-formal-native to `kirimasim-93c005b9-15` to match kirimasim or keep two versions of slang
 - Whether to add a version number to the kirimaspice C API. `transient.h` has no version macro or function today, and `capi = "1"` exists only as a declaration in `manifest.toml`
 - Whether CI should download Accellera UVM for `uvm_min` or use a local copy
-- Required platforms for the 21 repositories. The kirimasim-formal README confirms only Linux x86-64
+- Required platforms for the 22 repositories. The kirimasim-formal README confirms only Linux x86-64
 - Which remaining [AI-assisted development proposals](#strengthening-ai-assisted-development-proposal) to start
 - Who writes the held-out tests (A6). If the AI that implements a feature also writes them, both can contain the same misreading of the standard
 

@@ -28,14 +28,14 @@
 
 ## このリポジトリの役割
 
-- 次の 21 リポジトリを横断して管理するメタリポジトリです。正本は `manifest.toml`、段階や連携は [docs/repositories.md](docs/repositories.md) にあります。
+- 次の 22 リポジトリを横断して管理するメタリポジトリです。正本は `manifest.toml`、段階や連携は [docs/repositories.md](docs/repositories.md) にあります。
   - 中核とフロントエンド：kurochan001/slang フォーク、kirimasim、kirimaspice
   - 静的検査：kirima-lint（RTL とテストベンチの診断を仕様検討中）
   - ブリッジと検証ツール：kirimasim-ams、kirimasim-fmi、kirimasim-regress、kirimasim-unr
   - 実行データベース：kirima-db（単独実行、回帰、形式検証、UNR の結果を取り込む）
   - フォーマル検証：kirimasim-formal、kirimasim-formal-native、kirimasim-formal-tests
   - UVM と操作画面：kirima-uvm、kirimasim-uvm-template、kirimasim-uvm-builder、kirimasim-vscode
-  - 実用性評価のサンプル：kirimasim-uvm-ddr（DDR4 コントローラの UVM 検証）
+  - 実用性評価のサンプル：kirimasim-uvm-ddr（DDR4 コントローラの UVM 検証）、kirimasim-riscv-soc（RISC-V SoC で FreeRTOS、xv6、Linux を動かす）
   - テスト、測定、手引き：kirimasim-tests、kirimasim-uvm-tests、kirimasim-bench、lsi-verification-handbook
 - 各ツールのソースコードはここに置きません（SPEC.md 1.2）。
 

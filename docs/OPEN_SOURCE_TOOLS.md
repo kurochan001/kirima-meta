@@ -28,6 +28,7 @@ Follow the tool lists on the branches in the [manifest](../manifest.toml).
 - [kirimasim-formal-native](https://github.com/kurochan001/kirimasim-formal-native/blob/main/docs/OPEN_SOURCE_TOOLS.md)
 - [kirimasim-formal-tests](https://github.com/kurochan001/kirimasim-formal-tests/blob/main/docs/OPEN_SOURCE_TOOLS.md)
 - [kirimasim-regress](https://github.com/kurochan001/kirimasim-regress/blob/main/docs/OPEN_SOURCE_TOOLS.md)
+- [kirimasim-riscv-soc](https://github.com/kurochan001/kirimasim-riscv-soc/blob/main/docs/OPEN_SOURCE_TOOLS.md)
 - [kirimasim-tests](https://github.com/kurochan001/kirimasim-tests/blob/main/docs/OPEN_SOURCE_TOOLS.md)
 - [kirimasim-unr](https://github.com/kurochan001/kirimasim-unr/blob/main/docs/OPEN_SOURCE_TOOLS.md)
 - [kirimasim-uvm-builder](https://github.com/kurochan001/kirimasim-uvm-builder/blob/main/docs/OPEN_SOURCE_TOOLS.md)

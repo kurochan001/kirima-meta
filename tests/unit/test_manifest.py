@@ -26,7 +26,7 @@ class RealManifestTest(unittest.TestCase):
     def test_real_manifest_loads_and_orders(self):
         m = load_manifest(ROOT / "manifest.toml")
         order = m.build_order()
-        self.assertEqual(len(order), 21)
+        self.assertEqual(len(order), 22)
         pos = {name: i for i, name in enumerate(order)}
         for name, repo in m.repos.items():
             for dep in repo.depends_on:
@@ -60,6 +60,15 @@ class RealManifestTest(unittest.TestCase):
             "kirimasim", "kirimasim-regress", "kirimasim-unr",
             "kirimasim-formal", "kirimasim-formal-native",
         ])
+
+    def test_riscv_soc_example_runs_on_kirimasim_only(self):
+        soc = load_manifest(ROOT / "manifest.toml").repos["kirimasim-riscv-soc"]
+        self.assertEqual(soc.url, "https://github.com/kurochan001/kirimasim-riscv-soc.git")
+        self.assertEqual((soc.branch, soc.pin), ("main", "commit"))
+        self.assertEqual(soc.role, "example")
+        self.assertEqual(soc.build, "python")
+        # kirimasim-bench の W2 は Ibex RTL 一覧の出典で、ビルドや実行には使わない。
+        self.assertEqual(soc.depends_on, ["kirimasim"])
 
     def test_ties_are_sorted_by_name(self):
         m = load_manifest(ROOT / "manifest.toml")

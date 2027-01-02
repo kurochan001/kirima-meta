@@ -2,13 +2,13 @@
 
 [English](repositories.en.md) · [README](../README.ja.md) · [ロードマップ](roadmap.md) · [統合仕様書](../SPEC.md)
 
-2026-12-30 の一覧に、2027-01-01 の基準版と kirima-lint の状況を反映しました。[管理台帳](../manifest.toml)で追従するブランチの資料をもとに、現在の段階と次の課題を示します。各プロジェクトの開発状況と、[基準版に記録したコミット](#現在の-lock-との差)は別に確認してください。[以前の調査と基準版の変更履歴](history.md)
+2026-12-30 の一覧に、2027-01-01 の基準版と kirima-lint の状況、2027-01-02 に加えた kirimasim-riscv-soc を反映しました。[管理台帳](../manifest.toml)で追従するブランチの資料をもとに、現在の段階と次の課題を示します。各プロジェクトの開発状況と、[基準版に記録したコミット](#現在の-lock-との差)は別に確認してください。[以前の調査と基準版の変更履歴](history.md)
 
 ## 全体構成
 
-![kirima-meta が管理する 21 リポジトリと、上流の slang・InFormal の関係](diagrams/related-repositories.svg)
+![kirima-meta が管理する 22 リポジトリと、上流の slang・InFormal の関係](diagrams/related-repositories.svg)
 
-管理対象は `kirima` で始まる 19 件と、`kurochan001/slang`、`lsi-verification-handbook` の計 21 件です。
+管理対象は `kirima` で始まる 20 件と、`kurochan001/slang`、`lsi-verification-handbook` の計 22 件です。
 
 ## 一覧
 
@@ -32,6 +32,7 @@
 | UVM | [kirimasim-uvm-template](https://github.com/kurochan001/kirimasim-uvm-template) | UVM 検証環境のテンプレート | `v0.0.0` をプレリリース。M9 の実装を公開 | M9 の完了確認と 0.1.0 の準備 |
 | UVM | [kirimasim-uvm-builder](https://github.com/kurochan001/kirimasim-uvm-builder) | ブラウザだけで UVM 案件のキット（ZIP）を作るオフラインのページ | ブラウザでの生成、テンプレートとの連携、画面の自動試験を実装。タグはまだない | VS Code での通し試験（Linux、macOS、WSL2） |
 | 実用性評価 | [kirimasim-uvm-ddr](https://github.com/kurochan001/kirimasim-uvm-ddr) | DDR4 メモリコントローラの UVM 検証を通じて kirimasim シリーズの課題を洗い出すサンプル | [D6](https://github.com/kurochan001/kirimasim-uvm-ddr/blob/main/HANDOFF.ja.md) 進行中。カバレッジとランダムな通信 | D7 以降で外部 DRAM モデルとの接続やチップトップでの検証へ |
+| 実用性評価 | [kirimasim-riscv-soc](https://github.com/kurochan001/kirimasim-riscv-soc) | RISC-V の SoC で FreeRTOS、xv6、Linux を動かし、CPU と OS の規模でシリーズを試すサンプル | Ibex の [M0〜M6](https://github.com/kurochan001/kirimasim-riscv-soc/blob/4dea778c7c480638c773c8510759f66cb26542a3/docs/IBEX.ja.md) と CVA6 の [M7a-1〜7](https://github.com/kurochan001/kirimasim-riscv-soc/blob/4dea778c7c480638c773c8510759f66cb26542a3/docs/CVA6.ja.md) を確認。xv6 と Linux はシェルの応答が未確認（Linux はカーネルの先頭命令まで） | [M8 のタイマー試験](https://github.com/kurochan001/kirimasim-riscv-soc/blob/4dea778c7c480638c773c8510759f66cb26542a3/docs/PLAN.ja.md#linux) |
 | 操作画面 | [kirimasim-vscode](https://github.com/kurochan001/kirimasim-vscode) | VS Code 拡張 | `v0.1.0` を公開。V0〜V2 を受け入れ | 統合デバッグ（kirimasim の P14） |
 | 測定 | [kirimasim-bench](https://github.com/kurochan001/kirimasim-bench) | シミュレータの速度とメモリの比較 | W1〜W4 に実行手順あり。W3 は UVM の 7 ケース | 計測のやり直しと結果の公開 |
 | 手引き | [lsi-verification-handbook](https://github.com/kurochan001/lsi-verification-handbook) | LSI 検証の手引きと動く RTL の例 | [kirimasim の事例](https://github.com/kurochan001/lsi-verification-handbook/blob/main/docs/case-study-kirimasim/README.ja.md)と RTL の例を公開 | [回帰テストとの連携](usage.md#最小の回帰テスト) |
@@ -51,7 +52,7 @@ kirimasim-uvm-ddr では、AXI4 ポートを持つ `ddr_mc` を題材に、実�
 | `build` | `meta.py build` の動作 | 対象 |
 |---|---|---|
 | `cmake` | CMake で構成してビルドする | slang、kirimasim、kirimaspice、kirimasim-ams、kirimasim-formal-native |
-| `python` | `compileall` で構文だけ確かめる | kirimasim-fmi、kirimasim-regress、kirima-db、kirimasim-unr、kirimasim-formal-tests、kirimasim-uvm-template、kirimasim-uvm-builder、kirimasim-uvm-ddr |
+| `python` | `compileall` で構文だけ確かめる | kirimasim-fmi、kirimasim-regress、kirima-db、kirimasim-unr、kirimasim-formal-tests、kirimasim-uvm-template、kirimasim-uvm-builder、kirimasim-uvm-ddr、kirimasim-riscv-soc |
 | `none` | 何もしない | kirima-lint、kirimasim-formal、kirima-uvm、kirimasim-vscode、kirimasim-tests、kirimasim-uvm-tests、kirimasim-bench、lsi-verification-handbook |
 
 - kirima-lint の [CMake 設定](https://github.com/kurochan001/kirima-lint/blob/483382fa3447a78faeeae4c9eb28bfe1bced698c/CMakeLists.txt) は slang `9ab65473` を直接取得します。管理台帳では P0 のままなので、`meta.py build` と共通スモークの対象外です。
@@ -60,6 +61,7 @@ kirimasim-uvm-ddr では、AXI4 ポートを持つ `ddr_mc` を題材に、実�
 - kirimasim-vscode の `npm ci` は、基準 clone の中に `node_modules` を作ります。Phase 2b の `vscode_check` では、専用の worktree で実行します。
 - kirimasim-uvm-builder の `make standalone` は、リポジトリの中の `dist/standalone.html` を作り直します。基準 clone を書き換えないよう、`compileall` だけにしています。
 - kirimasim-uvm-ddr は kirimasim-uvm-template から作成済みです。検証には kirimasim、regress、unr、2 つのフォーマル検査器を使います。テンプレートの再取得は不要です。kirimasim-vscode は回路図の再生成に使います。`meta.py build` では Python の構文だけを確認し、シミュレーションや回帰は実行しません。
+- kirimasim-riscv-soc は、`KIRIMASIM` か PATH にある kirimasim で RTL を実行します。`make ci` は kirimasim を使わずに、文書と単体テストを検査します。外部の CPU RTL は実行時に取得し、リポジトリには含みません。xv6 と Linux の起動は長時間の試験として案件側で実行し、`meta.py build` では Python の構文だけを確認します。
 - kirimasim-formal-native の既定のビルドは、slang と Z3 をソースからビルドするので時間がかかります。
 
 ## 受け渡すファイルの形式
@@ -109,13 +111,18 @@ kirimasim-uvm-ddr では、AXI4 ポートを持つ `ddr_mc` を題材に、実�
 | kirimasim-uvm-ddr | kirimasim | `v0.7.5`（`632a8c0b`） | `tools.lock.json` |
 | kirimasim-uvm-ddr | formal、formal-native | `5cca4536`、`1cecfc14` | `tools.lock.json` |
 | kirimasim-uvm-ddr | regress、unr、vscode | `ee3f6afd`、`c29566a7`、`4330615b` | `tools.lock.json` |
+| kirimasim-riscv-soc | kirimasim-bench | `b7fa8025`（Ibex RTL 一覧の出典。`meta.py pins` の対象外） | `rtl/ibex/sources.toml` |
 | kirimasim-uvm-tests、kirima-uvm、kirimasim-uvm-template、kirimasim-uvm-builder、kirimasim-uvm-ddr | Accellera UVM | 2020.3.2 | `third_party/uvm.lock`、`tools.lock.json` など |
+| kirimasim-riscv-soc | Accellera UVM | 2020.3.1（`78c06547`） | `tools/uvm_source.py` |
 
 この表から、次の食い違いが分かります。
 
 - slang が 2 つの版に分かれています。 kirimasim は 2026-12-17 の上流を基底にした版へ移りましたが、kirimasim-formal-native は前の版のままです。既存の kirimasim のビルドを使う手順（`KIRIMASIM_BUILD`）は、slang の SHA が一致しないと設定時に止まります。
 - 表には kirimasim の固定版が 5 つあります。`v0.5.0`、`2772e55f`、`v0.7.1`、`v0.7.4` と、DDR が使う `v0.7.5` です。
 - 2 つの検査器の版が、formal-tests と uvm-template で違います。 共通試験に合格した版と、テンプレートが使う版が同じではありません。
+- Accellera UVM は、2020.3.2 と、kirimasim-riscv-soc が使う 2020.3.1 に分かれています。
+
+kirimasim-riscv-soc は kirimasim の版を固定せず、`KIRIMASIM` か PATH にある実行ファイルを使います。2027-01-01 の実行記録では 0.7.5 でした。
 
 版の違いは、それだけでは誤りではありません。検証済みの組み合わせを決めるには、同じ版の組で結合テストを通す必要があります。[`meta.py pins`](../README.ja.md#依存先の固定版を確認する) で、表のうち管理対象どうしの参照を lock と照合できます。外部の Accellera UVM は対象外です。[ロードマップ](roadmap.md#phase-2a中核の結合検証)
 
@@ -123,7 +130,7 @@ kirimasim-uvm-ddr では、AXI4 ポートを持つ `ddr_mc` を題材に、実�
 
 [スイート `2027.01.0`](../manifest.lock.json) は、slang フォークとほかの 20 件の版を記録した未検証の基準版です。前回の 19 件を維持し、kirima-db と kirima-lint を加えました。
 
-全 21 件の再現には `python3 scripts/meta.py sync --locked` を使います。作業ツリーの状態は `python3 scripts/meta.py status` で確認します。
+記録した 21 件の再現には `python3 scripts/meta.py sync --locked --ref kirimasim-riscv-soc=origin/main` を使います。2027-01-02 に加えた kirimasim-riscv-soc は基準版にないため、`--ref` で `main` の最新版を取得します。作業ツリーの状態は `python3 scripts/meta.py status` で確認します。
 
 各リポジトリが指定する依存ツールの版はそのままです。たとえば、DDR の `tools.lock.json` は kirimasim `v0.7.5`（`632a8c0b`）を指定しています。今回の baseline は、それより 125 コミット先の `7bcf3120` を記録しています。
 
@@ -150,6 +157,7 @@ kirimasim-uvm-ddr では、AXI4 ポートを持つ `ddr_mc` を題材に、実�
 | kirimasim-vscode | `b90b03bb` |
 | kirimasim-bench | `4dcde25a` |
 | lsi-verification-handbook | `affc0b2e` |
+| kirimasim-riscv-soc | 未収録（2027-01-02 の `main` は `4dea778c`） |
 
 最新の差は `python3 scripts/meta.py status --fetch` で確かめられます。新しい baseline の作り方は[ロードマップ](roadmap.md#新しい-baseline-を記録する手順)にあります。
 
@@ -169,6 +177,7 @@ kirimasim-uvm-ddr では、AXI4 ポートを持つ `ddr_mc` を題材に、実�
 | kirimasim-uvm-builder | ○ | — | ○ | — |
 | kirima-db | ○ | ○ | ○ | 週次（macOS） |
 | kirimasim-uvm-ddr | ○ | ○ | ○ | 毎日（`NIGHTLY=on`）、週次（`KIRIMASIM_MAIN=on`） |
+| kirimasim-riscv-soc | ○ | ○ | ○ | — |
 | kirima-lint | ○ | — | ○ | — |
 | kirimasim-unr | ○ | ○ | 方針のみ | — |
 | kirimasim-formal | ○ | — | ○ | 週次（上流の確認） |

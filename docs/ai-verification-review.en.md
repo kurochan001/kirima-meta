@@ -6,7 +6,7 @@
 
 This review covers the 19 repositories in the [kirima-meta manifest](https://github.com/kurochan001/kirima-meta/blob/c5a77b820b964ac1aededa68d1bcaae7e77d6a86/manifest.toml) at [suite 2026.12.3](https://github.com/kurochan001/kirima-meta/blob/c5a77b820b964ac1aededa68d1bcaae7e77d6a86/manifest.lock.json). It uses kirima-meta at `c5a77b82` and the public kirima-db repository at `7a672557`, outside the suite.
 
-> After this review, the [manifest](../manifest.toml) added kirima-db as the 20th repository and kirima-lint as the 21st. The recommendation to consider it for inclusion reflects the proposal at the time. Suite `2026.12.3` and section 5 still cover the original 19 repositories.
+> After this review, the [manifest](../manifest.toml) added kirima-db as the 20th repository, kirima-lint as the 21st and kirimasim-riscv-soc as the 22nd. The recommendation to consider it for inclusion reflects the proposal at the time. Suite `2026.12.3` and section 5 still cover the original 19 repositories.
 
 ## Recommendation
 

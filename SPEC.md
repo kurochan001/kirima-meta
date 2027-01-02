@@ -4,8 +4,8 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版 | 1.29 |
-| 更新日 | 2027-01-01 |
+| 版 | 1.30 |
+| 更新日 | 2027-01-02 |
 | 状態 | ドラフト |
 | 対象 | kirima-meta リポジトリと、その管理対象リポジトリ群 |
 
@@ -44,6 +44,7 @@
 | 1.27 | 2026-12-31 | 管理 CLI と管理対象の Python の最低要件を 3.12 に揃えた。より新しい版を必要とする手順はそのままとする。 |
 | 1.29 | 2027-01-01 | kirima-db と kirima-lint を含む 21 件の基準版 `2027.01.0` を記録（2.1、9.2、12） |
 | 1.28 | 2027-01-01 | kirima-lint で main への直接 push とリリースタグの新規作成を認める例外を明記（7.3） |
+| 1.30 | 2027-01-02 | 実用性評価のサンプル kirimasim-riscv-soc を追加。管理対象 22 件と基準版 `2027.01.0` の 21 件を区別し、追加時のセキュリティ設定を記録（2.1、5.2、7.3、9.1、9.2、12、14） |
 
 ### 1.2 での主な変更
 
@@ -136,11 +137,12 @@ kirima-meta の肥大化と循環依存を防ぐため、次の事項は本リ�
 | UVM | kirimasim-uvm-template | Template | UVM 検証環境のテンプレート（現在 M9） | kirimasim、regress、unr、2 つの検査器を実行 |
 | UVM | kirimasim-uvm-builder | Generator | ブラウザだけで UVM 案件のキット（ZIP）を作るオフラインのページ（JavaScript、Python） | kirimasim-uvm-template で案件を作り、kirimasim で実行するキットを作る。結合試験で 3 つを固定版で動かす |
 | 実用性評価 | kirimasim-uvm-ddr | Example | AXI4 ポートを持つ DDR4 コントローラの UVM 検証で、不具合や機能・性能上の課題を洗い出す | kirimasim-uvm-template から作成。kirimasim、regress、unr、2 つのフォーマル検査器を使い、見つけた課題を各ツールの開発にフィードバックする |
+| 実用性評価 | kirimasim-riscv-soc | Example | Ibex（RV32）と CVA6（RV64）の SoC で FreeRTOS、xv6、Linux を動かし、CPU と OS の規模で課題を洗い出す | kirimasim で RTL を実行する。ほかのツールとの連携は計画段階 |
 | 操作画面 | kirimasim-vscode | Editor | VS Code 拡張（現在 V2） | 各ツールの実行と結果の表示。kirimasim-uvm-template で案件を作成 |
 | 手引き | lsi-verification-handbook | Docs | 実行可能な RTL サンプル集・ハンドブック | kirimasim でサンプルを実行 |
 | 測定 | kirimasim-bench | Bench | 他シミュレータとの性能比較ベンチマーク | kirimasim を実行 |
 
-![kirima-meta が管理する 21 リポジトリと、上流の slang・InFormal の関係](docs/diagrams/related-repositories.svg)
+![kirima-meta が管理する 22 リポジトリと、上流の slang・InFormal の関係](docs/diagrams/related-repositories.svg)
 
 各リポジトリの段階、固定している版、受け渡すファイルの形式は、[リポジトリの一覧と連携](docs/repositories.md) にまとめる。
 
@@ -394,7 +396,7 @@ kirima-meta には[共通 AI 開発方針](AI_POLICY.ja.md)を適用する。各
 - `CLAUDE.md`（薄いラッパー）：`@AGENTS.md` で正本を取り込み、Claude Code 固有の補足だけを書く。
   - `CLAUDE.md` があるディレクトリでは、Claude Code は `AGENTS.md` を自動では読まない。このため取り込みの行は必須とする。
   - Claude Code v2.1.277 以降は、`CLAUDE.md` がなければ `AGENTS.md` を直接読む。固有の補足が要らないリポジトリでは `CLAUDE.md` を置かなくてよい。
-- 管理対象 21 件の追従先すべてに `AGENTS.md` がある。Phase 2c までに、ビルド・テスト手順と境界ごとの制約を点検する。[整備の状況](docs/repositories.md#指示ファイルと自動検査)
+- 管理対象 22 件の追従先すべてに `AGENTS.md` がある。Phase 2c までに、ビルド・テスト手順と境界ごとの制約を点検する。[整備の状況](docs/repositories.md#指示ファイルと自動検査)
 - `GEMINI.md`：作らない。Antigravity は `AGENTS.md` を読む（`GEMINI.md` は後方互換のための読み込み）。
 - 上位ディレクトリの読み込みに注意する：Claude Code は作業ディレクトリとその上位ディレクトリの `CLAUDE.md` / `AGENTS.md` を読み込み、Antigravity も作業フォルダの上位（リポジトリルートまで）のルールを読む。このため worktree を他のリポジトリの中に置かない（6.2）。
 
@@ -568,6 +570,7 @@ kirima-meta には[共通 AI 開発方針](AI_POLICY.ja.md)を適用する。各
 - Dependabot alerts：依存パッケージの既知の脆弱性を通知する
 - 2026-12-27 の時点で、kirima-meta と当時の管理対象 18 件すべてで上の 3 つが有効だった。修正 PR を自動で作る Dependabot security updates は無効だった。後から追加した kirimasim-uvm-ddr はこの調査の対象外である。
 - 2026-12-30 に kirima-db でも上の 3 つが有効であることを確認した。kirima-lint は 2027-01-01 に管理者の承認に基づく整備と再点検を完了した（[#21](https://github.com/kurochan001/kirima-meta/issues/21)）。
+- 2027-01-02 に kirimasim-riscv-soc を確認した。secret scanning と push protection は有効だった。無効だった Dependabot alerts と非公開の脆弱性報告は、同日に有効にした。ruleset は未設定で、管理者が設定する。
 - 管理対象にリポジトリを加えるときは、ruleset と合わせてこれらの設定も確認する。確認には `gh api repos/<owner>/<repo>` の `security_and_analysis`、`gh api repos/<owner>/<repo>/private-vulnerability-reporting`、`gh api repos/<owner>/<repo>/vulnerability-alerts`（有効なら 204）を使う。
 
 ### 7.4 公開リポジトリでの情報管理
@@ -679,7 +682,7 @@ kirima-meta/
 
 各リポジトリの `build_commands`（任意）は、`build` の既定手順を上書きするコマンド文字列の配列である。`${SRC}`、`${BUILD_DIR}`、`${PREFIX}`、`${PLATFORM}`、`${JOBS}` を引数に使える。`meta.py` はコマンド文字列を引数に分割してから変数を展開し、シェルを介さずに実行する。
 
-次は主な書き方の抜粋である。21 リポジトリの現行の定義は [manifest.toml](manifest.toml) を正とする。
+次は主な書き方の抜粋である。22 リポジトリの現行の定義は [manifest.toml](manifest.toml) を正とする。
 
 ```toml
 [meta]
@@ -746,7 +749,7 @@ build = "python"
 | `verified_platforms` | `[]` | 結合検証を通過したプラットフォーム |
 | `repos` | 基準 clone から記録した SHA と、タグ固定のリポジトリのタグ | 同じ形式で検証済みのリビジョンを記録 |
 
-現行の [manifest.lock.json](manifest.lock.json) は、全 21 件の版を記録したスイート `2027.01.0` の未検証の baseline である。`sync --locked` で全件を同期できる。 [新しい baseline の手順](docs/roadmap.md#新しい-baseline-を記録する手順)
+現行の [manifest.lock.json](manifest.lock.json) は、スイート `2027.01.0` の未検証の baseline で、管理対象 22 件のうち 21 件の版を記録している。2027-01-02 に加えた kirimasim-riscv-soc は記録がないため、次の baseline までは `sync --locked --ref kirimasim-riscv-soc=origin/main` で同期する。 [新しい baseline の手順](docs/roadmap.md#新しい-baseline-を記録する手順)
 
 次は Phase 2 の検証済み lock の例である。`repos` には manifest の全リポジトリが入るが、ここでは 4 件に省略した。
 
@@ -1110,7 +1113,7 @@ GitHub Actions では単体テスト、AI 方針の検査、[リポジトリ状�
 
 | 機能 | 実装・導入状況 |
 |---|---|
-| 21 リポジトリの台帳、ローカル同期・ビルド、baseline | 利用可能。スイート `2027.01.0` に 21 件を記録した。SSH ノードには `doctor` の点検用プローブを送信できる |
+| 22 リポジトリの台帳、ローカル同期・ビルド、baseline | 利用可能。スイート `2027.01.0` に 21 件を記録した（kirimasim-riscv-soc は次の baseline で記録する）。SSH ノードには `doctor` の点検用プローブを送信できる |
 | Claude Code の `review` / `docs-check` | local Transport で利用可能 |
 | Codex CLI の `review` / `docs-check` | Phase 2c の先行実装。local Transport とテスト用 CLI で通し動作を確認 |
 | 版の食い違いの検査、単体テストの CI、Linux の標準環境 | Phase 2a の先行実装。`meta.py pins`、[unit.yml](.github/workflows/unit.yml)、[Dockerfile](env/Dockerfile) |
@@ -1124,7 +1127,7 @@ GitHub Actions では単体テスト、AI 方針の検査、[リポジトリ状�
 
 ### Phase 1：台帳・診断・ローカルでの読み取り専用レビュー
 
-- A2 の[共通 AI 開発方針 1.1 とコミット検査](docs/ai-policy.md)を kirima-meta と管理対象 21 件に導入済み。
+- A2 の[共通 AI 開発方針 1.1 とコミット検査](docs/ai-policy.md)を kirima-meta と管理対象 22 件に導入済み。
 - kirima-meta リポジトリの初期化と、README.md / SPEC.md / AGENTS.md / CLAUDE.md / manifest.toml / nodes.toml / agents/config.toml / tracking/slang-patches.toml の整備
 - `meta.py` の doctor / sync / status / build と、`lock --baseline`（初回の基準記録）
 - `collect-diff.py` と根拠データの採取
@@ -1145,7 +1148,7 @@ GitHub Actions では単体テスト、AI 方針の検査、[リポジトリ状�
 
 - `formal_min` / `unr_min` / `uvm_min` / `template_smoke` / `vscode_check` と、必要なツールの環境
 - 週次 CI（Bleeding-edge、slang 上流監視）
-- 完了条件：21 リポジトリを含む検証済みの lock を作れること
+- 完了条件：22 リポジトリを含む検証済みの lock を作れること
 
 ### Phase 2c：実装協調
 
@@ -1200,7 +1203,7 @@ GitHub Actions では単体テスト、AI 方針の検査、[リポジトリ状�
 
 - kirimaspice C API のバージョンの付け方（メジャーのみか、メジャーとマイナーか）と、版を表すマクロや関数を置くか。2026-12-24 の `transient.h` にはどちらもない
 - slang の版を、kirimasim と kirimasim-formal-native でそろえるか（2.3）
-- 21 リポジトリの必須プラットフォーム。リポジトリごとに変えるか
+- 22 リポジトリの必須プラットフォーム。リポジトリごとに変えるか
 - `uvm_min` で使う Accellera UVM を、CI で取得するか、手元に置いたものを使うか
 - 性能計測の専用ノードを用意するか、linux-build01 を専有モードで使うか
 - opencode で使うモデル（ローカル LLM か、別プロバイダか）

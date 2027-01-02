@@ -215,3 +215,13 @@ depends_on = [
   "kirimasim-formal", "kirimasim-formal-native",
 ]
 build = "python"             # Python の構文だけを確認する。DDR4 の検証は案件側で実行する
+
+# RISC-V SoC（Ibex・CVA6）で FreeRTOS、xv6、Linux を動かし、シリーズの実用性を評価する。
+[repos.kirimasim-riscv-soc]
+url = "https://github.com/kurochan001/kirimasim-riscv-soc.git"
+role = "example"
+status = "M8"
+branch = "main"
+pin = "commit"
+depends_on = ["kirimasim"]   # RTL の実行に使う。kirimasim-bench の W2 は Ibex RTL 一覧の出典で、実行には使わない
+build = "python"             # Python の構文だけを確認する。RTL シミュレーションと OS の起動は案件側で実行する
