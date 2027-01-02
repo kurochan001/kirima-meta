@@ -83,7 +83,9 @@ AI 方針の検査：22 リポジトリすべて 🟢 合格
 | [kirimasim-riscv-soc](https://github.com/kurochan001/kirimasim-riscv-soc) | [3](https://github.com/kurochan001/kirimasim-riscv-soc/issues?q=is%3Aissue+is%3Aopen) | [0](https://github.com/kurochan001/kirimasim-riscv-soc/issues?q=is%3Aissue+is%3Aopen+label%3Abug) | [1b6c1810](https://github.com/kurochan001/kirimasim-riscv-soc/commit/1b6c1810cb14a0a75cb757e86de162c49fcec6f4) | 2027-01-02 | — | [🟢 合格](https://github.com/kurochan001/kirimasim-riscv-soc/actions/runs/53259949965) | — | 未収録 |
 <!-- repository-status:end -->
 
-表の各行の CI と、表の上の AI 方針の行は、追従先の最新コミットに対する push 時の検査結果です。AI 方針は、合格以外のリポジトリだけを実行へのリンク付きで示します。Nightly は `nightly.yml` を追従ブランチで最後に定期実行した結果と、その実行日（UTC）で、最新コミットでの結果とは限りません。基準版との差は追加コミット数（分岐時は基準版側の件数も併記）です。— は該当する公開版や検査がないことを示します。
+表の各行の CI と、表の上の AI 方針の行は、追従先の最新コミットに対する push 時の検査結果です。AI 方針は、合格以外のリポジトリだけを実行へのリンク付きで示します。Nightly は `nightly.yml` を追従ブランチで最後に定期実行した結果と、その実行日（UTC）で、最新コミットでの結果とは限りません。— は該当する公開版や検査がないことを示します。
+
+基準版との差は、[基準版](manifest.lock.json)に記録したコミットから、追従ブランチの最新コミットまでに増えたコミット数です。基準版は、`meta.py lock --baseline` で記録した各リポジトリのコミットの組み合わせです。`+12` は 12 件進んでいること、`0` は基準版と同じコミットであることを示します。`+5 / −2` は履歴が分かれ、基準版の側にしかないコミットが 2 件あることを示します。未収録は、まだ基準版に入っていないリポジトリです。最新のコミットで次の基準版を記録すると、すべて `0` に戻ります。
 
 ## はじめかた
 

@@ -83,7 +83,9 @@ AI policy check: all 22 repositories 🟢 Passed
 | [kirimasim-riscv-soc](https://github.com/kurochan001/kirimasim-riscv-soc) | [3](https://github.com/kurochan001/kirimasim-riscv-soc/issues?q=is%3Aissue+is%3Aopen) | [0](https://github.com/kurochan001/kirimasim-riscv-soc/issues?q=is%3Aissue+is%3Aopen+label%3Abug) | [1b6c1810](https://github.com/kurochan001/kirimasim-riscv-soc/commit/1b6c1810cb14a0a75cb757e86de162c49fcec6f4) | 2027-01-02 | — | [🟢 Passed](https://github.com/kurochan001/kirimasim-riscv-soc/actions/runs/53259949965) | — | Unpinned |
 <!-- repository-status:end -->
 
-The CI column and the AI policy line above the table show push checks on the latest tracked commit. The AI policy line names only repositories that did not pass, with links to their runs. Nightly shows the last scheduled run of `nightly.yml` on the tracked branch and its date (UTC), which may predate the latest commit. The baseline column shows commits ahead and, where applicable, behind. A dash indicates no matching release or check.
+The CI column and the AI policy line above the table show push checks on the latest tracked commit. The AI policy line names only repositories that did not pass, with links to their runs. Nightly shows the last scheduled run of `nightly.yml` on the tracked branch and its date (UTC), which may predate the latest commit. A dash indicates no matching release or check.
+
+The vs. baseline column counts the commits added to the tracked branch since the commit recorded in the [baseline](manifest.lock.json). The baseline is the set of commits that `meta.py lock --baseline` recorded for each repository. `+12` means 12 commits ahead, and `0` means the branch is at the baseline commit. `+5 / −2` means the histories have diverged and the baseline has 2 commits that the branch lacks. Unpinned marks a repository that is not in the baseline yet. Recording the next baseline at the latest commits resets every row to `0`.
 
 ## Getting started
 
