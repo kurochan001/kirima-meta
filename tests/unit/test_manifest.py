@@ -26,7 +26,7 @@ class RealManifestTest(unittest.TestCase):
     def test_real_manifest_loads_and_orders(self):
         m = load_manifest(ROOT / "manifest.toml")
         order = m.build_order()
-        self.assertEqual(len(order), 22)
+        self.assertEqual(len(order), 23)
         pos = {name: i for i, name in enumerate(order)}
         for name, repo in m.repos.items():
             for dep in repo.depends_on:
@@ -73,7 +73,9 @@ class RealManifestTest(unittest.TestCase):
     def test_ties_are_sorted_by_name(self):
         m = load_manifest(ROOT / "manifest.toml")
         order = m.build_order()
-        self.assertEqual(order[:4], ["kirima-lint", "kirimasim-formal", "kirimaspice", "slang"])
+        self.assertEqual(order[:5], [
+            "kirima-lint", "kirimasim-formal", "kirimasim-lec", "kirimaspice", "slang",
+        ])
 
 
 class ValidationTest(unittest.TestCase):
