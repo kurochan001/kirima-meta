@@ -21,8 +21,9 @@ ROOT = Path(__file__).resolve().parents[1]
 START = "<!-- repository-status:start -->"
 END = "<!-- repository-status:end -->"
 POLICY = ".github/workflows/ai-policy.yml"
+NIGHTLY = ".github/workflows/nightly.yml"
 # 表の列数。AI 方針は列にせず、表の上の要約の行に示す。
-COLUMNS = 8
+COLUMNS = 9
 
 # issues は PullRequest を含まない。同じリクエストで総数と bug の内数を取得する。
 QUERY = """
@@ -49,6 +50,8 @@ class Status:
     delta: str
     ci: tuple[str, int] | None
     policy: tuple[str, int] | None
+    # nightly.yml の最後の定期実行（状態、run ID、実行日 YYYY-MM-DD）。
+    nightly: tuple[str, int, str] | None = None
 
 
 def api(endpoint: str, *fields: str) -> dict:
@@ -116,6 +119,24 @@ def workflow_status(slug: str, runs: list[dict], policy: bool) -> tuple[str, int
     return min(states, key=lambda item: list(STATES).index(item[0]), default=None)
 
 
+def nightly_status(slug: str, branch: str) -> tuple[str, int, str] | None:
+    """nightly.yml を追従ブランチで最後に定期実行した結果を返す。実行の SHA は問わない。"""
+    page = api(f"repos/{slug}/actions/workflows?per_page=100")
+    if len(page["workflows"]) != page["total_count"]:
+        raise ValueError("ワークフローの取得が不完全です")
+    # ないファイルを直接読むと 404 で行全体が失敗するため、一覧から探す。
+    found = [w for w in page["workflows"] if w["path"] == NIGHTLY]
+    if not found:
+        return None
+    query = urlencode(dict(branch=branch, event="schedule", per_page=1))
+    runs = api(f"repos/{slug}/actions/workflows/{int(found[0]['id'])}/runs?{query}")["workflow_runs"]
+    if not runs:
+        return None
+    state, run_id = workflow_status(slug, runs[:1], False)
+    day = datetime.fromisoformat(runs[0]["created_at"]).astimezone(timezone.utc).date().isoformat()
+    return state, run_id, day
+
+
 def collect(repo: Repo, base: str | None) -> Status:
     slug = project(repo)
     owner, name = slug.split("/")
@@ -140,8 +161,10 @@ def collect(repo: Repo, base: str | None) -> Status:
     runs = page["workflow_runs"]
     if len(runs) != page["total_count"]:
         raise ValueError("ワークフローの取得が不完全です")
+    ci, policy = workflow_status(slug, runs, False), workflow_status(slug, runs, True)
+    nightly = nightly_status(slug, repo.branch)
     return Status(sha, day, release["tagName"] if release else None, issues, bugs,
-                  distance(slug, base, sha), workflow_status(slug, runs, False), workflow_status(slug, runs, True))
+                  distance(slug, base, sha), ci, policy, nightly)
 
 
 def row(repo: Repo, status: Status | None, ja: bool, old: str) -> str:
@@ -176,7 +199,11 @@ def row(repo: Repo, status: Status | None, ja: bool, old: str) -> str:
         release = f"[{label}]({url}/releases/tag/{quote(tag, safe='')})"
     head = f"[{status.sha[:8]}]({url}/commit/{status.sha})"
     delta = status.delta if status.delta != "—" else ("未収録" if ja else "Unpinned")
-    columns = [link, issues, bugs, head, status.day, release, check(status.ci), delta]
+    nightly = "—"
+    if status.nightly:
+        state, run_id, ran = status.nightly
+        nightly = f"{check((state, run_id))} {ran[5:]}"
+    columns = [link, issues, bugs, head, status.day, release, check(status.ci), nightly, delta]
     return "| " + " | ".join(columns) + " |"
 
 
@@ -214,12 +241,12 @@ def render(text: str, repos: list[Repo], data: dict[str, Status | None], ja: boo
     bugs = sum(s.bugs for s in fresh)
     if ja:
         summary = f"{len(fresh)} リポジトリで未解決の Issue **{total} 件**（うち Bug **{bugs} 件**）"
-        header = "| リポジトリ | 未解決 | Bug | 最新 SHA | 更新日 (UTC) | 公開版 | CI | 基準版との差 |"
+        header = "| リポジトリ | 未解決 | Bug | 最新 SHA | 更新日 (UTC) | 公開版 | CI | Nightly | 基準版との差 |"
         warning = "⚠️ 取得できなかった行は前回値または ? を表示し、集計から除外しています。"
         stamp = "最終更新"
     else:
         summary = f"**{total} open issues** across {len(fresh)} repositories, including **{bugs} bugs**"
-        header = "| Repository | Open | Bugs | Latest SHA | Updated (UTC) | Release | CI | vs. baseline |"
+        header = "| Repository | Open | Bugs | Latest SHA | Updated (UTC) | Release | CI | Nightly | vs. baseline |"
         warning = "⚠️ Unavailable rows show previous values or ? and are excluded from the totals."
         stamp = "Last change"
     lines = [summary, ""]
@@ -228,7 +255,7 @@ def render(text: str, repos: list[Repo], data: dict[str, Status | None], ja: boo
         lines.extend([policy, ""])
     if None in data.values():
         lines.extend([warning, ""])
-    lines.extend([header, "|---|---:|---:|---|---|---|---|---:|"])
+    lines.extend([header, "|---|---:|---:|---|---|---|---|---|---:|"])
     lines.extend(row(r, data[r.name], ja, old) for r in repos)
     body = "\n".join(lines)
     # 実行時刻だけが変わっても更新しない。

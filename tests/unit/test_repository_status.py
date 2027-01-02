@@ -21,6 +21,7 @@ SHA = "a" * 40
 BASE = "b" * 40
 SAMPLE = status.Status(SHA, "2026-12-30", "v1.2.3", 7, 2, "+3", ("success", 4), ("pending", 5))
 TEMPLATE = f"before\n{status.START}\n{status.END}\nafter\n"
+NO_WORKFLOWS = {"total_count": 0, "workflows": []}
 
 
 def run(run_id, conclusion, path="build.yml"):
@@ -40,10 +41,10 @@ class StatusTest(unittest.TestCase):
 
     def test_open_issues_and_bug_subset_on_manifest_branch(self):
         with patch.object(status, "api", side_effect=[
-            self.metadata, self.workflows, {"ahead_by": 3, "behind_by": 0},
+            self.metadata, self.workflows, NO_WORKFLOWS, {"ahead_by": 3, "behind_by": 0},
         ]) as api:
             self.assertEqual(status.collect(REPO, BASE), SAMPLE)
-        graphql, runs, compare = [c.args for c in api.call_args_list]
+        graphql, runs, _, compare = [c.args for c in api.call_args_list]
         self.assertIn("ref=refs/heads/fork/release", graphql)
         self.assertIn("issues(states:OPEN) { totalCount }", graphql[2])
         self.assertIn('bugs:issues(states:OPEN, labels:["bug"])', graphql[2])
@@ -54,7 +55,8 @@ class StatusTest(unittest.TestCase):
 
     def test_disabled_issues_do_not_count_as_zero_and_no_workflows(self):
         self.info.update(hasIssuesEnabled=False, latestRelease=None)
-        with patch.object(status, "api", side_effect=[self.metadata, {"total_count": 0, "workflow_runs": []}]):
+        with patch.object(status, "api", side_effect=[self.metadata, {"total_count": 0, "workflow_runs": []},
+                                                       NO_WORKFLOWS]):
             value = status.collect(REPO, None)
         self.assertIsNone(value.issues)
         self.assertIsNone(value.bugs)
@@ -195,3 +197,37 @@ class StatusTest(unittest.TestCase):
             raw = (ROOT / filename).read_text(encoding="utf-8")
             table = raw.split(status.START)[1].split(status.END)[0]
             self.assertEqual(sum(line.startswith(prefix) for line in table.splitlines()), 1, filename)
+
+    def test_nightly_uses_latest_scheduled_run_of_nightly_workflow(self):
+        workflows = {"total_count": 2, "workflows": [
+            {"id": 11, "path": ".github/workflows/ci.yml"}, {"id": 42, "path": ".github/workflows/nightly.yml"},
+        ]}
+        latest = dict(run(77, "success", "nightly.yml"), created_at="2027-01-01T18:17:05Z")
+        with patch.object(status, "api", side_effect=[workflows, {"total_count": 9, "workflow_runs": [latest]}]) as api:
+            self.assertEqual(status.nightly_status("owner/demo", "fork/release"), ("success", 77, "2027-01-01"))
+        endpoint = api.call_args_list[1].args[0]
+        self.assertTrue(endpoint.startswith("repos/owner/demo/actions/workflows/42/runs?"))
+        for part in ("branch=fork%2Frelease", "event=schedule", "per_page=1"):
+            self.assertIn(part, endpoint)
+        cell = "[🟢 合格](https://github.com/owner/demo/actions/runs/77) 01-01"
+        row = status.row(REPO, replace(SAMPLE, nightly=("success", 77, "2027-01-01")), True, "")
+        self.assertIn(f"| [🟢 合格](https://github.com/owner/demo/actions/runs/4) | {cell} | +3 |", row)
+        queued = dict(latest, conclusion=None, status="queued")
+        with patch.object(status, "api", side_effect=[workflows, {"total_count": 1, "workflow_runs": [queued]}]):
+            self.assertEqual(status.nightly_status("owner/demo", "main")[0], "pending")
+        self.assertIn("| [🟡 待機中](https://github.com/owner/demo/actions/runs/77) 01-01 |", status.row(
+            REPO, replace(SAMPLE, nightly=("pending", 77, "2027-01-01")), True, ""))
+        with patch.object(status, "api", return_value={"total_count": 1, "workflows": workflows["workflows"][:1]}) as api:
+            self.assertIsNone(status.nightly_status("owner/demo", "main"))
+        api.assert_called_once()
+        self.assertIn("| [🟢 Passed](https://github.com/owner/demo/actions/runs/4) | — | +3 |",
+                      status.row(REPO, SAMPLE, False, ""))
+        with patch.object(status, "api", return_value={"total_count": 101, "workflows": workflows["workflows"]}):
+            with self.assertRaises(ValueError):
+                status.nightly_status("owner/demo", "main")
+
+    def test_checked_in_readmes_have_nightly_column(self):
+        for filename in ("README.md", "README.ja.md"):
+            raw = (ROOT / filename).read_text(encoding="utf-8")
+            table = raw.split(status.START)[1].split(status.END)[0]
+            self.assertIn("| CI | Nightly |", table, filename)
