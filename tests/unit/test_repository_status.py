@@ -114,7 +114,7 @@ class StatusTest(unittest.TestCase):
         self.assertIn("[7](https://github.com/owner/demo/issues?", text)
         self.assertIn("**12 件**（うち Bug **4 件**）", text)
         self.assertEqual(text, status.render(text, repos, data, True, "next"))
-        self.assertEqual(status.row(REPO, None, True, "").count("|"), 9)
+        self.assertEqual(status.row(REPO, None, True, "").count("|"), 10)
 
     def test_policy_summary_lists_only_non_passing(self):
         def repo(name):
@@ -143,15 +143,15 @@ class StatusTest(unittest.TestCase):
             self.assertIn(f"\n{line}\n", text)
             self.assertNotIn("| AI policy |", text)
             rows = [row for row in text.splitlines() if row.startswith(("| [", "| ⚠️ ["))]
-            self.assertEqual([row.count("|") for row in rows], [9] * len(repos))
+            self.assertEqual([row.count("|") for row in rows], [10] * len(repos))
         self.assertIsNone(status.policy_summary([REPO], {"demo": None}, True))
 
     def test_stale_row_with_old_column_count_is_replaced(self):
         link = "[demo](https://github.com/owner/demo)"
-        old = f"| {link} | 1 | 0 | sha | day | — | ci | policy | +1 |"
-        self.assertEqual(status.row(REPO, None, True, old), f"| ⚠️ {link} |" + " ? |" * 7)
-        current = f"| {link} | 1 | 0 | sha | day | — | ci | +1 |"
-        self.assertEqual(status.row(REPO, None, True, current), f"| ⚠️ {link} | 1 | 0 | sha | day | — | ci | +1 |")
+        old = f"| {link} | 1 | 0 | sha | day | — | ci | +1 |"
+        self.assertEqual(status.row(REPO, None, True, old), f"| ⚠️ {link} |" + " ? |" * 8)
+        current = f"| {link} | 1 | 0 | sha | day | — | ci | nightly | +1 |"
+        self.assertEqual(status.row(REPO, None, True, current), f"| ⚠️ {link} | 1 | 0 | sha | day | — | ci | nightly | +1 |")
 
     def test_no_partial_write_on_bad_markers_or_total_outage(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -181,7 +181,7 @@ class StatusTest(unittest.TestCase):
             table = raw.split(status.START)[1].split(status.END)[0]
             rows = [line for line in table.splitlines() if line.startswith(("| [", "| ⚠️ ["))]
             self.assertEqual([line.split("[")[1].split("]")[0] for line in rows], names)
-            self.assertTrue(all(line.count("|") == 9 for line in rows))
+            self.assertTrue(all(line.count("|") == 10 for line in rows))
             snapshots.append([re.findall(r"\[(\d+)\]\(([^)]+/issues\?[^)]+)\)", r) for r in rows])
         self.assertEqual(*snapshots)
         for counts in snapshots[0]:
