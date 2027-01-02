@@ -2,13 +2,13 @@
 
 [README](../README.md) · [Roadmap](roadmap.en.md) · [Integration specification](../SPEC.en.md) · [日本語](repositories.md)
 
-This inventory reflects the branches tracked in the [manifest](../manifest.toml) on 2026-12-30, updated for the 2027-01-01 baseline, kirima-lint and kirimasim-riscv-soc, which was added on 2027-01-02. The project documents describe current work. The [baseline](#distance-from-the-current-lock) lists the specific revisions that kirima-meta recorded. [Previous surveys and baseline history](history.en.md)
+This inventory reflects the branches tracked in the [manifest](../manifest.toml) on 2026-12-30, updated for the 2027-01-01 baseline, kirima-lint, and kirimasim-riscv-soc and kirimasim-lec, which were added on 2027-01-02. The project documents describe current work. The [baseline](#distance-from-the-current-lock) lists the specific revisions that kirima-meta recorded. [Previous surveys and baseline history](history.en.md)
 
 ## Overview
 
-![The 22 repositories managed by kirima-meta and their relationships with upstream slang and InFormal](diagrams/related-repositories.en.svg)
+![The 23 repositories managed by kirima-meta and their relationships with upstream slang and InFormal](diagrams/related-repositories.en.svg)
 
-The 22 managed repositories include 20 with names starting with `kirima`, plus `kurochan001/slang` and `lsi-verification-handbook`.
+The 23 managed repositories include 21 with names starting with `kirima`, plus `kurochan001/slang` and `lsi-verification-handbook`.
 
 ## Repositories
 
@@ -26,6 +26,7 @@ The 22 managed repositories include 20 with names starting with `kirima`, plus `
 | Formal | [kirimasim-formal](https://github.com/kurochan001/kirimasim-formal) | Fork of InFormal with a bounded model checking CLI | P1 complete | P2 (multi-bit designs and synchronous FIFOs) |
 | Formal | [kirimasim-formal-native](https://github.com/kurochan001/kirimasim-formal-native) | Independent checker built on slang and Z3 | P1.1 complete. P2 examples verified. P3 and experimental k-induction are under way | Wider P3 language support |
 | Formal | [kirimasim-formal-tests](https://github.com/kurochan001/kirimasim-formal-tests) | Shared specification and tests for both checkers | Shared specification 0.2 and 13 regular test groups | Draft 0.3 of the shared specification |
+| Formal | [kirimasim-lec](https://github.com/kurochan001/kirimasim-lec) | Checks whether RTL and gate-level netlists are logically equivalent | Comparison is not implemented. The foundation of the decision engine (AIG, simulation, enumeration) and its [random tests](https://github.com/kurochan001/kirimasim-lec/blob/e9a38af7538e98d62a87b93e5ac53d5fe1b87cc0/docs/development-plan.md#e2-decision-engine) are done | Connecting CaDiCaL, and SAT sweeping |
 | Conformance | [kirimasim-tests](https://github.com/kurochan001/kirimasim-tests) | IEEE 1800-2023 conformance tests | [Nightly results](https://github.com/kurochan001/kirimasim-tests/blob/results/README.md) track test counts and requirement coverage | Human review of expected results |
 | Conformance | [kirimasim-uvm-tests](https://github.com/kurochan001/kirimasim-uvm-tests) | IEEE 1800.2-2020 conformance tests | 2,829 tests, M4 in progress | Approval of the scope and denominator |
 | UVM | [kirima-uvm](https://github.com/kurochan001/kirima-uvm) | UVM library based on Accellera UVM 2020.3.2 | Compatible and fixed modes available. The project reports 2,620 matches in 2,829 tests in fixed mode | Investigate the remaining differences and improve compatible mode performance |
@@ -53,11 +54,12 @@ kirimasim-uvm-ddr uses `ddr_mc`, a DDR4 controller with an AXI4 port, to assess 
 |---|---|---|
 | `cmake` | Configures and builds with CMake | slang, kirimasim, kirimaspice, kirimasim-ams, kirimasim-formal-native |
 | `python` | Checks syntax with `compileall` | kirimasim-fmi, kirimasim-regress, kirima-db, kirimasim-unr, kirimasim-formal-tests, kirimasim-uvm-template, kirimasim-uvm-builder, kirimasim-uvm-ddr, kirimasim-riscv-soc |
-| `none` | Nothing | kirima-lint, kirimasim-formal, kirima-uvm, kirimasim-vscode, kirimasim-tests, kirimasim-uvm-tests, kirimasim-bench, lsi-verification-handbook |
+| `none` | Nothing | kirima-lint, kirimasim-formal, kirimasim-lec, kirima-uvm, kirimasim-vscode, kirimasim-tests, kirimasim-uvm-tests, kirimasim-bench, lsi-verification-handbook |
 
 - The [kirima-lint CMake configuration](https://github.com/kurochan001/kirima-lint/blob/483382fa3447a78faeeae4c9eb28bfe1bced698c/CMakeLists.txt) fetches slang `9ab65473` directly. The manifest still lists P0, so the shared build and smoke tests skip kirima-lint.
 - The kirima-db commands `make`, `regress` and `formal` read saved output. The `formal` command runs neither the checkers nor kirimasim-unr, so the build order is unchanged. `meta.py build` checks Python syntax only. Comparing the Python and C++ readers also requires a C++20 compiler and zlib.
 - kirimasim-formal needs Rust 1.100.0 and a standalone CaDiCaL. It still compiles when CaDiCaL is missing, but the resulting checker does not work, so the default build leaves it out. `formal_min` in Phase 2b will provide the whole environment.
+- kirimasim-lec is built as C++26 and needs CMake 3.30 or later and GCC 14 or Clang 19 or later. The default versions in Ubuntu 24.04, which [env/Dockerfile](../env/Dockerfile) uses, are too old, so it is not in the default build.
 - `npm ci` in kirimasim-vscode creates `node_modules` inside the base clone. `vscode_check` in Phase 2b will run in its own worktree.
 - `make standalone` in kirimasim-uvm-builder regenerates `dist/standalone.html` inside the repository. To leave the base clone unchanged, only `compileall` runs.
 - kirimasim-uvm-ddr was created from kirimasim-uvm-template. Verification uses kirimasim, regress, unr and both formal checkers. No template checkout is needed. Regenerating schematics uses kirimasim-vscode. `meta.py build` only checks Python syntax. Simulations and regressions run in the DDR project.
@@ -100,6 +102,7 @@ The table shows dependency versions specified in the sources recorded for suite 
 | kirimasim-formal-tests | slang | `1340a98f` | `versions.json` |
 | kirimasim-formal-tests | kirimasim | `2772e55f` | `versions.json` |
 | kirimasim-formal-tests | formal, formal-native | `97fcdeb5`, `2d85e596` | `versions.json` |
+| kirimasim-lec | CaDiCaL | 3.0.1 (`c6073042`, not checked by `meta.py pins`) | `CMakeLists.txt` |
 | kirimasim-ams | kirimasim | `v0.5.0` (`ec31382c`), `main` in Nightly | `.github/workflows/ci.yml`, `nightly.yml` |
 | kirimasim-ams | kirimaspice | `60c52d5b`, `main` in Nightly | Same as above |
 | kirimasim-bench | kirimasim | `v0.7.1` (`e7a1e0c8`) | `simulators/lock.toml` |
@@ -130,7 +133,7 @@ A difference is not an error by itself. A verified combination requires integrat
 
 [Suite `2027.01.0`](../manifest.lock.json) is an unverified baseline for the slang fork and 20 other repositories. It retains the previous 19 revisions and adds kirima-db and kirima-lint.
 
-Run `python3 scripts/meta.py sync --locked --ref kirimasim-riscv-soc=origin/main` to reproduce the 21 recorded revisions. kirimasim-riscv-soc was added on 2027-01-02 and is not in the baseline, so `--ref` fetches the latest `main` for it. Use `python3 scripts/meta.py status` to check the base clones.
+Run `python3 scripts/meta.py sync --locked --ref kirimasim-riscv-soc=origin/main --ref kirimasim-lec=origin/main` to reproduce the 21 recorded revisions. kirimasim-riscv-soc and kirimasim-lec were added on 2027-01-02 and are not in the baseline, so `--ref` fetches the latest `main` for them. Use `python3 scripts/meta.py status` to check the base clones.
 
 Each project retains its own dependency pins. For example, the DDR project pins kirimasim `v0.7.5` (`632a8c0b`) in `tools.lock.json`. The suite records kirimasim at `7bcf3120`, 125 commits ahead of that tag.
 
@@ -158,6 +161,7 @@ Each project retains its own dependency pins. For example, the DDR project pins 
 | kirimasim-bench | `4dcde25a` |
 | lsi-verification-handbook | `affc0b2e` |
 | kirimasim-riscv-soc | Not recorded (`main` was `4dea778c` on 2027-01-02) |
+| kirimasim-lec | Not recorded (`main` was `e9a38af7` on 2027-01-02) |
 
 Run `python3 scripts/meta.py status --fetch` for the current differences. The roadmap explains how to record a new baseline. [Procedure](roadmap.en.md#recording-a-new-baseline)
 
@@ -183,6 +187,7 @@ Run `python3 scripts/meta.py status --fetch` for the current differences. The ro
 | kirimasim-formal | ○ | — | ○ | Weekly upstream check |
 | kirimasim-formal-native | ○ | ○ | ○ | — |
 | kirimasim-formal-tests | ○ | ○ | ○ | — |
+| kirimasim-lec | ○ | ○ | ○ | — |
 | kirimasim-vscode | ○ | ○ | ○ | — |
 | lsi-verification-handbook | ○ | ○ | ○ | Daily |
 | kirimasim-tests | ○ | — | ○ | Daily, and weekly for speed |

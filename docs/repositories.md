@@ -2,13 +2,13 @@
 
 [English](repositories.en.md) · [README](../README.ja.md) · [ロードマップ](roadmap.md) · [統合仕様書](../SPEC.md)
 
-2026-12-30 の一覧に、2027-01-01 の基準版と kirima-lint の状況、2027-01-02 に加えた kirimasim-riscv-soc を反映しました。[管理台帳](../manifest.toml)で追従するブランチの資料をもとに、現在の段階と次の課題を示します。各プロジェクトの開発状況と、[基準版に記録したコミット](#現在の-lock-との差)は別に確認してください。[以前の調査と基準版の変更履歴](history.md)
+2026-12-30 の一覧に、2027-01-01 の基準版と kirima-lint の状況、2027-01-02 に加えた kirimasim-riscv-soc と kirimasim-lec を反映しました。[管理台帳](../manifest.toml)で追従するブランチの資料をもとに、現在の段階と次の課題を示します。各プロジェクトの開発状況と、[基準版に記録したコミット](#現在の-lock-との差)は別に確認してください。[以前の調査と基準版の変更履歴](history.md)
 
 ## 全体構成
 
-![kirima-meta が管理する 22 リポジトリと、上流の slang・InFormal の関係](diagrams/related-repositories.svg)
+![kirima-meta が管理する 23 リポジトリと、上流の slang・InFormal の関係](diagrams/related-repositories.svg)
 
-管理対象は `kirima` で始まる 20 件と、`kurochan001/slang`、`lsi-verification-handbook` の計 22 件です。
+管理対象は `kirima` で始まる 21 件と、`kurochan001/slang`、`lsi-verification-handbook` の計 23 件です。
 
 ## 一覧
 
@@ -26,6 +26,7 @@
 | フォーマル | [kirimasim-formal](https://github.com/kurochan001/kirimasim-formal) | InFormal のフォーク。有界モデル検査の CLI | P1 を完了 | P2（多ビットと同期 FIFO） |
 | フォーマル | [kirimasim-formal-native](https://github.com/kurochan001/kirimasim-formal-native) | slang と Z3 による独自の検査器 | P1.1 を完了。P2 の例題を検証し、P3 と k 帰納法（試験機能）を実装中 | P3 の対応範囲の拡張 |
 | フォーマル | [kirimasim-formal-tests](https://github.com/kurochan001/kirimasim-formal-tests) | 2 つの検査器の共通仕様と試験 | 共通仕様 0.2。通常の 13 試験群 | 共通仕様 0.3 案 |
+| フォーマル | [kirimasim-lec](https://github.com/kurochan001/kirimasim-lec) | RTL とゲートネットリストの論理等価性を調べるツール | 比較は未実装。判定エンジンの土台（AIG、模擬、全列挙）と[乱択試験](https://github.com/kurochan001/kirimasim-lec/blob/e9a38af7538e98d62a87b93e5ac53d5fe1b87cc0/docs/development-plan.ja.md#e2判定エンジン)ができた | CaDiCaL の接続と SAT スイーピング |
 | 適合テスト | [kirimasim-tests](https://github.com/kurochan001/kirimasim-tests) | IEEE 1800-2023 の適合テスト | 収録本数と要求カバレッジを [Nightly](https://github.com/kurochan001/kirimasim-tests/blob/results/README.ja.md) で更新 | 人による期待値の照合 |
 | 適合テスト | [kirimasim-uvm-tests](https://github.com/kurochan001/kirimasim-uvm-tests) | IEEE 1800.2-2020 の適合テスト | 2,829 件。M4 を進行中 | 範囲と分母の承認 |
 | UVM | [kirima-uvm](https://github.com/kurochan001/kirima-uvm) | Accellera UVM 2020.3.2 をもとにした UVM ライブラリ | 互換モードと修正モードを提供。修正モードは 2,829 件中 2,620 件が一致（同プロジェクトの評価） | 残る差異の調査と互換モードの高速化 |
@@ -53,11 +54,12 @@ kirimasim-uvm-ddr では、AXI4 ポートを持つ `ddr_mc` を題材に、実�
 |---|---|---|
 | `cmake` | CMake で構成してビルドする | slang、kirimasim、kirimaspice、kirimasim-ams、kirimasim-formal-native |
 | `python` | `compileall` で構文だけ確かめる | kirimasim-fmi、kirimasim-regress、kirima-db、kirimasim-unr、kirimasim-formal-tests、kirimasim-uvm-template、kirimasim-uvm-builder、kirimasim-uvm-ddr、kirimasim-riscv-soc |
-| `none` | 何もしない | kirima-lint、kirimasim-formal、kirima-uvm、kirimasim-vscode、kirimasim-tests、kirimasim-uvm-tests、kirimasim-bench、lsi-verification-handbook |
+| `none` | 何もしない | kirima-lint、kirimasim-formal、kirimasim-lec、kirima-uvm、kirimasim-vscode、kirimasim-tests、kirimasim-uvm-tests、kirimasim-bench、lsi-verification-handbook |
 
 - kirima-lint の [CMake 設定](https://github.com/kurochan001/kirima-lint/blob/483382fa3447a78faeeae4c9eb28bfe1bced698c/CMakeLists.txt) は slang `9ab65473` を直接取得します。管理台帳では P0 のままなので、`meta.py build` と共通スモークの対象外です。
 - kirima-db の `make`、`regress`、`formal` は保存済みの出力を読みます。`formal` は検査器や kirimasim-unr を起動しないので、ビルド順は変わりません。`meta.py build` は Python の構文だけを確認します。Python と C++ の読み手の比較には C++20 コンパイラと zlib が必要です。
 - kirimasim-formal は Rust 1.100.0 と単体の CaDiCaL が必要です。CaDiCaL がなくてもコンパイルは通り、使えない検査器ができるため、既定のビルドには入れていません。Phase 2b の `formal_min` で環境ごと用意します。
+- kirimasim-lec は C++26 でビルドし、CMake 3.30 以上と、GCC 14 以上か Clang 19 以上が必要です。[env/Dockerfile](../env/Dockerfile) が使う Ubuntu 24.04 の標準の版では足りないため、既定のビルドには入れていません。
 - kirimasim-vscode の `npm ci` は、基準 clone の中に `node_modules` を作ります。Phase 2b の `vscode_check` では、専用の worktree で実行します。
 - kirimasim-uvm-builder の `make standalone` は、リポジトリの中の `dist/standalone.html` を作り直します。基準 clone を書き換えないよう、`compileall` だけにしています。
 - kirimasim-uvm-ddr は kirimasim-uvm-template から作成済みです。検証には kirimasim、regress、unr、2 つのフォーマル検査器を使います。テンプレートの再取得は不要です。kirimasim-vscode は回路図の再生成に使います。`meta.py build` では Python の構文だけを確認し、シミュレーションや回帰は実行しません。
@@ -100,6 +102,7 @@ kirimasim-uvm-ddr では、AXI4 ポートを持つ `ddr_mc` を題材に、実�
 | kirimasim-formal-tests | slang | `1340a98f` | `versions.json` |
 | kirimasim-formal-tests | kirimasim | `2772e55f` | `versions.json` |
 | kirimasim-formal-tests | formal、formal-native | `97fcdeb5`、`2d85e596` | `versions.json` |
+| kirimasim-lec | CaDiCaL | 3.0.1（`c6073042`。`meta.py pins` の対象外） | `CMakeLists.txt` |
 | kirimasim-ams | kirimasim | `v0.5.0`（`ec31382c`）。Nightly は `main` | `.github/workflows/ci.yml`、`nightly.yml` |
 | kirimasim-ams | kirimaspice | `60c52d5b`。Nightly は `main` | 同上 |
 | kirimasim-bench | kirimasim | `v0.7.1`（`e7a1e0c8`） | `simulators/lock.toml` |
@@ -130,7 +133,7 @@ kirimasim-riscv-soc は kirimasim の版を固定せず、`KIRIMASIM` か PATH �
 
 [スイート `2027.01.0`](../manifest.lock.json) は、slang フォークとほかの 20 件の版を記録した未検証の基準版です。前回の 19 件を維持し、kirima-db と kirima-lint を加えました。
 
-記録した 21 件の再現には `python3 scripts/meta.py sync --locked --ref kirimasim-riscv-soc=origin/main` を使います。2027-01-02 に加えた kirimasim-riscv-soc は基準版にないため、`--ref` で `main` の最新版を取得します。作業ツリーの状態は `python3 scripts/meta.py status` で確認します。
+記録した 21 件の再現には `python3 scripts/meta.py sync --locked --ref kirimasim-riscv-soc=origin/main --ref kirimasim-lec=origin/main` を使います。2027-01-02 に加えた kirimasim-riscv-soc と kirimasim-lec は基準版にないため、`--ref` で `main` の最新版を取得します。作業ツリーの状態は `python3 scripts/meta.py status` で確認します。
 
 各リポジトリが指定する依存ツールの版はそのままです。たとえば、DDR の `tools.lock.json` は kirimasim `v0.7.5`（`632a8c0b`）を指定しています。今回の baseline は、それより 125 コミット先の `7bcf3120` を記録しています。
 
@@ -158,6 +161,7 @@ kirimasim-riscv-soc は kirimasim の版を固定せず、`KIRIMASIM` か PATH �
 | kirimasim-bench | `4dcde25a` |
 | lsi-verification-handbook | `affc0b2e` |
 | kirimasim-riscv-soc | 未収録（2027-01-02 の `main` は `4dea778c`） |
+| kirimasim-lec | 未収録（2027-01-02 の `main` は `e9a38af7`） |
 
 最新の差は `python3 scripts/meta.py status --fetch` で確かめられます。新しい baseline の作り方は[ロードマップ](roadmap.md#新しい-baseline-を記録する手順)にあります。
 
@@ -183,6 +187,7 @@ kirimasim-riscv-soc は kirimasim の版を固定せず、`KIRIMASIM` か PATH �
 | kirimasim-formal | ○ | — | ○ | 週次（上流の確認） |
 | kirimasim-formal-native | ○ | ○ | ○ | — |
 | kirimasim-formal-tests | ○ | ○ | ○ | — |
+| kirimasim-lec | ○ | ○ | ○ | — |
 | kirimasim-vscode | ○ | ○ | ○ | — |
 | lsi-verification-handbook | ○ | ○ | ○ | 毎日 |
 | kirimasim-tests | ○ | — | ○ | 毎日、週次（速度） |

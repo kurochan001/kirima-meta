@@ -27,10 +27,10 @@
    python3 scripts/meta.py doctor
    ```
 
-3. 人間が基準 clone を同期します。スイート `2027.01.0` は 22 件のうち 21 件を記録しています。`--locked` だけで全件を同期すると、記録のない kirimasim-riscv-soc で失敗します。次の例では、記録済みの 21 件を基準版に合わせ、kirimasim-riscv-soc だけは `main` の最新版を取得します。kirimasim-riscv-soc を含む基準版を記録した後は `--ref` を外します。
+3. 人間が基準 clone を同期します。スイート `2027.01.0` は 23 件のうち 21 件を記録しています。`--locked` だけで全件を同期すると、記録のない kirimasim-riscv-soc と kirimasim-lec で失敗します。次の例では、記録済みの 21 件を基準版に合わせ、この 2 件だけは `main` の最新版を取得します。2 件を含む基準版を記録した後は `--ref` を外します。
 
    ```bash
-   python3 scripts/meta.py sync --locked --ref kirimasim-riscv-soc=origin/main
+   python3 scripts/meta.py sync --locked --ref kirimasim-riscv-soc=origin/main --ref kirimasim-lec=origin/main
    ```
 
    追従先ブランチの最新構成を調べるときは `--latest` を選びます。次の例は slang だけを現行の lock と同じタグに合わせます。

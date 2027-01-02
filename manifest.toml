@@ -161,6 +161,15 @@ pin = "commit"
 depends_on = ["kirimasim", "kirimasim-formal", "kirimasim-formal-native"]
 build = "python"
 
+# RTL とゲートネットリストの論理等価性を調べる。判定エンジンを開発中で、比較はまだできない。
+[repos.kirimasim-lec]
+url = "https://github.com/kurochan001/kirimasim-lec.git"
+role = "formal-checker"
+status = "E2"
+branch = "main"
+pin = "commit"
+build = "none"               # C++26 を使い、CMake 3.30 以上と GCC 14 か Clang 19 以上が必要。env/Dockerfile の版では足りない
+
 [repos.kirima-uvm]
 url = "https://github.com/kurochan001/kirima-uvm.git"
 role = "uvm-library"

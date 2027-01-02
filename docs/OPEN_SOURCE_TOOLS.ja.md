@@ -27,6 +27,7 @@
 - [kirimasim-formal](https://github.com/kurochan001/kirimasim-formal/blob/main/docs/OPEN_SOURCE_TOOLS.ja.md)
 - [kirimasim-formal-native](https://github.com/kurochan001/kirimasim-formal-native/blob/main/docs/OPEN_SOURCE_TOOLS.ja.md)
 - [kirimasim-formal-tests](https://github.com/kurochan001/kirimasim-formal-tests/blob/main/docs/OPEN_SOURCE_TOOLS.ja.md)
+- [kirimasim-lec](https://github.com/kurochan001/kirimasim-lec/blob/main/docs/OPEN_SOURCE_TOOLS.ja.md)
 - [kirimasim-regress](https://github.com/kurochan001/kirimasim-regress/blob/main/docs/OPEN_SOURCE_TOOLS.ja.md)
 - [kirimasim-riscv-soc](https://github.com/kurochan001/kirimasim-riscv-soc/blob/main/docs/OPEN_SOURCE_TOOLS.ja.md)
 - [kirimasim-tests](https://github.com/kurochan001/kirimasim-tests/blob/main/docs/OPEN_SOURCE_TOOLS.ja.md)

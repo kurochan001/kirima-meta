@@ -8,6 +8,7 @@ This page collects the repository counts, baselines and implementation milestone
 
 | Date | Change | Managed | Baseline (count) | Snapshot |
 |---|---|---:|---|---|
+| 2027-01-02 | Added the evaluation example kirimasim-riscv-soc as the 22nd repository. It will join the next baseline | 22 | [`2027.01.0`](https://github.com/kurochan001/kirima-meta/blob/1336534ab07e20dad234c7dcc377dbc53f3fafd3/manifest.lock.json) (21) | [README](https://github.com/kurochan001/kirima-meta/blob/1336534ab07e20dad234c7dcc377dbc53f3fafd3/README.md) |
 | 2027-01-01 | Recorded baseline `2027.01.0` for 21 repositories including kirima-db and kirima-lint | 21 | [`2027.01.0`](https://github.com/kurochan001/kirima-meta/blob/a75f8ef9b5bbd1ec58385b63059a0dda1ad0f654/manifest.lock.json) (21) | [README](https://github.com/kurochan001/kirima-meta/blob/a75f8ef9b5bbd1ec58385b63059a0dda1ad0f654/README.md) |
 | 2026-12-30 | Added kirima-lint as the 21st repository. The next baseline includes kirima-db and kirima-lint | 21 | [`2026.12.3`](https://github.com/kurochan001/kirima-meta/blob/1fed03bfa86a25a8e71ad798819f6f061a48ae8d/manifest.lock.json) (19) | [README](https://github.com/kurochan001/kirima-meta/blob/1fed03bfa86a25a8e71ad798819f6f061a48ae8d/README.md) |
 | 2026-12-30 | Separated the history and user guide and documented kirima-db M1c | 20 | [`2026.12.3`](https://github.com/kurochan001/kirima-meta/blob/60572ae3b4ff7cab9acaae3989237158ca450557/manifest.lock.json) (19) | [README](https://github.com/kurochan001/kirima-meta/blob/60572ae3b4ff7cab9acaae3989237158ca450557/README.md) |

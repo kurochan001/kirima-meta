@@ -4,13 +4,13 @@ We use AI to help write and review code, tests and documentation. People make sp
 
 [日本語](README.ja.md)
 
-[User guide](docs/usage.en.md) · [Managed repositories](docs/repositories.en.md) · [Roadmap](docs/roadmap.en.md) · [History](docs/history.en.md) · [Policy 1.1 and CI across the 22 projects](docs/ai-policy.en.md)
+[User guide](docs/usage.en.md) · [Managed repositories](docs/repositories.en.md) · [Roadmap](docs/roadmap.en.md) · [History](docs/history.en.md) · [Policy 1.1 and CI across the 23 projects](docs/ai-policy.en.md)
 
 [![Unit tests](https://github.com/kurochan001/kirima-meta/actions/workflows/unit.yml/badge.svg?branch=main)](https://github.com/kurochan001/kirima-meta/actions/workflows/unit.yml)
 [![Python 3.12 or later](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](#requirements)
 [![Default node is macOS arm64](https://img.shields.io/badge/default%20node-macOS%20arm64-000000?logo=apple&logoColor=white)](nodes.toml)
 [![Read-only reviews with Claude Code and Codex CLI](https://img.shields.io/badge/review-Claude%20Code%20%2B%20Codex-0f766e)](#running-periodic-reviews)
-[![22 managed repositories](https://img.shields.io/badge/repositories-22-19564e)](docs/repositories.en.md)
+[![23 managed repositories](https://img.shields.io/badge/repositories-23-19564e)](docs/repositories.en.md)
 [![Apache-2.0 WITH LLVM-exception](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue)](LICENSE)
 
 ### Use of commercial simulators and other commercial EDA tools
@@ -31,17 +31,17 @@ Base implementation and verification on published standards and specifications, 
 
 ## Project overview
 
-kirima-meta coordinates **22 repositories** for SystemVerilog, SPICE, UVM, formal verification and related tools. Each project keeps its own source code. Use this repository to compare revisions, sync local clones, build in dependency order and run read-only reviews of code and documentation.
+kirima-meta coordinates **23 repositories** for SystemVerilog, SPICE, UVM, formal verification and related tools. Each project keeps its own source code. Use this repository to compare revisions, sync local clones, build in dependency order and run read-only reviews of code and documentation.
 
 Cite the relevant clause and provide your own minimal example. [Choose an issue form](https://github.com/kurochan001/kirima-meta/issues/new/choose) · [Reporting rules](AI_POLICY.md#use-of-commercial-simulators-and-other-commercial-eda-tools)
 
 ## Current status
 
-[Baseline `2027.01.0`](manifest.lock.json) pins **21 of the 22 repositories** in the [manifest](manifest.toml) to the revisions selected for the first review. kirimasim-riscv-soc, added on 2027-01-02, will join the next baseline. Integration testing is still pending.
+[Baseline `2027.01.0`](manifest.lock.json) pins **21 of the 23 repositories** in the [manifest](manifest.toml) to the revisions selected for the first review. kirimasim-riscv-soc and kirimasim-lec, both added on 2027-01-02, will join the next baseline. Integration testing is still pending.
 
 | Area | Status |
 |---|---|
-| Phase 1 | The baseline covers 21 repositories. kirimasim-riscv-soc will join the next one. The first code and documentation reviews are in progress. [Review steps](docs/roadmap.en.md#first-full-review) · [Related issue #19](https://github.com/kurochan001/kirima-meta/issues/19) |
+| Phase 1 | The baseline covers 21 repositories. kirimasim-riscv-soc and kirimasim-lec will join the next one. The first code and documentation reviews are in progress. [Review steps](docs/roadmap.en.md#first-full-review) · [Related issue #19](https://github.com/kurochan001/kirima-meta/issues/19) |
 | Phase 2a | `meta.py pins`, [unit test CI](.github/workflows/unit.yml), the [Linux environment](env/Dockerfile) and the [minimal regression](#minimal-regression) are available |
 
 ## Managed repository status
@@ -53,9 +53,9 @@ Cite the relevant clause and provide your own minimal example. [Choose an issue 
 <!-- repository-status:start -->
 Last change 2027-01-02 06:44 UTC
 
-**49 open issues** across 21 repositories, including **3 bugs**
+**49 open issues** across 22 repositories, including **3 bugs**
 
-AI policy check: all 22 repositories 🟢 Passed
+AI policy check: all 23 repositories 🟢 Passed
 
 | Repository | Open | Bugs | Latest SHA | Updated (UTC) | Release | CI | Nightly | vs. baseline |
 |---|---:|---:|---|---|---|---|---|---:|
@@ -75,6 +75,7 @@ AI policy check: all 22 repositories 🟢 Passed
 | [kirimasim-formal](https://github.com/kurochan001/kirimasim-formal) | [2](https://github.com/kurochan001/kirimasim-formal/issues?q=is%3Aissue+is%3Aopen) | [1](https://github.com/kurochan001/kirimasim-formal/issues?q=is%3Aissue+is%3Aopen+label%3Abug) | [0191ef29](https://github.com/kurochan001/kirimasim-formal/commit/0191ef29fd99a7664382962029be10d9a042c6d2) | 2027-01-01 | — | [🟢 Passed](https://github.com/kurochan001/kirimasim-formal/actions/runs/53065215097) | — | +41 |
 | [kirimasim-formal-native](https://github.com/kurochan001/kirimasim-formal-native) | [0](https://github.com/kurochan001/kirimasim-formal-native/issues?q=is%3Aissue+is%3Aopen) | [0](https://github.com/kurochan001/kirimasim-formal-native/issues?q=is%3Aissue+is%3Aopen+label%3Abug) | [53a09319](https://github.com/kurochan001/kirimasim-formal-native/commit/53a093192449bf4f9884d19cdf17d32e09c01b77) | 2027-01-01 | — | [🟢 Passed](https://github.com/kurochan001/kirimasim-formal-native/actions/runs/53065215641) | — | +19 |
 | [kirimasim-formal-tests](https://github.com/kurochan001/kirimasim-formal-tests) | [0](https://github.com/kurochan001/kirimasim-formal-tests/issues?q=is%3Aissue+is%3Aopen) | [0](https://github.com/kurochan001/kirimasim-formal-tests/issues?q=is%3Aissue+is%3Aopen+label%3Abug) | [88848a9e](https://github.com/kurochan001/kirimasim-formal-tests/commit/88848a9ee311709b66500d273586b8f6f8f50b9e) | 2027-01-01 | — | — | — | +27 |
+| [kirimasim-lec](https://github.com/kurochan001/kirimasim-lec) | [0](https://github.com/kurochan001/kirimasim-lec/issues?q=is%3Aissue+is%3Aopen) | [0](https://github.com/kurochan001/kirimasim-lec/issues?q=is%3Aissue+is%3Aopen+label%3Abug) | [e9a38af7](https://github.com/kurochan001/kirimasim-lec/commit/e9a38af7538e98d62a87b93e5ac53d5fe1b87cc0) | 2027-01-02 | — | [🟡 Pending](https://github.com/kurochan001/kirimasim-lec/actions/runs/53283217298) | — | Unpinned |
 | [kirima-uvm](https://github.com/kurochan001/kirima-uvm) | [0](https://github.com/kurochan001/kirima-uvm/issues?q=is%3Aissue+is%3Aopen) | [0](https://github.com/kurochan001/kirima-uvm/issues?q=is%3Aissue+is%3Aopen+label%3Abug) | [ea64f614](https://github.com/kurochan001/kirima-uvm/commit/ea64f614826a57aedfca7a62e0f690b1ccb32e29) | 2027-01-01 | — | [🟢 Passed](https://github.com/kurochan001/kirima-uvm/actions/runs/53136053093) | — | +12 |
 | [kirimasim-uvm-template](https://github.com/kurochan001/kirimasim-uvm-template) | [0](https://github.com/kurochan001/kirimasim-uvm-template/issues?q=is%3Aissue+is%3Aopen) | [0](https://github.com/kurochan001/kirimasim-uvm-template/issues?q=is%3Aissue+is%3Aopen+label%3Abug) | [560d47cf](https://github.com/kurochan001/kirimasim-uvm-template/commit/560d47cf46e8723b152ce98564b1e285263ec348) | 2027-01-01 | — | [🟢 Passed](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/53117164621) | [🟢 Passed](https://github.com/kurochan001/kirimasim-uvm-template/actions/runs/53211761831) 01-01 | +80 |
 | [kirimasim-vscode](https://github.com/kurochan001/kirimasim-vscode) | [1](https://github.com/kurochan001/kirimasim-vscode/issues?q=is%3Aissue+is%3Aopen) | [0](https://github.com/kurochan001/kirimasim-vscode/issues?q=is%3Aissue+is%3Aopen+label%3Abug) | [6bc26652](https://github.com/kurochan001/kirimasim-vscode/commit/6bc26652577654469a5c520b3a144976efcd227c) | 2027-01-01 | [v0.1.0](https://github.com/kurochan001/kirimasim-vscode/releases/tag/v0.1.0) | [🟢 Passed](https://github.com/kurochan001/kirimasim-vscode/actions/runs/53066576529) | — | +36 |
@@ -93,23 +94,23 @@ The vs. baseline column counts the commits added to the tracked branch since the
 
 The management CLI needs Python 3.12 or later, its standard library and Git. The [default configuration](nodes.toml) targets macOS arm64. For other environments, [configure the node](docs/usage.en.md#getting-started) first. See the [shared version requirements](docs/runtime-requirements.en.md).
 
-From the root of kirima-meta, run the following commands. `sync --locked` creates or updates the 22 base clones in your workspace and checks out the recorded revisions of the 21 locked repositories. kirimasim-riscv-soc is not in the baseline yet, so `--ref` fetches the latest `main` for it.
+From the root of kirima-meta, run the following commands. `sync --locked` creates or updates the 23 base clones in your workspace and checks out the recorded revisions of the 21 locked repositories. kirimasim-riscv-soc and kirimasim-lec are not in the baseline yet, so `--ref` fetches the latest `main` for them.
 
 ```bash
 python3 scripts/meta.py doctor
-python3 scripts/meta.py sync --locked --ref kirimasim-riscv-soc=origin/main
+python3 scripts/meta.py sync --locked --ref kirimasim-riscv-soc=origin/main --ref kirimasim-lec=origin/main
 python3 scripts/meta.py status
 python3 scripts/meta.py pins
 python3 scripts/meta.py build --dry-run
 ```
 
-Drop the `--ref` option once a baseline includes kirimasim-riscv-soc. Check that `status` reports a match between each repository’s `HEAD` and its recorded revision. [Sync and build instructions](docs/usage.en.md#getting-started) · [Command reference](docs/usage.en.md#commands)
+Drop the `--ref` options once a baseline includes both. Check that `status` reports a match between each repository’s `HEAD` and its recorded revision. [Sync and build instructions](docs/usage.en.md#getting-started) · [Command reference](docs/usage.en.md#commands)
 
 Keep local settings, credentials and logs private. Read the [security guidance](SECURITY.en.md) before running any code from the clones.
 
 ## System overview
 
-![The 22 repositories and their connections. kirima-lint checks RTL and testbenches using slang. kirima-db reads single runs, regressions, formal checks and UNR results.](docs/diagrams/related-repositories.en.svg)
+![The 23 repositories and their connections. kirima-lint checks RTL and testbenches using slang. kirima-db reads single runs, regressions, formal checks and UNR results.](docs/diagrams/related-repositories.en.svg)
 
 The teal outline marks the managed repositories. Arrows point from each tool to what it uses. At the lower right, [kirima-db M1c](https://github.com/kurochan001/kirima-db/blob/6cdd2f1a306ee0bd4afd43c4923a1729fa282e5e/docs/USER_MANUAL.md#import-formal-results) imports a single run with `make`, regression results with `regress`, and formal and UNR reports with `formal`. [File formats](docs/repositories.en.md#file-formats-exchanged-between-repositories)
 
@@ -121,6 +122,7 @@ The teal outline marks the managed repositories. Arrows point from each tool to 
 | Regression and coverage | [kirimasim-regress](https://github.com/kurochan001/kirimasim-regress), [kirimasim-unr](https://github.com/kurochan001/kirimasim-unr) | Run and report verification plans, sort missed coverage |
 | Run database | [kirima-db](https://github.com/kurochan001/kirima-db) | Store run, regression, formal and UNR results in `.ksdb` files or directories for failure analysis |
 | Formal verification | [kirimasim-formal](https://github.com/kurochan001/kirimasim-formal), [kirimasim-formal-native](https://github.com/kurochan001/kirimasim-formal-native), [kirimasim-formal-tests](https://github.com/kurochan001/kirimasim-formal-tests) | Two bounded model checkers with different engines and their shared tests |
+| Equivalence checking | [kirimasim-lec](https://github.com/kurochan001/kirimasim-lec) | Will check whether RTL and gate-level netlists are logically equivalent. The decision engine is in development and cannot compare designs yet |
 | UVM and editor | [kirima-uvm](https://github.com/kurochan001/kirima-uvm), [kirimasim-uvm-template](https://github.com/kurochan001/kirimasim-uvm-template), [kirimasim-uvm-builder](https://github.com/kurochan001/kirimasim-uvm-builder), [kirimasim-vscode](https://github.com/kurochan001/kirimasim-vscode) | UVM library, verification environment template, UVM project kits made in the browser, and VS Code extension to run tools and compare results |
 | Practical evaluation | [kirimasim-uvm-ddr](https://github.com/kurochan001/kirimasim-uvm-ddr) | Verify a DDR4 memory controller with an AXI4 port in a realistic UVM environment to uncover [bugs, missing features and performance issues](https://github.com/kurochan001/kirimasim-uvm-ddr/blob/main/docs/ddr/PLAN.md#what-the-tools-lack) in the kirimasim tools |
 | Practical evaluation | [kirimasim-riscv-soc](https://github.com/kurochan001/kirimasim-riscv-soc) | Run FreeRTOS on Ibex (RV32) and xv6 and Linux on CVA6 (RV64) in kirimasim to exercise the tools at CPU and OS scale |
@@ -138,7 +140,7 @@ Use `python3 scripts/dispatch.py review --repo kirimasim --since v0.7.5 --kind a
 
 Run `python3 -m unittest discover -s tests/unit` locally. GitHub Actions runs the suite on Linux and macOS for pull requests and pushes to `main`. [Latest runs](https://github.com/kurochan001/kirima-meta/actions/workflows/unit.yml)
 
-Run `python3 scripts/check_ai_policy.py --shared` to check the English and Japanese policies and links. There are 84 issue forms across the 20 managed projects with Issues enabled. The slang fork has Issues disabled. The [AI policy workflow](.github/workflows/ai-policy.yml) also checks trailers in new commits.
+Run `python3 scripts/check_ai_policy.py --shared` to check the English and Japanese policies and links. There are 88 issue forms across 21 managed projects. The slang fork has Issues disabled. The [AI policy workflow](.github/workflows/ai-policy.yml) also checks trailers in new commits.
 
 ### Minimal regression
 

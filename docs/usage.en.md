@@ -27,10 +27,10 @@ Run the commands from the root of kirima-meta unless indicated otherwise. Check 
    python3 scripts/meta.py doctor
    ```
 
-3. A person synchronizes the base clones. Suite `2027.01.0` records 21 of the 22 repositories. Running `--locked` alone fails for kirimasim-riscv-soc, which has no recorded revision. The example below checks out the 21 recorded revisions and fetches the latest `main` for kirimasim-riscv-soc. Drop `--ref` once a baseline includes kirimasim-riscv-soc.
+3. A person synchronizes the base clones. Suite `2027.01.0` records 21 of the 23 repositories. Running `--locked` alone fails for kirimasim-riscv-soc and kirimasim-lec, which have no recorded revision. The example below checks out the 21 recorded revisions and fetches the latest `main` for these two. Drop `--ref` once a baseline includes both.
 
    ```bash
-   python3 scripts/meta.py sync --locked --ref kirimasim-riscv-soc=origin/main
+   python3 scripts/meta.py sync --locked --ref kirimasim-riscv-soc=origin/main --ref kirimasim-lec=origin/main
    ```
 
    Choose `--latest` to examine the latest tracked branches. This example selects the tag in the current lock for slang.

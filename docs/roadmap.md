@@ -16,15 +16,15 @@
 
 ## Phase 1：台帳・診断・レビュー
 
-管理対象 22 件のうち 21 件の基準版を記録しました。2027-01-02 に加えた kirimasim-riscv-soc は、次の基準版で記録します。[Issue #19](https://github.com/kurochan001/kirima-meta/issues/19) では引き続き初回レビューと、公開承認を得た要約の記録を追跡します。
+管理対象 23 件のうち 21 件の基準版を記録しました。2027-01-02 に加えた kirimasim-riscv-soc と kirimasim-lec は、次の基準版で記録します。[Issue #19](https://github.com/kurochan001/kirima-meta/issues/19) では引き続き初回レビューと、公開承認を得た要約の記録を追跡します。
 
 | 項目 | 状態 | 残っていること |
 |---|---|---|
-| 台帳、同期、ビルド、基準版の記録機能 | 実装済み | 記録済みの 21 件を `sync --locked` で、kirimasim-riscv-soc は `--ref kirimasim-riscv-soc=origin/main` で同期する |
+| 台帳、同期、ビルド、基準版の記録機能 | 実装済み | 記録済みの 21 件を `sync --locked` で、kirimasim-riscv-soc と kirimasim-lec は `--ref <名前>=origin/main` で同期する |
 | Claude Code と Codex CLI の読み取り専用レビュー | 完了 | — |
 | kirima-meta の main の保護 | 完了 | 各リポジトリとリリースタグの設定を点検済み。変更は管理者が判断する |
 | kirima-db と kirima-lint を含む 21 件の基準版 | 記録済み | [スイート `2027.01.0`](../manifest.lock.json)。結合検証は Phase 2a |
-| kirimasim-riscv-soc を含む 22 件の基準版 | 未記録 | 人が[下の手順](#新しい-baseline-を記録する手順)で記録する |
+| kirimasim-riscv-soc と kirimasim-lec を含む 23 件の基準版 | 未記録 | 人が[下の手順](#新しい-baseline-を記録する手順)で記録する |
 | 初回の全件レビュー | 進行中 | 未完了のタスクを再実行し、人が公開可と確認した要約を `reviews/logs/` に載せる |
 
 ### 新しい baseline を記録する手順
@@ -39,17 +39,17 @@ python3 scripts/meta.py build --dry-run
 python3 scripts/meta.py lock --baseline --suite-version <次の版>
 ```
 
-`<次の版>` は実際のスイート版に置き換えます。`lock` の前に、slang の追従先 `kirimasim/93c005b9` の HEAD にタグがあることを確認してください。タグの先へ進んでいたら、同期時に `--ref slang=<タグ>` で対象を指定します。記録後に全 22 件が `sync --locked` だけでそろうことを確認します。
+`<次の版>` は実際のスイート版に置き換えます。`lock` の前に、slang の追従先 `kirimasim/93c005b9` の HEAD にタグがあることを確認してください。タグの先へ進んでいたら、同期時に `--ref slang=<タグ>` で対象を指定します。記録後に全 23 件が `sync --locked` だけでそろうことを確認します。
 
 ### 最初の全件レビュー
 
-基準版 `2027.01.0` の 21 件で `--kind all` を指定すると、コードと文書の計 42 タスクになります。kirimasim-riscv-soc は、次の基準版を記録した後に 7 回目として加えます。[操作ガイド](usage.md#定期レビューの使い方)に沿って下表の単位で実行します。再実行時は対象の SHA と各タスクの成否を確認し、別の版の結果を混ぜないようにします。
+基準版 `2027.01.0` の 21 件で `--kind all` を指定すると、コードと文書の計 42 タスクになります。kirimasim-riscv-soc は、次の基準版を記録した後に 7 回目として加えます。kirimasim-lec は 3 回目に加えます。[操作ガイド](usage.md#定期レビューの使い方)に沿って下表の単位で実行します。再実行時は対象の SHA と各タスクの成否を確認し、別の版の結果を混ぜないようにします。
 
 | 回 | 対象 | 主に見ること |
 |---:|---|---|
 | 1 | slang、kirimasim、kirimasim-formal-native、kirima-lint | フロントエンドの版と差分。kirima-lint は P0 の診断案と slang の既存診断との対応 |
 | 2 | kirimaspice、kirimasim-ams、kirimasim-fmi | C API、VPI、時刻同期 |
-| 3 | kirimasim-formal、kirimasim-formal-tests、kirimasim-unr | 判定の意味と終了値、`kirimasim-formal/1` |
+| 3 | kirimasim-formal、kirimasim-formal-tests、kirimasim-unr、kirimasim-lec（次の基準版から） | 判定の意味と終了値、`kirimasim-formal/1` |
 | 4 | kirimasim-regress、kirima-db、kirimasim-uvm-template、kirimasim-uvm-builder、kirimasim-vscode | 結果とカバレッジの形式、回帰の各試行と `.ksdb` の対応、`dv.py create` の契約の読み書き |
 | 5 | kirima-uvm、kirimasim-tests、kirimasim-uvm-tests、kirimasim-bench、lsi-verification-handbook | 期待値の根拠、件数の表記、手順の再現性 |
 | 6 | kirimasim-uvm-ddr | DDR4 検証で見つかった不具合や性能上の課題の再現条件、回避策、各ツールの Issue との対応 |
@@ -84,7 +84,7 @@ python3 scripts/meta.py lock --baseline --suite-version <次の版>
 
 ほかに、slang 上流の週次監視（`check-slang-upstream.py`）と、`main` の先頭どうしの週次結合検証を入れます。kirimasim-formal は、自分の週次ワークフローで InFormal の更新を確認しているので、kirima-meta では重ねて監視しません。
 
-完了条件：22 リポジトリを含む検証済みの lock を作ること。
+完了条件：23 リポジトリを含む検証済みの lock を作ること。
 
 ## Phase 2c：実装の協調
 
@@ -114,7 +114,7 @@ A2 の[共通 AI 開発方針](../AI_POLICY.ja.md)とコミットの検査を導
 | 番号 | 項目 | 今の状態 | 完了条件 | 作業する場所 |
 |---|---|---|---|---|
 | A1 | 期待値を人が抜き取って確かめる | kirimasim-tests の期待値は、すべて AI が規格と照合したもの（`:spec_check: ai`）。抜き取りのツールはあるが、`coverage/human-review.json` に判定が 1 件もない | [最初の 62 本](#a1最初の-62-本)の判定を記録し、誤り率の上限を公開する | kirimasim-tests |
-| A2 | AI 利用の記録をそろえる | kirima-meta と管理対象 22 件に[方針 1.1 と CI](ai-policy.md)を導入。投稿フォームは kirimasim-riscv-soc 以外に導入 | モデル別の件数集計とレビューで実際に使ったモデルの識別 | kirima-meta と全管理対象 |
+| A2 | AI 利用の記録をそろえる | kirima-meta と管理対象 23 件に[方針 1.1 と CI](ai-policy.md)を導入。投稿フォームは kirimasim-riscv-soc 以外に導入 | モデル別の件数集計とレビューで実際に使ったモデルの識別 | kirima-meta と全管理対象 |
 | A3 | 診断を機械が読める形で出す | `--diag-format=json` は [CLI の仕様](https://github.com/kurochan001/kirimasim/blob/main/docs/spec/CLI.ja.md)にあるが、未実装 | エラーと警告の ID、位置、規格の節番号を JSON で読める | kirimasim |
 | A4 | AI エージェントの入口を作る | kirimasim の [P14 の計画](https://github.com/kurochan001/kirimasim/blob/main/docs/notes/p14-integrated-debug-plan.ja.md#対象外)は、MCP サーバーを対象外とし、別の提案に回している。MCP サーバーがあるのは、InFormal から受け継いだ kirimasim-formal だけ | [条件](#a4入口の条件)を満たすサーバーで、DDR のミュータント 1 件の失敗を、結果ファイルから失敗した検査と時刻までたどれる | 新しいリポジトリ（仮称 kirima-mcp） |
 | A5 | AI の作業を同じ問題で測り直す | [試行の記録](https://github.com/kurochan001/kirimasim-uvm-template/blob/main/docs/ai/TRIALS.ja.md)は 13 件で、多くが 1 セッションだけ。モデルを替えたときに測り直す決まりがない | [条件](#a5測り方)に沿って 2 つのモデルを比べた記録がある | kirimasim-uvm-template、kirimasim-uvm-ddr |
@@ -201,7 +201,7 @@ kirimasim-uvm-tests の 2,829 件も、照合したのは AI だけです。抜�
 - slang の版をそろえるか。kirimasim-formal-native を `kirimasim-93c005b9-15` へ移すか、2 つの版を続けるか
 - kirimaspice の C API に版の番号を置くか。今の `transient.h` には版を表すマクロも関数もなく、`capi = "1"` は `manifest.toml` の宣言だけです
 - `uvm_min` で使う Accellera UVM の取得を、CI で自動にするか、手元に置いたものを使うか
-- 22 リポジトリの必須プラットフォーム。kirimasim-formal の README が確認済みとしているのは Linux x86-64 だけです
+- 23 リポジトリの必須プラットフォーム。kirimasim-formal の README が確認済みとしているのは Linux x86-64 だけです
 - [AI を使う開発の補強](#ai-を使う開発の補強提案) の残る提案のうち、どれを始めるか
 - 抜き打ちテスト（A6）をだれが書くか。実装と同じ AI が書くと、規格の同じ読み違いが入ることがあります
 

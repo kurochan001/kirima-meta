@@ -70,6 +70,17 @@ class RealManifestTest(unittest.TestCase):
         # kirimasim-bench の W2 は Ibex RTL 一覧の出典で、ビルドや実行には使わない。
         self.assertEqual(soc.depends_on, ["kirimasim"])
 
+    def test_kirimasim_lec_is_tracked_but_not_built(self):
+        m = load_manifest(ROOT / "manifest.toml")
+        lec = m.repos["kirimasim-lec"]
+        self.assertEqual(lec.url, "https://github.com/kurochan001/kirimasim-lec.git")
+        self.assertEqual((lec.branch, lec.pin), ("main", "commit"))
+        self.assertEqual(lec.role, "formal-checker")
+        # RTL の読み込みに slang を使うかは未決定なので、依存先はまだない。
+        self.assertEqual(lec.depends_on, [])
+        # C++26 に必要な CMake とコンパイラが標準のビルド環境にない。
+        self.assertEqual(lec.build, "none")
+
     def test_ties_are_sorted_by_name(self):
         m = load_manifest(ROOT / "manifest.toml")
         order = m.build_order()
