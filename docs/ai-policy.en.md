@@ -55,7 +55,7 @@ Retain project terminology, question forms, standard editions and restrictions o
 
 ## What a passing AI policy check means
 
-In [Managed repository status](../README.md#managed-repository-status), **🟢 Passed** in the AI policy column means the repository's `ai-policy.yml` workflow succeeded on the push for the latest commit on the tracked branch. Select the result to open that GitHub Actions run.
+In [Managed repository status](../README.md#managed-repository-status), the AI policy check line above the table summarizes the results. A repository counted as **🟢 Passed** had its `ai-policy.yml` workflow succeed on the push for the latest commit on the tracked branch. Repositories that did not pass are named, and each name opens the matching GitHub Actions run. Passing runs are listed on each repository's Actions page.
 
 | Scope | What the automated check covers | What people need to verify |
 |---|---|---|

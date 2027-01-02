@@ -21,6 +21,8 @@ ROOT = Path(__file__).resolve().parents[1]
 START = "<!-- repository-status:start -->"
 END = "<!-- repository-status:end -->"
 POLICY = ".github/workflows/ai-policy.yml"
+# 表の列数。AI 方針は列にせず、表の上の要約の行に示す。
+COLUMNS = 8
 
 # issues は PullRequest を含まない。同じリクエストで総数と bug の内数を取得する。
 QUERY = """
@@ -149,8 +151,11 @@ def row(repo: Repo, status: Status | None, ja: bool, old: str) -> str:
         # 前回行があれば再利用する。失敗が続いても印を重ねない。
         for line in old.splitlines():
             if line.startswith((f"| {link} |", f"| ⚠️ {link} |")):
-                return "| ⚠️ " + line[line.index(link):]
-        return f"| ⚠️ {link} |" + " ? |" * 8
+                # 列の構成を変える前の行は使わない。
+                if line.count("|") == COLUMNS + 1:
+                    return "| ⚠️ " + line[line.index(link):]
+                break
+        return f"| ⚠️ {link} |" + " ? |" * (COLUMNS - 1)
 
     def check(run: tuple[str, int] | None) -> str:
         if not run:
@@ -171,8 +176,32 @@ def row(repo: Repo, status: Status | None, ja: bool, old: str) -> str:
         release = f"[{label}]({url}/releases/tag/{quote(tag, safe='')})"
     head = f"[{status.sha[:8]}]({url}/commit/{status.sha})"
     delta = status.delta if status.delta != "—" else ("未収録" if ja else "Unpinned")
-    columns = [link, issues, bugs, head, status.day, release, check(status.ci), check(status.policy), delta]
+    columns = [link, issues, bugs, head, status.day, release, check(status.ci), delta]
     return "| " + " | ".join(columns) + " |"
+
+
+def policy_summary(repos: list[Repo], data: dict[str, Status | None], ja: bool) -> str | None:
+    """AI 方針の検査を 1 行にまとめ、合格以外のリポジトリだけを実行へのリンク付きで挙げる。"""
+    checked = [(repo, data[repo.name]) for repo in repos if data[repo.name] is not None]
+    if not checked:
+        return None
+    passed = STATES["success"][int(ja)]
+    others = []
+    for repo, status in checked:
+        url = f"https://github.com/{project(repo)}"
+        if status.policy is None:
+            others.append(f"[{repo.name}]({url}/actions) — {'検査なし' if ja else 'No check'}")
+        elif status.policy[0] != "success":
+            state, run_id = status.policy
+            others.append(f"[{repo.name}]({url}/actions/runs/{run_id}) {STATES[state][int(ja)]}")
+    total, good = len(checked), len(checked) - len(others)
+    if ja:
+        if not others:
+            return f"AI 方針の検査：{total} リポジトリすべて {passed}"
+        return f"AI 方針の検査：{total} リポジトリ中 {good} 件が {passed}。合格以外：{'、'.join(others)}"
+    if not others:
+        return f"AI policy check: all {total} repositories {passed}"
+    return f"AI policy check: {good} of {total} repositories {passed}. Others: {', '.join(others)}"
 
 
 def render(text: str, repos: list[Repo], data: dict[str, Status | None], ja: bool, now: str) -> str:
@@ -185,18 +214,21 @@ def render(text: str, repos: list[Repo], data: dict[str, Status | None], ja: boo
     bugs = sum(s.bugs for s in fresh)
     if ja:
         summary = f"{len(fresh)} リポジトリで未解決の Issue **{total} 件**（うち Bug **{bugs} 件**）"
-        header = "| リポジトリ | 未解決 | Bug | 最新 SHA | 更新日 (UTC) | 公開版 | CI | AI 方針 | 基準版との差 |"
+        header = "| リポジトリ | 未解決 | Bug | 最新 SHA | 更新日 (UTC) | 公開版 | CI | 基準版との差 |"
         warning = "⚠️ 取得できなかった行は前回値または ? を表示し、集計から除外しています。"
         stamp = "最終更新"
     else:
         summary = f"**{total} open issues** across {len(fresh)} repositories, including **{bugs} bugs**"
-        header = "| Repository | Open | Bugs | Latest SHA | Updated (UTC) | Release | CI | AI policy | vs. baseline |"
+        header = "| Repository | Open | Bugs | Latest SHA | Updated (UTC) | Release | CI | vs. baseline |"
         warning = "⚠️ Unavailable rows show previous values or ? and are excluded from the totals."
         stamp = "Last change"
     lines = [summary, ""]
+    policy = policy_summary(repos, data, ja)
+    if policy:
+        lines.extend([policy, ""])
     if None in data.values():
         lines.extend([warning, ""])
-    lines.extend([header, "|---|---:|---:|---|---|---|---|---|---:|"])
+    lines.extend([header, "|---|---:|---:|---|---|---|---|---:|"])
     lines.extend(row(r, data[r.name], ja, old) for r in repos)
     body = "\n".join(lines)
     # 実行時刻だけが変わっても更新しない。

@@ -116,6 +116,43 @@ class StatusTest(unittest.TestCase):
         self.assertEqual(text, status.render(text, repos, data, True, "next"))
         self.assertEqual(status.row(REPO, None, True, "").count("|"), 9)
 
+    def test_policy_summary_lists_only_non_passing(self):
+        def repo(name):
+            return replace(REPO, name=name, url=f"https://github.com/owner/{name}.git")
+
+        good = replace(SAMPLE, policy=("success", 9))
+        text = status.render(TEMPLATE, [REPO, repo("ok")], {"demo": good, "ok": good}, True, "now")
+        self.assertIn("\nAI 方針の検査：2 リポジトリすべて 🟢 合格\n", text)
+        self.assertNotIn("/actions/runs/9", text)
+        self.assertNotIn("AI 方針 |", text)
+        repos = [REPO, repo("bad"), repo("none"), repo("ok"), repo("gone")]
+        data = {"demo": SAMPLE, "bad": replace(SAMPLE, policy=("failure", 6)),
+                "none": replace(SAMPLE, policy=None), "ok": good, "gone": None}
+        expected = {
+            True: "AI 方針の検査：4 リポジトリ中 1 件が 🟢 合格。合格以外："
+                  "[demo](https://github.com/owner/demo/actions/runs/5) 🟡 待機中、"
+                  "[bad](https://github.com/owner/bad/actions/runs/6) 🔴 失敗、"
+                  "[none](https://github.com/owner/none/actions) — 検査なし",
+            False: "AI policy check: 1 of 4 repositories 🟢 Passed. Others: "
+                   "[demo](https://github.com/owner/demo/actions/runs/5) 🟡 Pending, "
+                   "[bad](https://github.com/owner/bad/actions/runs/6) 🔴 Failed, "
+                   "[none](https://github.com/owner/none/actions) — No check",
+        }
+        for ja, line in expected.items():
+            text = status.render(TEMPLATE, repos, data, ja, "now")
+            self.assertIn(f"\n{line}\n", text)
+            self.assertNotIn("| AI policy |", text)
+            rows = [row for row in text.splitlines() if row.startswith(("| [", "| ⚠️ ["))]
+            self.assertEqual([row.count("|") for row in rows], [9] * len(repos))
+        self.assertIsNone(status.policy_summary([REPO], {"demo": None}, True))
+
+    def test_stale_row_with_old_column_count_is_replaced(self):
+        link = "[demo](https://github.com/owner/demo)"
+        old = f"| {link} | 1 | 0 | sha | day | — | ci | policy | +1 |"
+        self.assertEqual(status.row(REPO, None, True, old), f"| ⚠️ {link} |" + " ? |" * 7)
+        current = f"| {link} | 1 | 0 | sha | day | — | ci | +1 |"
+        self.assertEqual(status.row(REPO, None, True, current), f"| ⚠️ {link} | 1 | 0 | sha | day | — | ci | +1 |")
+
     def test_no_partial_write_on_bad_markers_or_total_outage(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -152,3 +189,9 @@ class StatusTest(unittest.TestCase):
                 self.assertEqual(len(counts), 2)
                 self.assertIn("+label%3Abug", counts[1][1])
                 self.assertLessEqual(int(counts[1][0]), int(counts[0][0]))
+
+    def test_checked_in_readmes_have_policy_summary(self):
+        for filename, prefix in (("README.md", "AI policy check: "), ("README.ja.md", "AI 方針の検査：")):
+            raw = (ROOT / filename).read_text(encoding="utf-8")
+            table = raw.split(status.START)[1].split(status.END)[0]
+            self.assertEqual(sum(line.startswith(prefix) for line in table.splitlines()), 1, filename)
