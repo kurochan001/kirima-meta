@@ -114,7 +114,7 @@ class StatusTest(unittest.TestCase):
         self.assertIn("[7](https://github.com/owner/demo/issues?", text)
         self.assertIn("**12 件**（うち Bug **4 件**）", text)
         self.assertEqual(text, status.render(text, repos, data, True, "next"))
-        self.assertEqual(status.row(REPO, None, True, "").count("|"), 10)
+        self.assertEqual(status.row(REPO, None, True, "").count("|"), 9)
 
     def test_no_partial_write_on_bad_markers_or_total_outage(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -144,7 +144,7 @@ class StatusTest(unittest.TestCase):
             table = raw.split(status.START)[1].split(status.END)[0]
             rows = [line for line in table.splitlines() if line.startswith(("| [", "| ⚠️ ["))]
             self.assertEqual([line.split("[")[1].split("]")[0] for line in rows], names)
-            self.assertTrue(all(line.count("|") == 10 for line in rows))
+            self.assertTrue(all(line.count("|") == 9 for line in rows))
             snapshots.append([re.findall(r"\[(\d+)\]\(([^)]+/issues\?[^)]+)\)", r) for r in rows])
         self.assertEqual(*snapshots)
         for counts in snapshots[0]:
